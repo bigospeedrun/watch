@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-11-30T14:06:05.985981+00:00",
+  "checked_at": "2026-11-30T17:06:24.060082+00:00",
   "watched_repositories": [
     {
       "repo": "eumemic/exact-dft-bounds",
@@ -34,157 +34,418 @@
       "status": "research claims; partial Lean arithmetic checks"
     }
   ],
-  "window_start": "2026-11-27T14:06:05Z",
+  "window_start": "2026-11-27T17:06:24Z",
   "queries": [
-    "\"matrix multiplication\" in:name,description pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"integer multiplication\" in:name,description pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"DFT\" in:name,description pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"FFT\" in:name,description pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"3SUM\" in:name,description pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"threesum\" in:name,description pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"APSP\" in:name,description pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"subset sum\" in:name,description pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"discrete Fourier transform\" in:name,description pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"bounds\" in:name,description,readme created:>=2026-11-27T14:06:05Z fork:false",
-    "\"bounds\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"kappa\" in:name,description,readme created:>=2026-11-27T14:06:05Z fork:false",
-    "\"kappa\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"exponent\" in:name,description,readme created:>=2026-11-27T14:06:05Z fork:false",
-    "\"exponent\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"speedrun\" in:name,description,readme created:>=2026-11-27T14:06:05Z fork:false",
-    "\"speedrun\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"matrix multiplication\" in:name,description,readme created:>=2026-11-27T14:06:05Z fork:false",
-    "\"matrix multiplication\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"integer multiplication\" in:name,description,readme created:>=2026-11-27T14:06:05Z fork:false",
-    "\"integer multiplication\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"DFT\" in:name,description,readme created:>=2026-11-27T14:06:05Z fork:false",
-    "\"DFT\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"FFT\" in:name,description,readme created:>=2026-11-27T14:06:05Z fork:false",
-    "\"FFT\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"3SUM\" in:name,description,readme created:>=2026-11-27T14:06:05Z fork:false",
-    "\"3SUM\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"threesum\" in:name,description,readme created:>=2026-11-27T14:06:05Z fork:false",
-    "\"threesum\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"APSP\" in:name,description,readme created:>=2026-11-27T14:06:05Z fork:false",
-    "\"APSP\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"subset sum\" in:name,description,readme created:>=2026-11-27T14:06:05Z fork:false",
-    "\"subset sum\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"discrete Fourier transform\" in:name,description,readme created:>=2026-11-27T14:06:05Z fork:false",
-    "\"discrete Fourier transform\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
+    "\"matrix multiplication\" in:name,description pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"integer multiplication\" in:name,description pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"DFT\" in:name,description pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"FFT\" in:name,description pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"3SUM\" in:name,description pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"threesum\" in:name,description pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"APSP\" in:name,description pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"subset sum\" in:name,description pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"discrete Fourier transform\" in:name,description pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"bounds\" in:name,description,readme created:>=2026-11-27T17:06:24Z fork:false",
+    "\"bounds\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"kappa\" in:name,description,readme created:>=2026-11-27T17:06:24Z fork:false",
+    "\"kappa\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"exponent\" in:name,description,readme created:>=2026-11-27T17:06:24Z fork:false",
+    "\"exponent\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"speedrun\" in:name,description,readme created:>=2026-11-27T17:06:24Z fork:false",
+    "\"speedrun\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"matrix multiplication\" in:name,description,readme created:>=2026-11-27T17:06:24Z fork:false",
+    "\"matrix multiplication\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"integer multiplication\" in:name,description,readme created:>=2026-11-27T17:06:24Z fork:false",
+    "\"integer multiplication\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"DFT\" in:name,description,readme created:>=2026-11-27T17:06:24Z fork:false",
+    "\"DFT\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"FFT\" in:name,description,readme created:>=2026-11-27T17:06:24Z fork:false",
+    "\"FFT\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"3SUM\" in:name,description,readme created:>=2026-11-27T17:06:24Z fork:false",
+    "\"3SUM\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"threesum\" in:name,description,readme created:>=2026-11-27T17:06:24Z fork:false",
+    "\"threesum\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"APSP\" in:name,description,readme created:>=2026-11-27T17:06:24Z fork:false",
+    "\"APSP\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"subset sum\" in:name,description,readme created:>=2026-11-27T17:06:24Z fork:false",
+    "\"subset sum\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"discrete Fourier transform\" in:name,description,readme created:>=2026-11-27T17:06:24Z fork:false",
+    "\"discrete Fourier transform\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
     "\"CrocSwap/integer-mult-bounds\" in:readme fork:true",
-    "\"zero-free boundary\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"Catalan irrationality\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"Catalan constant\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"primitive roots\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"primitive-root primes\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"matroid prophet\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"one-sample matroid\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"contingency tables\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"average sensitivity\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"ptf-average-sensitivity\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"van der Waerden\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"Sidorenko\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"forcing conjecture\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"unit distance\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"distinct distances\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-    "\"Snaky\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false"
+    "\"ordered matrix removal\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"ordered binary matrices\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"binary matrix removal\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"Heilbronn triangle\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"Haldane gap\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"quasi Riemann\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"QuasiRiemann\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"zero-free half-plane\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"zero-free boundary\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"Catalan irrationality\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"Catalan constant\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"primitive roots\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"primitive-root primes\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"matroid prophet\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"one-sample matroid\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+    "\"contingency tables\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false"
   ],
   "rechecked_retained_candidates": false,
   "preprint_names": [],
   "preprint_search_families": [],
   "coverage_note": "Only the six problems currently shown on the site. Search indexes can lag. Each query is capped at 100 hits; truncations and failures are listed. Fork and citation lists cover all dates. Other bounds: 13 reviewed families plus added improvement claims in new OpenAI math forks; 360 GET attempts / 360 seconds per cycle. Pending repositories and fork/search positions are checkpointed. Deferred work is incomplete coverage, not an all-clear; diff patches can be truncated. Family upstream PRs (GTimG/QuasiRiemannTracker, rohanarun/van-der-waerden-refinement): every open PR plus all PRs updated within 72 hours, first, at most 24 of the 80 PR GETs. Recent CrocSwap PRs: all authors and states, updated within 72 hours; inspect cross-problem claims in PR bodies and added Markdown, TeX and Lean lines. At most 1000 PRs and 300 files per PR; incomplete reads are retried.",
   "errors": [
-    "Akilleez-QA/read-em-and-weep: GitHub GET failed: repos/Akilleez-QA/read-em-and-weep/commits/main (exit 1)",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/HighMoments0_0.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/HighMoments0_1.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/HighMoments0_2.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/HighMoments0_4.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/HighMoments0_5.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/HighMoments0_6.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/HighMoments0_7.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/HighMoments1_0.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/HighMoments1_1.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/HighMoments1_2.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/HighMoments1_4.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/HighMoments1_5.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/HighMoments1_6.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/HighMoments1_7.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/HighMoments3_0.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LMoments7.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LMoments9.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock12_0.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock12_1.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock12_10.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock12_11.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock13_0.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock13_1.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock13_10.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock13_11.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock15_0.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock15_1.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock15_10.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock15_11.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock16_0.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock16_1.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock16_10.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock16_11.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock19_0.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock19_1.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock19_10.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock19_11.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock21_0.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock21_1.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock21_10.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock21_11.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock24_0.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock24_1.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock24_10.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock24_11.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock25_0.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock25_1.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock25_10.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock25_11.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock27_0.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock27_1.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock27_10.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock27_11.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock28_0.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock28_1.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock28_10.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock28_11.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock31_0.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock31_1.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock31_10.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock33_0.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock33_1.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock33_10.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock36_0.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock36_1.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock36_10.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock37_0.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock37_1.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock37_10.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock39_0.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock39_1.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock39_10.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock3_1.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock3_10.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock3_11.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock40_0.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock40_1.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock40_10.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock4_0.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock4_1.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock4_10.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock4_11.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock4_12.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock4_2.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock7_0.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock7_1.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock7_10.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock7_11.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock7_12.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock7_2.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock9_0.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock9_1.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock9_10.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock9_11.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock9_12.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/LowBlock9_2.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments1.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments100.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments12.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments13.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments15.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments16.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments19.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments21.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments24.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments25.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments27.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments28.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments3.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments31.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments33.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments36.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments37.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments39.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments4.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments40.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments43.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments45.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments48.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments49.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments51.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments52.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments55.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments57.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments60.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments61.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments63.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments64.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments67.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments69.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments7.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments72.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments73.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments75.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments76.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments79.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments81.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments84.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments85.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments87.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments88.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments9.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments91.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments93.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments96.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments97.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/TableMoments99.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments100.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments12.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments13.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments15.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments16.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments19.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments21.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments24.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments25.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments27.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments28.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments31.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments33.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments36.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments37.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments39.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments40.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments43.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments45.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments48.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments49.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments51.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments52.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments55.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments57.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments60.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments61.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments63.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments64.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments67.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments69.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments7.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments72.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments73.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments75.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments76.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments79.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments81.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments84.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments85.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments87.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments88.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments9.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments91.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments93.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments96.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments97.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Analysis/PlanarPacking/Certificate/UMoments99.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Combinatorics/IndependentSets/Encoding/BinaryCoordinates.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Combinatorics/IndependentSets/PCP/CloneGap.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Computability/BinPacking/Reductions/BinaryCoordinates.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Computability/BinPacking/Reductions/CloneGap.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Computability/DirectedFeedback/Encoding/FormulaEncoding.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Computability/DirectedFeedback/RankGraph/CloneGap.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Computability/MatchingCount/StackRoutine.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Computability/MaxCut/Encoding/BinaryCoordinates.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Computability/MaxCut/PCP/Folding.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Computability/MinUncut/Encoding/BinaryCoordinates.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Computability/MinUncut/PCP/Folding.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Computability/UniqueGames/Reduction/ActualCanonicalLemmas.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Computability/UniqueGames/Reduction/BinaryCoordinates.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Computability/VertexCover/PCP/BinaryCoordinates.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Computability/VertexCover/Reduction/CloneGap.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/EinsteinFour/JacobiPivots.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/PeriodicTiling/FinitePairCounting.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension1008.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension1017.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension1026.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension1035.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension1049.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension1057.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension1066.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension1075.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension1092.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension1106.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension1125.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension1142.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension1188.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension1197.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension1206.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension1217.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension1228.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension1236.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension1245.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension1318.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension1327.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension1371.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension1380.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension1398.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension1412.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension1429.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension1436.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension502.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension526.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension545.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension565.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension574.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension596.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension604.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension616.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension626.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension694.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension703.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension720.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension734.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension751.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension767.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension776.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension798.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension806.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension817.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension826.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension855.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension864.lean at d33370e",
+    "computerality/trailmark-openai-math: missing diff patch lean/OAI/Geometry/SmoothYau/Geometry/TangentDimension873.lean at d33370e",
     "Other bounds request/time budget exhausted; pending work saved"
   ],
   "truncated_queries": [
     {
-      "query": "\"DFT\" in:name,description pushed:>=2026-11-27T14:06:05Z fork:false",
-      "total_count": 123
-    },
-    {
-      "query": "\"FFT\" in:name,description pushed:>=2026-11-27T14:06:05Z fork:false",
-      "total_count": 267
-    },
-    {
-      "query": "\"bounds\" in:name,description,readme created:>=2026-11-27T14:06:05Z fork:false",
-      "total_count": 6441
-    },
-    {
-      "query": "\"bounds\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-      "total_count": 35324
-    },
-    {
-      "query": "\"kappa\" in:name,description,readme created:>=2026-11-27T14:06:05Z fork:false",
-      "total_count": 768
-    },
-    {
-      "query": "\"kappa\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-      "total_count": 2835
-    },
-    {
-      "query": "\"exponent\" in:name,description,readme created:>=2026-11-27T14:06:05Z fork:false",
-      "total_count": 860
-    },
-    {
-      "query": "\"exponent\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-      "total_count": 3964
-    },
-    {
-      "query": "\"speedrun\" in:name,description,readme created:>=2026-11-27T14:06:05Z fork:false",
-      "total_count": 103
-    },
-    {
-      "query": "\"speedrun\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-      "total_count": 768
-    },
-    {
-      "query": "\"matrix multiplication\" in:name,description,readme created:>=2026-11-27T14:06:05Z fork:false",
-      "total_count": 280
-    },
-    {
-      "query": "\"matrix multiplication\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-      "total_count": 1301
-    },
-    {
-      "query": "\"DFT\" in:name,description,readme created:>=2026-11-27T14:06:05Z fork:false",
-      "total_count": 275
-    },
-    {
-      "query": "\"DFT\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-      "total_count": 1321
-    },
-    {
-      "query": "\"FFT\" in:name,description,readme created:>=2026-11-27T14:06:05Z fork:false",
-      "total_count": 1145
-    },
-    {
-      "query": "\"FFT\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-      "total_count": 5175
-    },
-    {
-      "query": "\"3SUM\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-      "total_count": 2714
-    },
-    {
-      "query": "\"subset sum\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-      "total_count": 971
-    },
-    {
-      "query": "\"discrete Fourier transform\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-      "total_count": 117
-    },
-    {
-      "query": "\"contingency tables\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
+      "query": "\"DFT\" in:name,description pushed:>=2026-11-27T17:06:24Z fork:false",
       "total_count": 132
     },
     {
-      "query": "\"unit distance\" in:name,description,readme pushed:>=2026-11-27T14:06:05Z fork:false",
-      "total_count": 121
+      "query": "\"FFT\" in:name,description pushed:>=2026-11-27T17:06:24Z fork:false",
+      "total_count": 272
+    },
+    {
+      "query": "\"bounds\" in:name,description,readme created:>=2026-11-27T17:06:24Z fork:false",
+      "total_count": 6460
+    },
+    {
+      "query": "\"bounds\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+      "total_count": 35576
+    },
+    {
+      "query": "\"kappa\" in:name,description,readme created:>=2026-11-27T17:06:24Z fork:false",
+      "total_count": 784
+    },
+    {
+      "query": "\"kappa\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+      "total_count": 2867
+    },
+    {
+      "query": "\"exponent\" in:name,description,readme created:>=2026-11-27T17:06:24Z fork:false",
+      "total_count": 858
+    },
+    {
+      "query": "\"exponent\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+      "total_count": 4000
+    },
+    {
+      "query": "\"speedrun\" in:name,description,readme created:>=2026-11-27T17:06:24Z fork:false",
+      "total_count": 103
+    },
+    {
+      "query": "\"speedrun\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+      "total_count": 763
+    },
+    {
+      "query": "\"matrix multiplication\" in:name,description,readme created:>=2026-11-27T17:06:24Z fork:false",
+      "total_count": 277
+    },
+    {
+      "query": "\"matrix multiplication\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+      "total_count": 1293
+    },
+    {
+      "query": "\"DFT\" in:name,description,readme created:>=2026-11-27T17:06:24Z fork:false",
+      "total_count": 270
+    },
+    {
+      "query": "\"DFT\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+      "total_count": 1340
+    },
+    {
+      "query": "\"FFT\" in:name,description,readme created:>=2026-11-27T17:06:24Z fork:false",
+      "total_count": 1155
+    },
+    {
+      "query": "\"FFT\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+      "total_count": 5235
+    },
+    {
+      "query": "\"3SUM\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+      "total_count": 2742
+    },
+    {
+      "query": "\"subset sum\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+      "total_count": 979
+    },
+    {
+      "query": "\"discrete Fourier transform\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+      "total_count": 114
+    },
+    {
+      "query": "\"contingency tables\" in:name,description,readme pushed:>=2026-11-27T17:06:24Z fork:false",
+      "total_count": 148
+    },
+    {
+      "query": "computerality/trailmark-openai-math upstream diff",
+      "total_count": "at least 300 files"
     },
     {
       "query": "Other bounds deferred work",
-      "total_count": "2354 repositories pending; next older fork page 1"
+      "total_count": "2371 repositories pending; next older fork page 1"
     },
     {
       "query": "CrocSwap/integer-mult-bounds recent PRs",
@@ -192,31 +453,6 @@
     }
   ],
   "candidates": [
-    {
-      "repo": "Anchen0823/three-sum-1960614",
-      "url": "https://github.com/Anchen0823/three-sum-1960614",
-      "stars": 0,
-      "created_at": "2026-10-14T12:54:18Z",
-      "pushed_at": "2026-11-27T17:06:02Z",
-      "problem_guess": "3SUM",
-      "description": "Lean proof of deterministic word-RAM 3SUM at exact exponent 980307/500000, extending credited prior work",
-      "rank": 7,
-      "evidence": [
-        "3SUM",
-        "threesum"
-      ],
-      "likely_new_race": true,
-      "on_board": false,
-      "stated_bound_changed": false,
-      "readme_commit": "c2612bb30ca7ac5f9a257d4f14bb3f7366de05fa",
-      "wht_only": false,
-      "likely_tracked_source": false,
-      "likely_pivot": false,
-      "pivot_evidence": [],
-      "race_evidence": [
-        "The entry point is `Race.bound` in `Submission.lean`, with exact rational bound"
-      ]
-    },
     {
       "repo": "BigO-Hunter/dft-halitziyav6-rate",
       "url": "https://github.com/BigO-Hunter/dft-halitziyav6-rate",
@@ -268,7 +504,7 @@
       "url": "https://github.com/damonchandio/is-my-bus-late",
       "stars": 1,
       "created_at": "2026-10-28T17:33:50Z",
-      "pushed_at": "2026-11-29T23:28:25Z",
+      "pushed_at": "2026-11-30T15:21:28Z",
       "problem_guess": "DFT",
       "description": "Is my bus late? Live 3D map of West Yorkshire buses and an hourly punctuality leaderboard, from DfT Bus Open Data. DuckDB + dbt.",
       "rank": 7,
@@ -294,7 +530,7 @@
       "url": "https://github.com/noahsong-sdg/sc-dft-exp",
       "stars": 0,
       "created_at": "2026-11-27T04:32:56Z",
-      "pushed_at": "2026-11-30T14:00:43Z",
+      "pushed_at": "2026-11-30T17:03:37Z",
       "problem_guess": "DFT",
       "description": "Public progress record for the IsoME\u2013SCTK superconducting DFT benchmark",
       "rank": 7,
@@ -304,7 +540,7 @@
       "likely_new_race": false,
       "on_board": false,
       "stated_bound_changed": false,
-      "readme_commit": "849aaed17306e977d3c3a38d59758a53b52cadf6",
+      "readme_commit": "379bd7a5a7c6bcfbd668e1714757b97dde66a5e9",
       "wht_only": false,
       "likely_tracked_source": false,
       "likely_pivot": false,
@@ -401,23 +637,6 @@
       "likely_pivot": false,
       "pivot_evidence": [],
       "race_evidence": []
-    },
-    {
-      "repo": "moutongxue/When-Bridging-Sets-Help-A-Weight-Dependent-Exponent-for-Directed-All-Pairs-Shortest-Paths",
-      "url": "https://github.com/moutongxue/When-Bridging-Sets-Help-A-Weight-Dependent-Exponent-for-Directed-All-Pairs-Shortest-Paths",
-      "stars": 0,
-      "created_at": "2026-11-27T14:57:53Z",
-      "pushed_at": "2026-11-27T14:58:51Z",
-      "problem_guess": "APSP",
-      "description": "The all-pairs shortest paths (APSP) problem research",
-      "rank": 7,
-      "evidence": [
-        "APSP"
-      ],
-      "likely_new_race": false,
-      "on_board": false,
-      "stated_bound_changed": false,
-      "readme_error": "GitHub GET failed: repos/moutongxue/When-Bridging-Sets-Help-A-Weight-Dependent-Exponent-for-Directed-All-Pairs-Shortest-Paths/contents/README.md (exit 1)"
     }
   ],
   "related": [
@@ -5651,7 +5870,7 @@
         "stargazers_count": 0,
         "fork": true
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "slitsey/catalan-irrationality-measure": {
       "head": "e4cbf974f0bcdd50df76e375e7c1ca3f3b0ccc64",
@@ -5694,7 +5913,7 @@
         "stargazers_count": 2,
         "fork": false
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "Rogerhu12/openai-math-extensions": {
       "head": "8e94120c0e9eecfe3d4991eb2102d4da8ede96cf",
@@ -5714,7 +5933,7 @@
         "stargazers_count": 0,
         "fork": false
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "shea256/matroid-prophet-inequality": {
       "head": "8cd1395994596d89ad20c2af8b69dab8e3402ee1",
@@ -5741,7 +5960,7 @@
         "stargazers_count": 1,
         "fork": false
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "EcoDataLab/contingency-tables": {
       "head": "d851f00508840e5182fe5e9328446e65626f6e6b",
@@ -5771,7 +5990,7 @@
         "stargazers_count": 0,
         "fork": false
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "log-prathm/ptf-average-sensitivity": {
       "head": "5e9f26cf74935f08be20f9ac4deb57b291d707d8",
@@ -5790,7 +6009,7 @@
         "stargazers_count": 0,
         "fork": false
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "rohanarun/van-der-waerden-refinement": {
       "head": "42f4c8a9b7b372f12b67318ef7300c34db6b8d55",
@@ -5886,7 +6105,7 @@
         "fork": false,
         "_openai_fork": false
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "rohanarun/sidorenko-template-refinements": {
       "head": "5ca68cb81cfcd7f1b32102b93e186b2b51d5e2f8",
@@ -5906,7 +6125,7 @@
         "fork": false,
         "_openai_fork": false
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "rohanarun/unit-distance-grid-refinement": {
       "head": "4e7b3af0a46a7127a57019a0ab6d76fa2b55fe2e",
@@ -5927,7 +6146,7 @@
         "fork": false,
         "_openai_fork": false
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "gotrevor/snaky-15x15": {
       "head": "872fd612bccc0800fc32c685c84b1176313fa40a",
@@ -5948,7 +6167,7 @@
         "stargazers_count": 2,
         "fork": false
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "erebos-labs/ordered-matrix-removal-4x4": {
       "head": "0d43f182f2ee12e27419ac4d5e32fd2d9b68ab43",
@@ -5967,7 +6186,7 @@
         "stargazers_count": 0,
         "fork": false
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "littleBro/heilbronn-triangle-bounds": {
       "head": "45738785a8877fddf268a36ac7f3703d510be55e",
@@ -5990,7 +6209,7 @@
         "stargazers_count": 0,
         "fork": false
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "amachino/haldane-gap-refinement": {
       "head": "15909bdc15e947795b6fba946008dd8530bb3477",
@@ -6008,7 +6227,7 @@
         "stargazers_count": 0,
         "fork": false
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "massainodes/math": {
       "head": "fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb",
@@ -6449,7 +6668,7 @@
         "stargazers_count": 0,
         "fork": false
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "hansonwong310/openai-math": {
       "head": "fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb",
@@ -6668,7 +6887,7 @@
         "fork": false,
         "_openai_fork": false
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "gokhankelebek/math": {
       "head": "fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb",
@@ -7288,7 +7507,7 @@
         "stargazers_count": 0,
         "fork": false
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "Hesstastic/math": {
       "head": "fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb",
@@ -7617,7 +7836,7 @@
         "stargazers_count": 0,
         "fork": false
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "Czworldy/math": {
       "head": "fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb",
@@ -7834,7 +8053,7 @@
         "stargazers_count": 0,
         "fork": false
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "binbinao/math": {
       "head": "fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb",
@@ -7904,7 +8123,7 @@
         "stargazers_count": 2,
         "fork": false
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "StarChino/math": {
       "head": "fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb",
@@ -8005,7 +8224,7 @@
         "stargazers_count": 3,
         "fork": false
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "erratas/math": {
       "head": "fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb",
@@ -8298,7 +8517,7 @@
         "stargazers_count": 1,
         "fork": false
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "rongou/math": {
       "head": "fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb",
@@ -13421,7 +13640,7 @@
         "stargazers_count": 0,
         "fork": false
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "mostly-ai/mostlyai-qa": {
       "head": "1684d884a93f7337c3d1b6b2470370524306267f",
@@ -15280,7 +15499,7 @@
         "stargazers_count": 0,
         "fork": false
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "Cody-Stevens/math-gamedev-experiments": {
       "head": "89481d0572faab2e8da012d5117756ca2cfd53bb",
@@ -21829,7 +22048,7 @@
         "stargazers_count": 1,
         "fork": false
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "tech-andgar/awesome-stars": {
       "head": "74984519e9a3c75803d19821c78187831bfb767e",
@@ -22238,7 +22457,7 @@
         "stargazers_count": 0,
         "fork": false
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "LmeowLaunchpad/Legendary": {
       "head": "bb52579b96500ac630f644b962c6c9f58ccafed7",
@@ -26891,7 +27110,7 @@
         "stargazers_count": 0,
         "fork": false
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "soemoehtun/Site-2-Site-Distance-Calculator": {
       "head": "c59861517cb495f20801b3924cbc3ce4149418ce",
@@ -26997,7 +27216,7 @@
         "stargazers_count": 6,
         "fork": false
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "shazia28/RLWE_PUF_ARMOR_PQ": {
       "head": "ce9489be2793d2ae63976f50fde1aebdbf2377c1",
@@ -27175,7 +27394,7 @@
         "stargazers_count": 0,
         "fork": false
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "Kerinjo/mathdeck": {
       "head": "dbc639d790b07ef8d5422c916ca925b88265d335",
@@ -28772,7 +28991,7 @@
         "fork": true,
         "_openai_fork": false
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "artuskg/van-der-waerden-refinement": {
       "head": "54ac9715fceab938ca77d5980c36ab691765a04d",
@@ -28791,7 +29010,7 @@
         "stargazers_count": 0,
         "fork": true
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "MathCompressionBench/mcb-submissions": {
       "head": "08f444bbbda6c98c577c85fd79d2e9c8a1d3e829",
@@ -29404,7 +29623,7 @@
         "stargazers_count": 0,
         "fork": true
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "nielstron/QuasiRiemannTracker": {
       "head": "290d9c5463344c3e2fab93b878f3281e77e3fd6f",
@@ -29422,7 +29641,7 @@
         "stargazers_count": 0,
         "fork": true
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "Gaozhongpai/QuasiRiemannTracker": {
       "head": "40844a7614b67840801e65b836b3da2e1f7ff029",
@@ -29440,7 +29659,7 @@
         "stargazers_count": 0,
         "fork": true
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "lixiang90/RH-Zero-Free-Formalization": {
       "head": "3dd6c44c3df3cecbd21a91393c59db679269c4d9",
@@ -29458,7 +29677,7 @@
         "stargazers_count": 0,
         "fork": false
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "TheRealDubb/family-003-extension-xenoproof": {
       "head": "b6c98187528e036b8c60414a6961ef999caf31fb",
@@ -29476,7 +29695,7 @@
         "stargazers_count": 0,
         "fork": false
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "Gaozhongpai/seven-eighths-refinement-certificates": {
       "head": "8c995528481f144debf70ffd25678a3fdf379fd4",
@@ -29494,7 +29713,7 @@
         "stargazers_count": 1,
         "fork": false
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "shea256/ordered-binary-matrix-removal": {
       "head": "527bffa3e3798594738efe3dc1afc22a8ef2ce32",
@@ -29516,7 +29735,7 @@
         "stargazers_count": 4,
         "fork": false
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "auraecosystem/math": {
       "head": "853b754961a808377d75f463870943a051e5e1ed",
@@ -32099,7 +32318,7 @@
         "stargazers_count": 0,
         "fork": true
       },
-      "checked_cycle": 403
+      "checked_cycle": 404
     },
     "MathVisionAI/openai-deslop": {
       "head": "2e5240cba7415754ced9a50d42bc6d7b1bf3c487",
@@ -42696,14 +42915,31 @@
         "_openai_fork": true
       },
       "checked_cycle": 396
+    },
+    "computerality/trailmark-openai-math": {
+      "head": "d33370eef0acf11bbfd844f3497cbe04bcf8e782",
+      "seen_claims": [],
+      "openai_fork": true,
+      "meta": {
+        "full_name": "computerality/trailmark-openai-math",
+        "html_url": "https://github.com/computerality/trailmark-openai-math",
+        "default_branch": "main",
+        "created_at": "2026-11-30T05:51:24Z",
+        "pushed_at": "2026-11-30T14:38:06Z",
+        "description": null,
+        "stargazers_count": 0,
+        "fork": true,
+        "_openai_fork": true
+      },
+      "checked_cycle": 404
     }
   },
   "other_bounds_checkpoint": {
     "version": 1,
-    "cycle": 403,
-    "search_cursor": 19,
+    "cycle": 404,
+    "search_cursor": 11,
     "fork_page": 1,
-    "fork_since": "2026-11-27T14:06:05Z",
+    "fork_since": "2026-11-27T17:06:24Z",
     "pending": [
       {
         "full_name": "exactory/exactory-math",
@@ -43542,7 +43778,7 @@
         "html_url": "https://github.com/bigospeedrun/site",
         "default_branch": "main",
         "created_at": "2026-10-10T10:04:52Z",
-        "pushed_at": "2026-11-30T13:27:53Z",
+        "pushed_at": "2026-11-30T16:27:05Z",
         "description": "Leaderboards for improved algorithmic bounds.",
         "stargazers_count": 0,
         "fork": false
@@ -43602,7 +43838,7 @@
         "html_url": "https://github.com/AaradhyaDT/BiasAperture",
         "default_branch": "main",
         "created_at": "2026-07-31T10:30:16Z",
-        "pushed_at": "2026-10-26T16:06:47Z",
+        "pushed_at": "2026-11-30T14:53:47Z",
         "description": "Demographic vision fairness & bias audit across 126 intersectional bins with BCa bootstrap confidence intervals",
         "stargazers_count": 1,
         "fork": false
@@ -43612,7 +43848,7 @@
         "html_url": "https://github.com/teoang/msc-data-science",
         "default_branch": "main",
         "created_at": "2026-09-23T14:42:34Z",
-        "pushed_at": "2026-11-29T16:34:28Z",
+        "pushed_at": "2026-11-30T16:26:29Z",
         "description": "MSc Data Science study notes",
         "stargazers_count": 1,
         "fork": false
@@ -43622,7 +43858,7 @@
         "html_url": "https://github.com/PeterSlezak/BESHstatNG",
         "default_branch": "main",
         "created_at": "2026-01-22T18:27:57Z",
-        "pushed_at": "2026-11-30T13:09:10Z",
+        "pushed_at": "2026-11-30T16:16:36Z",
         "description": "Excel addin for various statistical analysis created using Excel DNA and vb.net",
         "stargazers_count": 0,
         "fork": false
@@ -43742,7 +43978,7 @@
         "html_url": "https://github.com/bigospeedrun/verifier",
         "default_branch": "main",
         "created_at": "2026-10-10T09:22:54Z",
-        "pushed_at": "2026-11-30T13:47:22Z",
+        "pushed_at": "2026-11-30T16:47:23Z",
         "description": "Public, isolated Lean proof reruns with Comparator and nanoda; pinned challenges and artifact receipts.",
         "stargazers_count": 6,
         "fork": false
@@ -44234,7 +44470,7 @@
         "html_url": "https://github.com/NOAA-EMC/EMC_verif-global",
         "default_branch": "develop",
         "created_at": "2020-03-23T12:21:17Z",
-        "pushed_at": "2026-11-18T16:37:50Z",
+        "pushed_at": "2026-11-30T14:46:41Z",
         "description": "Global Forecast System (GFS) verification package using MET and METplus",
         "stargazers_count": 10,
         "fork": false
@@ -44284,7 +44520,7 @@
         "html_url": "https://github.com/legacy-codes/xlstat-unofficial-legacy-archives",
         "default_branch": "main",
         "created_at": "2026-06-19T13:34:38Z",
-        "pushed_at": "2026-11-30T04:56:44Z",
+        "pushed_at": "2026-11-30T16:27:41Z",
         "description": "XLStat 5.2.1413 Premium Full Setup 2026",
         "stargazers_count": 1,
         "fork": false
@@ -44684,7 +44920,7 @@
         "html_url": "https://github.com/genome-nexus/fusion-hotspots",
         "default_branch": "main",
         "created_at": "2026-09-02T21:35:52Z",
-        "pushed_at": "2026-11-15T00:09:34Z",
+        "pushed_at": "2026-11-30T16:55:20Z",
         "description": null,
         "stargazers_count": 0,
         "fork": false
@@ -46965,7 +47201,7 @@
         "html_url": "https://github.com/sbalci/ClinicoPathJamoviModule",
         "default_branch": "master",
         "created_at": "2019-11-26T09:38:33Z",
-        "pushed_at": "2026-11-29T18:09:19Z",
+        "pushed_at": "2026-11-30T16:43:35Z",
         "description": "ClinicoPath jamovi Module",
         "stargazers_count": 24,
         "fork": false
@@ -48047,7 +48283,7 @@
         "html_url": "https://github.com/tejstead/heilbronn-site",
         "default_branch": "main",
         "created_at": "2026-09-09T09:40:21Z",
-        "pushed_at": "2026-11-30T09:49:05Z",
+        "pushed_at": "2026-11-30T15:20:47Z",
         "description": "Code that powers the Heilbronn website: https://math.tejstead.com/heilbronn",
         "stargazers_count": 5,
         "fork": false
@@ -50688,7 +50924,7 @@
         "html_url": "https://github.com/Celso-RQ-Valle/BrainModelKit",
         "default_branch": "main",
         "created_at": "2026-09-01T03:09:13Z",
-        "pushed_at": "2026-11-30T00:48:48Z",
+        "pushed_at": "2026-11-30T16:42:36Z",
         "description": "An open-source toolkit to simplify model development, evaluation, and analysis.",
         "stargazers_count": 1,
         "fork": false
@@ -51329,7 +51565,7 @@
         "html_url": "https://github.com/the8thday/AgenticPrism-SKILL",
         "default_branch": "main",
         "created_at": "2026-09-27T00:46:42Z",
-        "pushed_at": "2026-11-28T07:53:31Z",
+        "pushed_at": "2026-11-30T14:14:16Z",
         "description": "Agent Skills for antibody and biologics R&D statistics: binding KD and BLI/SPR kinetics, dose response and ELISA, group statistics, in vivo efficacy, bioanalytical validation and ADA, CMC quality. Validated against R, public beta.",
         "stargazers_count": 1,
         "fork": false
@@ -52430,7 +52666,7 @@
         "html_url": "https://github.com/FabianCornejo/econometric-skills",
         "default_branch": "main",
         "created_at": "2026-10-17T20:31:34Z",
-        "pushed_at": "2026-11-27T23:57:28Z",
+        "pushed_at": "2026-11-30T16:44:20Z",
         "description": "Econometric agent skill for Claude (consultant, teacher, reviewer): regression diagnostics, causal inference (DAGs, DiD with covariates, Goodman-Bacon, RD, synthetic control, double ML), CATE, power, MLE, wild bootstrap, WACC betas, event studies, time series, VaR/ES with EVT and FRTB backtests, text as data. 507 tested checks.",
         "stargazers_count": 1,
         "fork": false
@@ -52440,7 +52676,7 @@
         "html_url": "https://github.com/bioconductor-source/fishash",
         "default_branch": "devel",
         "created_at": "2026-08-06T18:17:34Z",
-        "pushed_at": "2026-11-04T18:27:53Z",
+        "pushed_at": "2026-11-30T15:49:18Z",
         "description": null,
         "stargazers_count": 0,
         "fork": false
@@ -52450,7 +52686,7 @@
         "html_url": "https://github.com/bioconductor-source/fenr",
         "default_branch": "devel",
         "created_at": "2024-08-19T03:16:14Z",
-        "pushed_at": "2026-11-04T18:27:05Z",
+        "pushed_at": "2026-11-30T15:47:43Z",
         "description": null,
         "stargazers_count": 0,
         "fork": false
@@ -53770,7 +54006,7 @@
         "html_url": "https://github.com/numero-uno-jpn/rStats.js",
         "default_branch": "main",
         "created_at": "2026-10-21T01:05:50Z",
-        "pushed_at": "2026-11-30T11:48:06Z",
+        "pushed_at": "2026-11-30T16:54:31Z",
         "description": "R-compatible statistics for JavaScript and the browser: distributions, random numbers that match set.seed(), hypothesis tests, linear and mixed models, regression, survival, meta-analysis, time series, causal inference and plot data, tested against R.",
         "stargazers_count": 3,
         "fork": false
@@ -53860,7 +54096,7 @@
         "html_url": "https://github.com/AIQC-Hub/nrtqc-diff",
         "default_branch": "main",
         "created_at": "2026-09-21T18:56:15Z",
-        "pushed_at": "2026-11-30T06:19:16Z",
+        "pushed_at": "2026-11-30T15:09:11Z",
         "description": "Website showing NRT QC flag differences between the current flags and AIQCLib-generated flags",
         "stargazers_count": 0,
         "fork": false
@@ -54320,7 +54556,7 @@
         "html_url": "https://github.com/DrMurphyIsIn/riemann-hypothesis-lean",
         "default_branch": "main",
         "created_at": "2026-10-13T21:37:46Z",
-        "pushed_at": "2026-11-30T02:50:41Z",
+        "pushed_at": "2026-11-30T13:06:44Z",
         "description": "Kernel-checked results around the Riemann Hypothesis (RH is open and not proved here): 0 <= Lambda <= 0.2811857, pole-free Weil criterion, a conditional Riemann-Roch-square criterion; Lean 4 + Telperion",
         "stargazers_count": 1,
         "fork": false
@@ -55902,7 +56138,7 @@
         "html_url": "https://github.com/tufantunc/axiom-advanced-math-mcp",
         "default_branch": "main",
         "created_at": "2026-01-27T15:55:39Z",
-        "pushed_at": "2026-11-30T13:43:21Z",
+        "pushed_at": "2026-11-30T14:26:56Z",
         "description": "Exact symbolic math for LLMs: integrals, equations, matrices, and claim verification via Giac/Xcas. MCP server + CLI.",
         "stargazers_count": 3,
         "fork": false
@@ -57113,7 +57349,7 @@
         "html_url": "https://github.com/mcanzi/simling",
         "default_branch": "main",
         "created_at": "2026-11-16T11:51:17Z",
-        "pushed_at": "2026-11-19T21:34:30Z",
+        "pushed_at": "2026-11-30T14:42:59Z",
         "description": null,
         "stargazers_count": 0,
         "fork": false
@@ -59283,7 +59519,7 @@
         "html_url": "https://github.com/nguyen-yumot/statnex-colab",
         "default_branch": "main",
         "created_at": "2026-11-17T15:55:24Z",
-        "pushed_at": "2026-11-30T11:26:35Z",
+        "pushed_at": "2026-11-30T17:08:57Z",
         "description": "StatNex teaching examples as notebooks: open in Google Colab and run.",
         "stargazers_count": 0,
         "fork": false
@@ -60353,7 +60589,7 @@
         "html_url": "https://github.com/rpinho/fixing-research-software",
         "default_branch": "main",
         "created_at": "2026-11-08T15:40:41Z",
-        "pushed_at": "2026-11-29T13:36:07Z",
+        "pushed_at": "2026-11-30T13:36:11Z",
         "description": "Refereed correctness bugs in open-source research software, with patches and links to upstream PRs",
         "stargazers_count": 0,
         "fork": false
@@ -61023,7 +61259,7 @@
         "html_url": "https://github.com/aerosengart/score-test",
         "default_branch": "main",
         "created_at": "2026-05-26T20:40:36Z",
-        "pushed_at": "2026-11-20T22:23:05Z",
+        "pushed_at": "2026-11-30T14:30:17Z",
         "description": null,
         "stargazers_count": 0,
         "fork": false
@@ -61183,7 +61419,7 @@
         "html_url": "https://github.com/judegomila/zeta-explorer",
         "default_branch": "main",
         "created_at": "2026-11-20T19:06:11Z",
-        "pushed_at": "2026-11-26T18:58:53Z",
+        "pushed_at": "2026-11-30T17:07:00Z",
         "description": "Explore the map of the Riemann zeta function, the primes and the Riemann Hypothesis: an interactive Observatory of \u03b6 on the plane, sphere and torus, the twin-ladder model, physical models (prime gas, nuclear resonances, a horizon), a ground-up guide to RH, and a research notebook of 190+ routes and where each one stops.",
         "stargazers_count": 17,
         "fork": false
@@ -61293,7 +61529,7 @@
         "html_url": "https://github.com/zetacheng/riemann-zeros-angles-radii",
         "default_branch": "main",
         "created_at": "2026-11-21T04:46:49Z",
-        "pushed_at": "2026-11-30T05:56:41Z",
+        "pushed_at": "2026-11-30T17:06:36Z",
         "description": null,
         "stargazers_count": 0,
         "fork": false
@@ -61523,7 +61759,7 @@
         "html_url": "https://github.com/samucaro/statistics-homeworks",
         "default_branch": "master",
         "created_at": "2026-10-13T15:15:08Z",
-        "pushed_at": "2026-11-21T17:54:56Z",
+        "pushed_at": "2026-11-30T15:19:54Z",
         "description": null,
         "stargazers_count": 0,
         "fork": false
@@ -61813,7 +62049,7 @@
         "html_url": "https://github.com/TauCetiProject/TauCetiRoadmap",
         "default_branch": "main",
         "created_at": "2026-06-03T02:25:26Z",
-        "pushed_at": "2026-11-30T11:10:09Z",
+        "pushed_at": "2026-11-30T17:05:03Z",
         "description": "Human-controlled roadmaps for Tau Ceti, an AIs-welcome Lean library downstream of Mathlib.",
         "stargazers_count": 61,
         "fork": false
@@ -62073,7 +62309,7 @@
         "html_url": "https://github.com/leiandrei/sms-smishing-classification",
         "default_branch": "main",
         "created_at": "2026-09-20T02:38:30Z",
-        "pushed_at": "2026-11-29T14:07:18Z",
+        "pushed_at": "2026-11-30T16:07:17Z",
         "description": "A Final Project and a Research Study conducted for classifying and detecting Smishing Schemes in PH-based SMS Text Messages.",
         "stargazers_count": 0,
         "fork": false
@@ -62613,7 +62849,7 @@
         "html_url": "https://github.com/ssenge/LAIF",
         "default_branch": "main",
         "created_at": "2026-11-03T15:19:09Z",
-        "pushed_at": "2026-11-30T11:09:28Z",
+        "pushed_at": "2026-11-30T16:59:18Z",
         "description": null,
         "stargazers_count": 1,
         "fork": false
@@ -63504,7 +63740,7 @@
         "html_url": "https://github.com/KokunoYumeto/mathematics-workbenches",
         "default_branch": "main",
         "created_at": "2026-11-22T19:34:16Z",
-        "pushed_at": "2026-11-30T10:52:07Z",
+        "pushed_at": "2026-11-30T17:02:51Z",
         "description": "Index of the mathematics workbenches: permanent pages of every work, registry by field, format and writing rules",
         "stargazers_count": 0,
         "fork": false
@@ -63974,7 +64210,7 @@
         "html_url": "https://github.com/hneth/riskyr",
         "default_branch": "master",
         "created_at": "2017-12-12T13:56:30Z",
-        "pushed_at": "2026-11-30T07:44:45Z",
+        "pushed_at": "2026-11-30T17:06:54Z",
         "description": "A toolbox for rendering risk literacy more transparent",
         "stargazers_count": 20,
         "fork": false
@@ -65234,7 +65470,7 @@
         "html_url": "https://github.com/sainasingh03/TensorTonic-Solutions",
         "default_branch": "main",
         "created_at": "2026-11-18T06:33:49Z",
-        "pushed_at": "2026-11-29T16:15:21Z",
+        "pushed_at": "2026-11-30T15:57:09Z",
         "description": "My solutions to TensorTonic problems",
         "stargazers_count": 0,
         "fork": false
@@ -65404,7 +65640,7 @@
         "html_url": "https://github.com/sulmone/ai-research",
         "default_branch": "main",
         "created_at": "2026-11-27T17:56:46Z",
-        "pushed_at": "2026-11-30T03:56:57Z",
+        "pushed_at": "2026-11-30T15:51:10Z",
         "description": null,
         "stargazers_count": 0,
         "fork": false
@@ -66290,38 +66526,208 @@
         "stargazers_count": 1,
         "fork": true,
         "_openai_fork": true
+      },
+      {
+        "full_name": "ddddwrrert/OR-SIM2",
+        "html_url": "https://github.com/ddddwrrert/OR-SIM2",
+        "default_branch": "main",
+        "created_at": "2026-11-30T16:40:57Z",
+        "pushed_at": "2026-11-30T16:41:08Z",
+        "description": "Organon SIM with prediction checks that continue, adjust, or roll back the search strategy.",
+        "stargazers_count": 0,
+        "fork": false
+      },
+      {
+        "full_name": "ddddwrrert/OR-SIM",
+        "html_url": "https://github.com/ddddwrrert/OR-SIM",
+        "default_branch": "main",
+        "created_at": "2026-11-30T16:40:26Z",
+        "pushed_at": "2026-11-30T16:40:40Z",
+        "description": "Organon search loop with a SIM memory of edit reasons, predictions, and observed results.",
+        "stargazers_count": 0,
+        "fork": false
+      },
+      {
+        "full_name": "ToukoUrsin/cm-class-number",
+        "html_url": "https://github.com/ToukoUrsin/cm-class-number",
+        "default_branch": "main",
+        "created_at": "2026-11-30T15:54:29Z",
+        "pushed_at": "2026-11-30T15:54:35Z",
+        "description": "Explicit lower bounds for the relative class number of CM fields, uniform in the degree, in Lean 4.",
+        "stargazers_count": 0,
+        "fork": false
+      },
+      {
+        "full_name": "ToukoUrsin/montgomery-vaughan",
+        "html_url": "https://github.com/ToukoUrsin/montgomery-vaughan",
+        "default_branch": "main",
+        "created_at": "2026-11-30T15:54:16Z",
+        "pushed_at": "2026-11-30T15:54:24Z",
+        "description": "Character sums under GRH: Montgomery\u2013Vaughan and Granville\u2013Soundararajan, in Lean 4.",
+        "stargazers_count": 0,
+        "fork": false
+      },
+      {
+        "full_name": "MJIFmc/erh-totally-real-verification",
+        "html_url": "https://github.com/MJIFmc/erh-totally-real-verification",
+        "default_branch": "main",
+        "created_at": "2026-11-30T14:59:21Z",
+        "pushed_at": "2026-11-30T14:59:31Z",
+        "description": "Independent build and axiom audit of AxiomMath/erh-totally-real (hexagon:2611.01389v1)",
+        "stargazers_count": 0,
+        "fork": false
+      },
+      {
+        "full_name": "ToukoUrsin/artin-primitive-roots",
+        "html_url": "https://github.com/ToukoUrsin/artin-primitive-roots",
+        "default_branch": "main",
+        "created_at": "2026-11-30T15:55:27Z",
+        "pushed_at": "2026-11-30T15:55:33Z",
+        "description": "Artin's primitive root conjecture under Hooley's hypothesis, density form, in Lean 4.",
+        "stargazers_count": 0,
+        "fork": false
+      },
+      {
+        "full_name": "BioinfoLab-UIMEIP/fet_cooccurrence",
+        "html_url": "https://github.com/BioinfoLab-UIMEIP/fet_cooccurrence",
+        "default_branch": "main",
+        "created_at": "2026-11-30T16:22:57Z",
+        "pushed_at": "2026-11-30T16:57:34Z",
+        "description": "GPU-accelerated (OpenCL) and multi-threaded (OpenMP) exhaustive Fisher's exact test for pairwise co-occurrence of genetic variants from VCF files, with odds ratios, confidence intervals and Bonferroni correction.",
+        "stargazers_count": 0,
+        "fork": false
+      },
+      {
+        "full_name": "frederic-mahe/mumu",
+        "html_url": "https://github.com/frederic-mahe/mumu",
+        "default_branch": "main",
+        "created_at": "2020-04-08T15:06:36Z",
+        "pushed_at": "2026-11-30T16:35:24Z",
+        "description": "C++ implementation of lulu, a R package for post-clustering curation of metabarcoding data",
+        "stargazers_count": 11,
+        "fork": false
+      },
+      {
+        "full_name": "binumar07/cowpea-phenotypic-diversity",
+        "html_url": "https://github.com/binumar07/cowpea-phenotypic-diversity",
+        "default_branch": "main",
+        "created_at": "2026-10-14T16:05:09Z",
+        "pushed_at": "2026-11-30T16:15:00Z",
+        "description": null,
+        "stargazers_count": 0,
+        "fork": false
+      },
+      {
+        "full_name": "himanshu-29-max/netflix-movie-clustering",
+        "html_url": "https://github.com/himanshu-29-max/netflix-movie-clustering",
+        "default_branch": "main",
+        "created_at": "2026-11-30T16:04:24Z",
+        "pushed_at": "2026-11-30T16:07:52Z",
+        "description": null,
+        "stargazers_count": 0,
+        "fork": false
+      },
+      {
+        "full_name": "kuriansbiju/shannon-airport-weather-analysis",
+        "html_url": "https://github.com/kuriansbiju/shannon-airport-weather-analysis",
+        "default_branch": "main",
+        "created_at": "2026-11-30T15:28:48Z",
+        "pushed_at": "2026-11-30T15:50:38Z",
+        "description": "Modelling extreme temperatures with Normal distributions: anomaly analysis of Shannon Airport weather data, 1956\u20131965 vs 2016\u20132025, in R",
+        "stargazers_count": 0,
+        "fork": false
+      },
+      {
+        "full_name": "bioconductor-source/faers",
+        "html_url": "https://github.com/bioconductor-source/faers",
+        "default_branch": "devel",
+        "created_at": "2024-08-19T03:13:30Z",
+        "pushed_at": "2026-11-30T15:45:24Z",
+        "description": null,
+        "stargazers_count": 0,
+        "fork": false
+      },
+      {
+        "full_name": "jackkamm/fishash",
+        "html_url": "https://github.com/jackkamm/fishash",
+        "default_branch": "devel",
+        "created_at": "2026-01-23T01:10:23Z",
+        "pushed_at": "2026-11-30T15:40:41Z",
+        "description": "Fisher test for perturbseq guide assignment and single cell hashing",
+        "stargazers_count": 6,
+        "fork": false
+      },
+      {
+        "full_name": "TasmiaH0508/ml_toolkit",
+        "html_url": "https://github.com/TasmiaH0508/ml_toolkit",
+        "default_branch": "main",
+        "created_at": "2026-11-22T04:24:55Z",
+        "pushed_at": "2026-11-30T14:56:14Z",
+        "description": null,
+        "stargazers_count": 0,
+        "fork": false
+      },
+      {
+        "full_name": "remyarmah-beep/peat-bog-pipeline",
+        "html_url": "https://github.com/remyarmah-beep/peat-bog-pipeline",
+        "default_branch": "main",
+        "created_at": "2026-11-30T14:26:10Z",
+        "pushed_at": "2026-11-30T14:51:35Z",
+        "description": "Multivariate analysis in R (FactoMineR): PCA on Sphagnum moss biochemistry (Bengtsson et al., 2018) and CA on 2018 French vocational student demographics.",
+        "stargazers_count": 0,
+        "fork": false
+      },
+      {
+        "full_name": "bioconductor-source/COTAN",
+        "html_url": "https://github.com/bioconductor-source/COTAN",
+        "default_branch": "devel",
+        "created_at": "2024-08-16T16:25:26Z",
+        "pushed_at": "2026-11-30T14:34:16Z",
+        "description": null,
+        "stargazers_count": 0,
+        "fork": false
+      },
+      {
+        "full_name": "ycroissant/descstat",
+        "html_url": "https://github.com/ycroissant/descstat",
+        "default_branch": "master",
+        "created_at": "2020-11-27T14:11:41Z",
+        "pushed_at": "2026-11-30T13:35:31Z",
+        "description": "Tools to compute descriptive statistics",
+        "stargazers_count": 2,
+        "fork": false
       }
     ]
   },
   "other_bounds_usage": {
     "requests": 360,
-    "elapsed_seconds": 290.39,
+    "elapsed_seconds": 347.39,
     "request_limit": 360,
     "seconds_limit": 360,
-    "repositories_checked": 38,
-    "pending_repositories": 2354,
-    "starting_pending_repositories": 2346,
+    "repositories_checked": 39,
+    "pending_repositories": 2371,
+    "starting_pending_repositories": 2354,
     "starting_pending_forks": 51,
     "pending_forks": 51,
     "untouched_forks_skipped": 82,
     "forks_without_changed_files": 0,
-    "forks_with_changed_files": 0
+    "forks_with_changed_files": 1
   },
   "board_bound_states": {
     "eumemic/exact-dft-bounds": {
       "bound": "607/1250000",
       "source_commit": "6f87d1a0c9ae462cdcb2034a1361c87623221e66",
-      "checked_at": "2026-11-30T14:06:05.985981+00:00"
+      "checked_at": "2026-11-30T17:06:24.060082+00:00"
     },
     "shea256/fourier-transform-below-nlogn": {
       "bound": "2466337/2000000000",
       "source_commit": "0e61af6ce0ef712494c93c902baefa314ef7e23c",
-      "checked_at": "2026-11-30T14:06:05.985981+00:00"
+      "checked_at": "2026-11-30T17:06:24.060082+00:00"
     },
     "jacobalansussman/wht-power-saving-lean": {
       "bound": "3577409/2000000000",
       "source_commit": "0788bc656827ff2e7e44f5a77299eea19f0002fe",
-      "checked_at": "2026-11-30T14:06:05.985981+00:00"
+      "checked_at": "2026-11-30T17:06:24.060082+00:00"
     },
     "Swapnil-jain/threesum-derand": {
       "bound": [
@@ -66329,7 +66735,7 @@
         "2995943/1000000"
       ],
       "source_commit": "48adbc585f666a37003c700f97c89f3e73c570ce",
-      "checked_at": "2026-11-30T14:06:05.985981+00:00"
+      "checked_at": "2026-11-30T17:06:24.060082+00:00"
     }
   },
   "crocswap_pr_states": {
