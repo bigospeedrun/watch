@@ -841,7 +841,11 @@ def cert_check(src,now,results):
 # Verifier statement PRs #12 and #21 (Lead, 2026-10-24): on 2026-10-28 Reviewer closes them with "reopen
 # when ready" if their authors do not answer; they alert again only if that close does not happen.
 SNOOZED={('bigospeedrun/verifier',12):('2026-10-24T00:34:00+00:00','2026-10-29T00:00:00+00:00','4cfb6db4d58932e3bbf22f3abd5f97831d981e94'),
-         ('bigospeedrun/verifier',21):('2026-10-24T00:34:00+00:00','2026-10-29T00:00:00+00:00','f44a54607356a8a4a2fcfd65e39433d9f102fa1f')}
+         ('bigospeedrun/verifier',21):('2026-10-24T00:34:00+00:00','2026-10-29T00:00:00+00:00','f44a54607356a8a4a2fcfd65e39433d9f102fa1f'),
+         # Route requests that wait by decision (Lead, 2026-12-09): #264 (critical-line zeros) stays open until its route
+         # opens; #321 (contingency tables) is assessed after that. Both had our reply; quiet until 2026-12-16 00:00 PT.
+         ('bigospeedrun/verifier',264):('2026-12-09T23:50:00+00:00','2026-12-16T08:00:00+00:00',None),
+         ('bigospeedrun/verifier',321):('2026-12-09T23:50:00+00:00','2026-12-16T08:00:00+00:00',None)}
 # A snoozed item still alerts on outside activity (Lead, 2026-10-26: a comment by an outside author on #21 stayed hidden
 # for the snooze): a comment after its `from` from anyone except OWN_ACCOUNTS and bots, or a PR head that differs from
 # its `head`. Each new comment or head changes the alert text, so it alerts once per change. A failed read goes up to
