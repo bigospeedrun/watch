@@ -844,9 +844,10 @@ SNOOZED={('bigospeedrun/verifier',12):('2026-10-24T00:34:00+00:00','2026-10-29T0
          ('bigospeedrun/verifier',21):('2026-10-24T00:34:00+00:00','2026-10-29T00:00:00+00:00','f44a54607356a8a4a2fcfd65e39433d9f102fa1f'),
          # Route requests that wait by decision (Lead, 2026-12-09, 2026-12-10): #264 (critical-line zeros) stays open until
          # its route opens; #321 (contingency tables) and then #327 (deterministic factoring) are assessed after that.
-         # Each had our reply; quiet until 2026-12-16 00:00 PT.
+         # Each had our reply; quiet until 2026-12-16 00:00 PT. #321 renewed 2026-12-11 00:40Z (Lead) after Max's
+         # 12-10 10:27Z bound update (20400*d^17) and our reply 2/3; the snooze starts after both.
          ('bigospeedrun/verifier',264):('2026-12-09T23:50:00+00:00','2026-12-16T08:00:00+00:00',None),
-         ('bigospeedrun/verifier',321):('2026-12-09T23:50:00+00:00','2026-12-16T08:00:00+00:00',None),
+         ('bigospeedrun/verifier',321):('2026-12-11T00:40:00+00:00','2026-12-16T08:00:00+00:00',None),
          ('bigospeedrun/verifier',327):('2026-12-10T10:41:00+00:00','2026-12-16T08:00:00+00:00',None)}
 # A snoozed item still alerts on outside activity (Lead, 2026-10-26: a comment by an outside author on #21 stayed hidden
 # for the snooze): a comment after its `from` from anyone except OWN_ACCOUNTS and bots, or a PR head that differs from
