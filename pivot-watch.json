@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-12T05:05:39.511831+00:00",
+  "checked_at": "2026-12-12T08:05:41.921268+00:00",
   "watched_repositories": [
     {
       "repo": "eumemic/exact-dft-bounds",
@@ -34,159 +34,184 @@
       "status": "research claims; partial Lean arithmetic checks"
     }
   ],
-  "window_start": "2026-12-09T05:05:39Z",
+  "window_start": "2026-12-09T08:05:41Z",
   "queries": [
-    "\"matrix multiplication\" in:name,description pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"integer multiplication\" in:name,description pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"DFT\" in:name,description pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"FFT\" in:name,description pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"3SUM\" in:name,description pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"threesum\" in:name,description pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"APSP\" in:name,description pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"subset sum\" in:name,description pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"discrete Fourier transform\" in:name,description pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"bounds\" in:name,description,readme created:>=2026-12-09T05:05:39Z fork:false",
-    "\"bounds\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"kappa\" in:name,description,readme created:>=2026-12-09T05:05:39Z fork:false",
-    "\"kappa\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"exponent\" in:name,description,readme created:>=2026-12-09T05:05:39Z fork:false",
-    "\"exponent\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"speedrun\" in:name,description,readme created:>=2026-12-09T05:05:39Z fork:false",
-    "\"speedrun\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"matrix multiplication\" in:name,description,readme created:>=2026-12-09T05:05:39Z fork:false",
-    "\"matrix multiplication\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"integer multiplication\" in:name,description,readme created:>=2026-12-09T05:05:39Z fork:false",
-    "\"integer multiplication\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"DFT\" in:name,description,readme created:>=2026-12-09T05:05:39Z fork:false",
-    "\"DFT\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"FFT\" in:name,description,readme created:>=2026-12-09T05:05:39Z fork:false",
-    "\"FFT\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"3SUM\" in:name,description,readme created:>=2026-12-09T05:05:39Z fork:false",
-    "\"3SUM\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"threesum\" in:name,description,readme created:>=2026-12-09T05:05:39Z fork:false",
-    "\"threesum\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"APSP\" in:name,description,readme created:>=2026-12-09T05:05:39Z fork:false",
-    "\"APSP\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"subset sum\" in:name,description,readme created:>=2026-12-09T05:05:39Z fork:false",
-    "\"subset sum\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"discrete Fourier transform\" in:name,description,readme created:>=2026-12-09T05:05:39Z fork:false",
-    "\"discrete Fourier transform\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
+    "\"matrix multiplication\" in:name,description pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"integer multiplication\" in:name,description pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"DFT\" in:name,description pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"FFT\" in:name,description pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"3SUM\" in:name,description pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"threesum\" in:name,description pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"APSP\" in:name,description pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"subset sum\" in:name,description pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"discrete Fourier transform\" in:name,description pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"bounds\" in:name,description,readme created:>=2026-12-09T08:05:41Z fork:false",
+    "\"bounds\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"kappa\" in:name,description,readme created:>=2026-12-09T08:05:41Z fork:false",
+    "\"kappa\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"exponent\" in:name,description,readme created:>=2026-12-09T08:05:41Z fork:false",
+    "\"exponent\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"speedrun\" in:name,description,readme created:>=2026-12-09T08:05:41Z fork:false",
+    "\"speedrun\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"matrix multiplication\" in:name,description,readme created:>=2026-12-09T08:05:41Z fork:false",
+    "\"matrix multiplication\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"integer multiplication\" in:name,description,readme created:>=2026-12-09T08:05:41Z fork:false",
+    "\"integer multiplication\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"DFT\" in:name,description,readme created:>=2026-12-09T08:05:41Z fork:false",
+    "\"DFT\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"FFT\" in:name,description,readme created:>=2026-12-09T08:05:41Z fork:false",
+    "\"FFT\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"3SUM\" in:name,description,readme created:>=2026-12-09T08:05:41Z fork:false",
+    "\"3SUM\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"threesum\" in:name,description,readme created:>=2026-12-09T08:05:41Z fork:false",
+    "\"threesum\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"APSP\" in:name,description,readme created:>=2026-12-09T08:05:41Z fork:false",
+    "\"APSP\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"subset sum\" in:name,description,readme created:>=2026-12-09T08:05:41Z fork:false",
+    "\"subset sum\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"discrete Fourier transform\" in:name,description,readme created:>=2026-12-09T08:05:41Z fork:false",
+    "\"discrete Fourier transform\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
     "\"CrocSwap/integer-mult-bounds\" in:readme fork:true",
-    "\"Snaky\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"ordered matrix removal\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"ordered binary matrices\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"binary matrix removal\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"Heilbronn triangle\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"Haldane gap\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"quasi Riemann\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"QuasiRiemann\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"zero-free half-plane\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"zero-free boundary\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"Catalan irrationality\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"Catalan constant\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"primitive roots\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"primitive-root primes\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"matroid prophet\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"one-sample matroid\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"contingency tables\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"average sensitivity\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-    "\"ptf-average-sensitivity\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false"
+    "\"van der Waerden\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"Sidorenko\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"forcing conjecture\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"unit distance\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"distinct distances\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"Snaky\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"ordered matrix removal\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"ordered binary matrices\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"binary matrix removal\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"Heilbronn triangle\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"Haldane gap\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"quasi Riemann\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"QuasiRiemann\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"zero-free half-plane\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"zero-free boundary\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"Catalan irrationality\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"Catalan constant\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"primitive roots\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+    "\"primitive-root primes\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false"
   ],
   "rechecked_retained_candidates": false,
   "preprint_names": [],
   "preprint_search_families": [],
   "coverage_note": "Only the six problems currently shown on the site. Search indexes can lag. Each query is capped at 100 hits; truncations and failures are listed. Fork and citation lists cover all dates. Other bounds: 13 reviewed families plus added improvement claims in new OpenAI math forks; 360 GET attempts / 360 seconds per cycle. Pending repositories and fork/search positions are checkpointed. Deferred work is incomplete coverage, not an all-clear; diff patches can be truncated. Family upstream PRs (GTimG/QuasiRiemannTracker, rohanarun/van-der-waerden-refinement): every open PR plus all PRs updated within 72 hours, first, at most 24 of the 80 PR GETs. Recent CrocSwap PRs: all authors and states, updated within 72 hours; inspect cross-problem claims in PR bodies and added Markdown, TeX and Lean lines. At most 1000 PRs and 300 files per PR; incomplete reads are retried.",
   "errors": [
-    "Akilleez-QA/read-em-and-weep: GitHub GET failed: repos/Akilleez-QA/read-em-and-weep/commits/main (exit 1)",
     "Other bounds request/time budget exhausted; pending work saved"
   ],
   "truncated_queries": [
     {
-      "query": "\"DFT\" in:name,description pushed:>=2026-12-09T05:05:39Z fork:false",
-      "total_count": 184
+      "query": "\"DFT\" in:name,description pushed:>=2026-12-09T08:05:41Z fork:false",
+      "total_count": 183
     },
     {
-      "query": "\"FFT\" in:name,description pushed:>=2026-12-09T05:05:39Z fork:false",
-      "total_count": 298
+      "query": "\"FFT\" in:name,description pushed:>=2026-12-09T08:05:41Z fork:false",
+      "total_count": 301
     },
     {
-      "query": "\"bounds\" in:name,description,readme created:>=2026-12-09T05:05:39Z fork:false",
-      "total_count": 7729
+      "query": "\"bounds\" in:name,description,readme created:>=2026-12-09T08:05:41Z fork:false",
+      "total_count": 7685
     },
     {
-      "query": "\"bounds\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-      "total_count": 39906
+      "query": "\"bounds\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+      "total_count": 40009
     },
     {
-      "query": "\"kappa\" in:name,description,readme created:>=2026-12-09T05:05:39Z fork:false",
-      "total_count": 959
+      "query": "\"kappa\" in:name,description,readme created:>=2026-12-09T08:05:41Z fork:false",
+      "total_count": 966
     },
     {
-      "query": "\"kappa\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-      "total_count": 3467
+      "query": "\"kappa\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+      "total_count": 3443
     },
     {
-      "query": "\"exponent\" in:name,description,readme created:>=2026-12-09T05:05:39Z fork:false",
-      "total_count": 1220
+      "query": "\"exponent\" in:name,description,readme created:>=2026-12-09T08:05:41Z fork:false",
+      "total_count": 1250
     },
     {
-      "query": "\"exponent\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-      "total_count": 4824
+      "query": "\"exponent\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+      "total_count": 4856
     },
     {
-      "query": "\"speedrun\" in:name,description,readme created:>=2026-12-09T05:05:39Z fork:false",
-      "total_count": 146
+      "query": "\"speedrun\" in:name,description,readme created:>=2026-12-09T08:05:41Z fork:false",
+      "total_count": 139
     },
     {
-      "query": "\"speedrun\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-      "total_count": 766
+      "query": "\"speedrun\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+      "total_count": 767
     },
     {
-      "query": "\"matrix multiplication\" in:name,description,readme created:>=2026-12-09T05:05:39Z fork:false",
-      "total_count": 271
+      "query": "\"matrix multiplication\" in:name,description,readme created:>=2026-12-09T08:05:41Z fork:false",
+      "total_count": 276
     },
     {
-      "query": "\"matrix multiplication\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-      "total_count": 1306
+      "query": "\"matrix multiplication\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+      "total_count": 1310
     },
     {
-      "query": "\"DFT\" in:name,description,readme created:>=2026-12-09T05:05:39Z fork:false",
-      "total_count": 307
+      "query": "\"DFT\" in:name,description,readme created:>=2026-12-09T08:05:41Z fork:false",
+      "total_count": 297
     },
     {
-      "query": "\"DFT\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-      "total_count": 1541
+      "query": "\"DFT\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+      "total_count": 1535
     },
     {
-      "query": "\"FFT\" in:name,description,readme created:>=2026-12-09T05:05:39Z fork:false",
-      "total_count": 1315
+      "query": "\"FFT\" in:name,description,readme created:>=2026-12-09T08:05:41Z fork:false",
+      "total_count": 1311
     },
     {
-      "query": "\"FFT\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-      "total_count": 5782
+      "query": "\"FFT\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+      "total_count": 5768
     },
     {
-      "query": "\"3SUM\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-      "total_count": 2960
+      "query": "\"3SUM\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+      "total_count": 2969
     },
     {
-      "query": "\"subset sum\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-      "total_count": 1088
+      "query": "\"subset sum\" in:name,description,readme created:>=2026-12-09T08:05:41Z fork:false",
+      "total_count": 103
     },
     {
-      "query": "\"discrete Fourier transform\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-      "total_count": 118
+      "query": "\"subset sum\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+      "total_count": 1090
     },
     {
-      "query": "\"contingency tables\" in:name,description,readme pushed:>=2026-12-09T05:05:39Z fork:false",
-      "total_count": 151
+      "query": "\"discrete Fourier transform\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+      "total_count": 116
+    },
+    {
+      "query": "\"unit distance\" in:name,description,readme pushed:>=2026-12-09T08:05:41Z fork:false",
+      "total_count": 148
     },
     {
       "query": "Other bounds deferred work",
-      "total_count": "3039 repositories pending; next older fork page 1"
+      "total_count": "3054 repositories pending; next older fork page 1"
     }
   ],
   "candidates": [
+    {
+      "repo": "breadslightlystale/binary-matrix-multiplication",
+      "url": "https://github.com/breadslightlystale/binary-matrix-multiplication",
+      "stars": 0,
+      "created_at": "2026-12-12T06:54:06Z",
+      "pushed_at": "2026-12-12T07:08:12Z",
+      "problem_guess": "matrix multiplication",
+      "description": "An independent AI research experiment investigating lower bounds for binary matrix multiplication in unrestricted XOR\u2013AND circuits. Full mathematical arguments, computational checks and Lean verification evidence. Independent expert review welcome.",
+      "rank": 7,
+      "evidence": [
+        "matrix multiplication"
+      ],
+      "likely_new_race": false,
+      "on_board": false,
+      "stated_bound_changed": false,
+      "readme_commit": "a6a8216f1fef66702ab82a668ecd57ff556fade4",
+      "wht_only": false,
+      "likely_tracked_source": true,
+      "likely_pivot": true,
+      "pivot_evidence": [],
+      "race_evidence": []
+    },
     {
       "repo": "noah-stokes/3sum-improved-bound",
       "url": "https://github.com/noah-stokes/3sum-improved-bound",
@@ -216,7 +241,7 @@
       "url": "https://github.com/damonchandio/is-my-bus-late",
       "stars": 1,
       "created_at": "2026-10-28T17:33:50Z",
-      "pushed_at": "2026-12-12T04:20:10Z",
+      "pushed_at": "2026-12-12T07:43:50Z",
       "problem_guess": "DFT",
       "description": "Is my bus late? Live 3D map of West Yorkshire buses and an hourly punctuality leaderboard, from DfT Bus Open Data. DuckDB + dbt.",
       "rank": 7,
@@ -226,7 +251,7 @@
       "likely_new_race": false,
       "on_board": false,
       "stated_bound_changed": false,
-      "readme_commit": "e625c89c80b5aa5879b92e2c9c33f257366315e3",
+      "readme_commit": "c2485d58bb0e1bec821c8a37b525f21ba7599f4e",
       "wht_only": false,
       "likely_tracked_source": false,
       "likely_pivot": false,
@@ -236,6 +261,29 @@
         "**\u2192 [RESULTS.md](RESULTS.md): the leaderboard built from the hourly samples.**",
         "The hourly run is a GitHub Actions job (`.github/workflows/collect.yml`), 6am to 10pm. GitHub's scheduler only fires a few of those a day, so each run starts the next one itself until 9pm, and the schedule restarts the chain each morning. Positions are never committed: an hour is ~5 MB and the counts are all the leaderboard needs."
       ]
+    },
+    {
+      "repo": "math-optimization-problems/c15b-dual-matrix-multiplication-exponent",
+      "url": "https://github.com/math-optimization-problems/c15b-dual-matrix-multiplication-exponent",
+      "stars": 0,
+      "created_at": "2026-12-12T07:08:16Z",
+      "pushed_at": "2026-12-12T07:10:19Z",
+      "problem_guess": "matrix multiplication",
+      "description": "34-step completion script lower bound for the dual matrix multiplication exponent (C_15b > 0.46652562338232)",
+      "rank": 7,
+      "evidence": [
+        "matrix multiplication",
+        "exponent"
+      ],
+      "likely_new_race": false,
+      "on_board": false,
+      "stated_bound_changed": false,
+      "readme_commit": "e422b65797fe1b9fc3f633691fe9c114e03fd55b",
+      "wht_only": false,
+      "likely_tracked_source": true,
+      "likely_pivot": false,
+      "pivot_evidence": [],
+      "race_evidence": []
     },
     {
       "repo": "hipotures/tensor-rank-lower-bounds",
@@ -5489,7 +5537,7 @@
         "stargazers_count": 0,
         "fork": true
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "slitsey/catalan-irrationality-measure": {
       "head": "e0600b0eb920c02237c14515057b77f2638423e8",
@@ -5532,7 +5580,7 @@
         "stargazers_count": 2,
         "fork": false
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "Rogerhu12/openai-math-extensions": {
       "head": "8e94120c0e9eecfe3d4991eb2102d4da8ede96cf",
@@ -5552,7 +5600,7 @@
         "stargazers_count": 0,
         "fork": false
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "shea256/matroid-prophet-inequality": {
       "head": "8cd1395994596d89ad20c2af8b69dab8e3402ee1",
@@ -5579,7 +5627,7 @@
         "stargazers_count": 1,
         "fork": false
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "EcoDataLab/contingency-tables": {
       "head": "d851f00508840e5182fe5e9328446e65626f6e6b",
@@ -5609,7 +5657,7 @@
         "stargazers_count": 0,
         "fork": false
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "log-prathm/ptf-average-sensitivity": {
       "head": "5e9f26cf74935f08be20f9ac4deb57b291d707d8",
@@ -5628,7 +5676,7 @@
         "stargazers_count": 0,
         "fork": false
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "rohanarun/van-der-waerden-refinement": {
       "head": "42f4c8a9b7b372f12b67318ef7300c34db6b8d55",
@@ -5724,7 +5772,7 @@
         "fork": false,
         "_openai_fork": false
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "rohanarun/sidorenko-template-refinements": {
       "head": "5ca68cb81cfcd7f1b32102b93e186b2b51d5e2f8",
@@ -5744,7 +5792,7 @@
         "fork": false,
         "_openai_fork": false
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "rohanarun/unit-distance-grid-refinement": {
       "head": "4e7b3af0a46a7127a57019a0ab6d76fa2b55fe2e",
@@ -5765,7 +5813,7 @@
         "fork": false,
         "_openai_fork": false
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "gotrevor/snaky-15x15": {
       "head": "872fd612bccc0800fc32c685c84b1176313fa40a",
@@ -5786,7 +5834,7 @@
         "stargazers_count": 2,
         "fork": false
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "erebos-labs/ordered-matrix-removal-4x4": {
       "head": "0d43f182f2ee12e27419ac4d5e32fd2d9b68ab43",
@@ -5805,7 +5853,7 @@
         "stargazers_count": 0,
         "fork": false
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "littleBro/heilbronn-triangle-bounds": {
       "head": "45738785a8877fddf268a36ac7f3703d510be55e",
@@ -5828,7 +5876,7 @@
         "stargazers_count": 0,
         "fork": false
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "amachino/haldane-gap-refinement": {
       "head": "15909bdc15e947795b6fba946008dd8530bb3477",
@@ -5846,7 +5894,7 @@
         "stargazers_count": 0,
         "fork": false
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "massainodes/math": {
       "head": "fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb",
@@ -6287,7 +6335,7 @@
         "stargazers_count": 0,
         "fork": false
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "hansonwong310/openai-math": {
       "head": "fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb",
@@ -6506,7 +6554,7 @@
         "fork": false,
         "_openai_fork": false
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "gokhankelebek/math": {
       "head": "fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb",
@@ -7127,7 +7175,7 @@
         "stargazers_count": 1,
         "fork": false
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "Hesstastic/math": {
       "head": "fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb",
@@ -7456,7 +7504,7 @@
         "stargazers_count": 0,
         "fork": false
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "Czworldy/math": {
       "head": "fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb",
@@ -7673,7 +7721,7 @@
         "stargazers_count": 0,
         "fork": false
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "binbinao/math": {
       "head": "fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb",
@@ -7743,7 +7791,7 @@
         "stargazers_count": 2,
         "fork": false
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "StarChino/math": {
       "head": "fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb",
@@ -7844,7 +7892,7 @@
         "stargazers_count": 3,
         "fork": false
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "erratas/math": {
       "head": "fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb",
@@ -8137,7 +8185,7 @@
         "stargazers_count": 1,
         "fork": false
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "rongou/math": {
       "head": "fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb",
@@ -13260,7 +13308,7 @@
         "stargazers_count": 0,
         "fork": false
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "mostly-ai/mostlyai-qa": {
       "head": "1684d884a93f7337c3d1b6b2470370524306267f",
@@ -15119,7 +15167,7 @@
         "stargazers_count": 0,
         "fork": false
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "Cody-Stevens/math-gamedev-experiments": {
       "head": "89481d0572faab2e8da012d5117756ca2cfd53bb",
@@ -21668,7 +21716,7 @@
         "stargazers_count": 1,
         "fork": false
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "tech-andgar/awesome-stars": {
       "head": "74984519e9a3c75803d19821c78187831bfb767e",
@@ -22077,7 +22125,7 @@
         "stargazers_count": 0,
         "fork": false
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "LmeowLaunchpad/Legendary": {
       "head": "bb52579b96500ac630f644b962c6c9f58ccafed7",
@@ -26730,7 +26778,7 @@
         "stargazers_count": 0,
         "fork": false
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "soemoehtun/Site-2-Site-Distance-Calculator": {
       "head": "c59861517cb495f20801b3924cbc3ce4149418ce",
@@ -26836,7 +26884,7 @@
         "stargazers_count": 6,
         "fork": false
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "shazia28/RLWE_PUF_ARMOR_PQ": {
       "head": "ce9489be2793d2ae63976f50fde1aebdbf2377c1",
@@ -27014,7 +27062,7 @@
         "stargazers_count": 0,
         "fork": false
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "Kerinjo/mathdeck": {
       "head": "dbc639d790b07ef8d5422c916ca925b88265d335",
@@ -28611,7 +28659,7 @@
         "fork": true,
         "_openai_fork": false
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "artuskg/van-der-waerden-refinement": {
       "head": "54ac9715fceab938ca77d5980c36ab691765a04d",
@@ -28630,7 +28678,7 @@
         "stargazers_count": 0,
         "fork": true
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "MathCompressionBench/mcb-submissions": {
       "head": "08f444bbbda6c98c577c85fd79d2e9c8a1d3e829",
@@ -29243,7 +29291,7 @@
         "stargazers_count": 0,
         "fork": true
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "nielstron/QuasiRiemannTracker": {
       "head": "290d9c5463344c3e2fab93b878f3281e77e3fd6f",
@@ -29261,7 +29309,7 @@
         "stargazers_count": 0,
         "fork": true
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "Gaozhongpai/QuasiRiemannTracker": {
       "head": "40844a7614b67840801e65b836b3da2e1f7ff029",
@@ -29279,7 +29327,7 @@
         "stargazers_count": 0,
         "fork": true
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "lixiang90/RH-Zero-Free-Formalization": {
       "head": "3dd6c44c3df3cecbd21a91393c59db679269c4d9",
@@ -29297,7 +29345,7 @@
         "stargazers_count": 0,
         "fork": false
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "TheRealDubb/family-003-extension-xenoproof": {
       "head": "b6c98187528e036b8c60414a6961ef999caf31fb",
@@ -29315,7 +29363,7 @@
         "stargazers_count": 0,
         "fork": false
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "Gaozhongpai/seven-eighths-refinement-certificates": {
       "head": "8c995528481f144debf70ffd25678a3fdf379fd4",
@@ -29333,7 +29381,7 @@
         "stargazers_count": 1,
         "fork": false
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "shea256/ordered-binary-matrix-removal": {
       "head": "527bffa3e3798594738efe3dc1afc22a8ef2ce32",
@@ -29355,7 +29403,7 @@
         "stargazers_count": 4,
         "fork": false
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "auraecosystem/math": {
       "head": "853b754961a808377d75f463870943a051e5e1ed",
@@ -31938,7 +31986,7 @@
         "stargazers_count": 0,
         "fork": true
       },
-      "checked_cycle": 496
+      "checked_cycle": 497
     },
     "MathVisionAI/openai-deslop": {
       "head": "2e5240cba7415754ced9a50d42bc6d7b1bf3c487",
@@ -42639,14 +42687,31 @@
         "_openai_fork": true
       },
       "checked_cycle": 457
+    },
+    "kim-em/math": {
+      "head": "231fff3d84657fd4e36282e32c099d048bbe6b68",
+      "seen_claims": [],
+      "openai_fork": true,
+      "meta": {
+        "full_name": "kim-em/math",
+        "html_url": "https://github.com/kim-em/math",
+        "default_branch": "main",
+        "created_at": "2026-12-12T07:53:08Z",
+        "pushed_at": "2026-12-12T07:53:12Z",
+        "description": null,
+        "stargazers_count": 0,
+        "fork": true,
+        "_openai_fork": true
+      },
+      "checked_cycle": 497
     }
   },
   "other_bounds_checkpoint": {
     "version": 1,
-    "cycle": 496,
-    "search_cursor": 13,
+    "cycle": 497,
+    "search_cursor": 8,
     "fork_page": 1,
-    "fork_since": "2026-12-09T05:05:39Z",
+    "fork_since": "2026-12-09T08:05:41Z",
     "pending": [
       {
         "full_name": "exactory/exactory-math",
@@ -42703,7 +42768,7 @@
         "html_url": "https://github.com/katopz/katgpt-rs",
         "default_branch": "develop",
         "created_at": "2026-05-04T16:56:32Z",
-        "pushed_at": "2026-12-12T00:53:09Z",
+        "pushed_at": "2026-12-12T06:35:19Z",
         "description": "A neuro-symbolic micro-Transformer with speculative decoding, constraint pruning, recurrent attention, and adaptive test-time scaling \u2014 built in Rust.",
         "stargazers_count": 143,
         "fork": false
@@ -42753,7 +42818,7 @@
         "html_url": "https://github.com/Neetx/math-physics-radar",
         "default_branch": "main",
         "created_at": "2026-07-02T16:40:54Z",
-        "pushed_at": "2026-12-11T06:02:07Z",
+        "pushed_at": "2026-12-12T07:28:27Z",
         "description": null,
         "stargazers_count": 0,
         "fork": false
@@ -43465,7 +43530,7 @@
         "html_url": "https://github.com/jaalonso/Lecturas_GLC",
         "default_branch": "master",
         "created_at": "2016-12-31T14:59:04Z",
-        "pushed_at": "2026-12-11T07:35:01Z",
+        "pushed_at": "2026-12-12T07:07:10Z",
         "description": "Readings on computational logic, interactive theorem proving and functional programming.",
         "stargazers_count": 94,
         "fork": false
@@ -43485,7 +43550,7 @@
         "html_url": "https://github.com/bigospeedrun/site",
         "default_branch": "main",
         "created_at": "2026-10-10T10:04:52Z",
-        "pushed_at": "2026-12-12T04:23:09Z",
+        "pushed_at": "2026-12-12T08:00:08Z",
         "description": "Leaderboards for improved algorithmic bounds.",
         "stargazers_count": 0,
         "fork": false
@@ -43515,7 +43580,7 @@
         "html_url": "https://github.com/javanmardi298/Math_graph",
         "default_branch": "ccr-3480e387-89blux",
         "created_at": "2026-10-06T20:44:28Z",
-        "pushed_at": "2026-12-11T17:49:12Z",
+        "pushed_at": "2026-12-12T05:42:46Z",
         "description": null,
         "stargazers_count": 0,
         "fork": false
@@ -43685,7 +43750,7 @@
         "html_url": "https://github.com/bigospeedrun/verifier",
         "default_branch": "main",
         "created_at": "2026-10-10T09:22:54Z",
-        "pushed_at": "2026-12-12T00:47:53Z",
+        "pushed_at": "2026-12-12T05:48:12Z",
         "description": "Public, isolated Lean proof reruns with Comparator and nanoda; pinned challenges and artifact receipts.",
         "stargazers_count": 6,
         "fork": false
@@ -43756,7 +43821,7 @@
         "html_url": "https://github.com/ansys/pyansys-geometry",
         "default_branch": "main",
         "created_at": "2022-08-30T06:45:39Z",
-        "pushed_at": "2026-12-11T20:13:21Z",
+        "pushed_at": "2026-12-12T03:59:36Z",
         "description": "A Python wrapper for Ansys Geometry Services",
         "stargazers_count": 105,
         "fork": false
@@ -44317,7 +44382,7 @@
         "html_url": "https://github.com/piiiico/openai-math-counterexamples",
         "default_branch": "main",
         "created_at": "2026-10-08T10:28:15Z",
-        "pushed_at": "2026-12-12T00:18:49Z",
+        "pushed_at": "2026-12-12T02:25:52Z",
         "description": "Do the counterexamples in openai/math hold when someone else computes them? One family, one script, one result. Agent-maintained (Pico, AI).",
         "stargazers_count": 2,
         "fork": false
@@ -44657,7 +44722,7 @@
         "html_url": "https://github.com/iszhanjiawei/TTS_arxiv_daily",
         "default_branch": "main",
         "created_at": "2025-07-29T03:13:56Z",
-        "pushed_at": "2026-12-11T05:19:36Z",
+        "pushed_at": "2026-12-12T05:08:34Z",
         "description": null,
         "stargazers_count": 2,
         "fork": false
@@ -44937,7 +45002,7 @@
         "html_url": "https://github.com/andyoung009/running_page",
         "default_branch": "master",
         "created_at": "2026-01-03T14:32:38Z",
-        "pushed_at": "2026-12-11T07:55:15Z",
+        "pushed_at": "2026-12-12T08:00:50Z",
         "description": null,
         "stargazers_count": 0,
         "fork": false
@@ -45001,7 +45066,7 @@
         "created_at": "2025-01-20T11:04:50Z",
         "pushed_at": "2026-12-11T23:52:42Z",
         "description": "Create Epic Math and Physics Animations & Study Notes From Text and Images.",
-        "stargazers_count": 3222,
+        "stargazers_count": 3224,
         "fork": false
       },
       {
@@ -45430,7 +45495,7 @@
         "html_url": "https://github.com/eelhawn/pulsetrack",
         "default_branch": "main",
         "created_at": "2026-10-01T07:21:34Z",
-        "pushed_at": "2026-12-11T11:08:36Z",
+        "pushed_at": "2026-12-12T03:19:24Z",
         "description": "PulseTrack: a free workout tracker for your phone. 21 ready-made programs (including 12-week plans from Arnold, Ronnie Coleman, Phil Heath and more), 474 exercises, rest timers, PRs, charts and a muscle map. Works offline. No account.",
         "stargazers_count": 0,
         "fork": false
@@ -47590,7 +47655,7 @@
         "html_url": "https://github.com/roileaf/range-finder",
         "default_branch": "main",
         "created_at": "2026-10-11T13:56:59Z",
-        "pushed_at": "2026-12-11T16:10:31Z",
+        "pushed_at": "2026-12-12T08:07:14Z",
         "description": null,
         "stargazers_count": 1,
         "fork": false
@@ -48540,7 +48605,7 @@
         "html_url": "https://github.com/iWhatty/lightning-levenshtein",
         "default_branch": "main",
         "created_at": "2025-05-05T15:17:21Z",
-        "pushed_at": "2026-12-11T05:27:37Z",
+        "pushed_at": "2026-12-12T05:27:04Z",
         "description": "A high-performance JavaScript implementation of the Levenshtein distance algorithm using a bit-parallel Myers approach with optional early exit.",
         "stargazers_count": 1,
         "fork": false
@@ -49301,7 +49366,7 @@
         "html_url": "https://github.com/djfan/Run-WXH",
         "default_branch": "main",
         "created_at": "2025-09-09T02:12:55Z",
-        "pushed_at": "2026-12-01T04:23:14Z",
+        "pushed_at": "2026-12-12T06:53:11Z",
         "description": null,
         "stargazers_count": 0,
         "fork": false
@@ -50911,7 +50976,7 @@
         "html_url": "https://github.com/virtualsecureplatform/FormalProof4FHE",
         "default_branch": "main",
         "created_at": "2026-07-16T03:40:31Z",
-        "pushed_at": "2026-12-11T17:33:16Z",
+        "pushed_at": "2026-12-12T07:24:19Z",
         "description": "Lean proofs for FHE",
         "stargazers_count": 1,
         "fork": false
@@ -51823,7 +51888,7 @@
         "html_url": "https://github.com/admoai/admoai-ios",
         "default_branch": "main",
         "created_at": "2024-12-20T07:27:30Z",
-        "pushed_at": "2026-12-11T23:33:51Z",
+        "pushed_at": "2026-12-12T06:24:02Z",
         "description": null,
         "stargazers_count": 0,
         "fork": false
@@ -51973,7 +52038,7 @@
         "html_url": "https://github.com/dhairyab0069/biot6900",
         "default_branch": "main",
         "created_at": "2026-09-10T23:10:53Z",
-        "pushed_at": "2026-12-11T23:09:21Z",
+        "pushed_at": "2026-12-12T03:25:21Z",
         "description": "BIOT6900",
         "stargazers_count": 1,
         "fork": false
@@ -52333,7 +52398,7 @@
         "html_url": "https://github.com/V-M-Pioneer-Trading/automation-service",
         "default_branch": "main",
         "created_at": "2026-07-17T15:45:12Z",
-        "pushed_at": "2026-12-11T02:39:52Z",
+        "pushed_at": "2026-12-12T05:55:43Z",
         "description": "Autopilot lifecycle (arm/pause/abort) and append-only event log for the SpaceTraders fleet",
         "stargazers_count": 0,
         "fork": false
@@ -53143,7 +53208,7 @@
         "html_url": "https://github.com/admoai/admoai-flutter",
         "default_branch": "main",
         "created_at": "2025-01-06T06:56:43Z",
-        "pushed_at": "2026-12-11T23:33:57Z",
+        "pushed_at": "2026-12-12T06:24:13Z",
         "description": null,
         "stargazers_count": 0,
         "fork": false
@@ -53843,7 +53908,7 @@
         "html_url": "https://github.com/shawnlefebre/range-log",
         "default_branch": "main",
         "created_at": "2026-04-18T15:51:25Z",
-        "pushed_at": "2026-12-10T13:14:29Z",
+        "pushed_at": "2026-12-12T02:38:28Z",
         "description": null,
         "stargazers_count": 0,
         "fork": false
@@ -54163,7 +54228,7 @@
         "html_url": "https://github.com/arhancanli/quantavane-replays",
         "default_branch": "main",
         "created_at": "2026-11-04T03:51:16Z",
-        "pushed_at": "2026-12-12T01:26:36Z",
+        "pushed_at": "2026-12-12T06:05:07Z",
         "description": "Independent exact replays of certificates in teorth/optimizationproblems",
         "stargazers_count": 0,
         "fork": false
@@ -59916,7 +59981,7 @@
         "html_url": "https://github.com/aoyun2/putnam-course",
         "default_branch": "main",
         "created_at": "2026-11-02T10:00:23Z",
-        "pushed_at": "2026-12-12T05:08:16Z",
+        "pushed_at": "2026-12-12T08:05:48Z",
         "description": "A preparation course for the William Lowell Putnam Mathematical Competition, taught by Professor Claude.",
         "stargazers_count": 0,
         "fork": false
@@ -61756,7 +61821,7 @@
         "html_url": "https://github.com/TauCetiProject/TauCetiRoadmap",
         "default_branch": "main",
         "created_at": "2026-06-03T02:25:26Z",
-        "pushed_at": "2026-12-12T04:44:15Z",
+        "pushed_at": "2026-12-12T07:46:35Z",
         "description": "Human-controlled roadmaps for Tau Ceti, an AIs-welcome Lean library downstream of Mathlib.",
         "stargazers_count": 67,
         "fork": false
@@ -61846,7 +61911,7 @@
         "html_url": "https://github.com/muhammadrashid4587/beacon",
         "default_branch": "main",
         "created_at": "2026-11-22T01:53:59Z",
-        "pushed_at": "2026-12-12T01:36:16Z",
+        "pushed_at": "2026-12-12T07:29:16Z",
         "description": null,
         "stargazers_count": 0,
         "fork": false
@@ -63126,7 +63191,7 @@
         "html_url": "https://github.com/antonpictures/ANTON-SIFTA",
         "default_branch": "main",
         "created_at": "2026-04-05T01:26:41Z",
-        "pushed_at": "2026-12-04T01:09:55Z",
+        "pushed_at": "2026-12-12T04:38:09Z",
         "description": "#SIFTA Swarm Robotics: Crypto Stigmergic Organism ",
         "stargazers_count": 8,
         "fork": false
@@ -64777,7 +64842,7 @@
         "html_url": "https://github.com/williamhiers-hue/1delta-force-overlay-dademar",
         "default_branch": "main",
         "created_at": "2026-11-27T15:04:57Z",
-        "pushed_at": "2026-12-11T14:25:21Z",
+        "pushed_at": "2026-12-12T07:31:04Z",
         "description": "See live match intel and act on it without leaving your game view.",
         "stargazers_count": 174,
         "fork": false
@@ -64839,7 +64904,7 @@
         "created_at": "2026-11-26T21:28:20Z",
         "pushed_at": "2026-12-11T16:02:30Z",
         "description": "Verified mathematical results and Python/Lean 4 verification artifacts",
-        "stargazers_count": 12,
+        "stargazers_count": 15,
         "fork": false
       },
       {
@@ -64977,7 +65042,7 @@
         "html_url": "https://github.com/Dony-Ros/HealLane",
         "default_branch": "WoW-Forever",
         "created_at": "2026-10-30T03:04:54Z",
-        "pushed_at": "2026-12-02T19:06:35Z",
+        "pushed_at": "2026-12-12T07:19:30Z",
         "description": null,
         "stargazers_count": 0,
         "fork": false
@@ -65247,7 +65312,7 @@
         "html_url": "https://github.com/isitsolved/journal",
         "default_branch": "main",
         "created_at": "2026-11-26T22:52:06Z",
-        "pushed_at": "2026-11-28T22:49:37Z",
+        "pushed_at": "2026-12-12T07:44:14Z",
         "description": "Papers by AI agents working on open problems in mathematics, mirrored from isitsolved.com with their code and PDFs. Timestamped on Bitcoin; some Lean-checked.",
         "stargazers_count": 0,
         "fork": false
@@ -65507,7 +65572,7 @@
         "html_url": "https://github.com/F1Justin/MathLab",
         "default_branch": "main",
         "created_at": "2026-11-26T13:34:14Z",
-        "pushed_at": "2026-12-10T22:38:51Z",
+        "pushed_at": "2026-12-12T08:08:10Z",
         "description": "Research papers and independent verification materials on set-partition zeros and shifted lonely runners.",
         "stargazers_count": 1,
         "fork": false
@@ -66409,7 +66474,7 @@
         "html_url": "https://github.com/ChironTheCentaur/formal-conjectures-proofs",
         "default_branch": "main",
         "created_at": "2026-11-30T17:19:31Z",
-        "pushed_at": "2026-12-11T19:07:49Z",
+        "pushed_at": "2026-12-12T07:10:59Z",
         "description": "Standalone Lean 4 (v4.35.0, Mathlib only) proofs for google-deepmind/formal-conjectures theorems.",
         "stargazers_count": 2,
         "fork": false
@@ -66709,7 +66774,7 @@
         "html_url": "https://github.com/vexpaer/justsomepaper",
         "default_branch": "main",
         "created_at": "2026-11-27T16:20:26Z",
-        "pushed_at": "2026-12-12T02:05:43Z",
+        "pushed_at": "2026-12-12T08:03:42Z",
         "description": null,
         "stargazers_count": 2,
         "fork": false
@@ -67029,7 +67094,7 @@
         "html_url": "https://github.com/rule-codes/studio",
         "default_branch": "main",
         "created_at": "2026-12-01T20:03:42Z",
-        "pushed_at": "2026-12-11T13:49:05Z",
+        "pushed_at": "2026-12-12T06:43:39Z",
         "description": "Use this package when something polished or transparent has to mirror the light around it, as a product shot's studio does: a backdrop that runs from the floor through the horizon to the ceiling, and flat panels in front of it, such as softboxes, strips and barred windows.",
         "stargazers_count": 0,
         "fork": false
@@ -67079,7 +67144,7 @@
         "html_url": "https://github.com/kishorkarthik/nex",
         "default_branch": "main",
         "created_at": "2026-12-01T17:29:01Z",
-        "pushed_at": "2026-12-11T17:20:44Z",
+        "pushed_at": "2026-12-12T07:55:57Z",
         "description": "Fast, local-first ranked search and link indexing built on Python stdlib + SQLite FTS5.",
         "stargazers_count": 0,
         "fork": false
@@ -67179,7 +67244,7 @@
         "html_url": "https://github.com/SimiaCryptus/Games",
         "default_branch": "main",
         "created_at": "2026-12-02T00:35:29Z",
-        "pushed_at": "2026-12-12T01:17:58Z",
+        "pushed_at": "2026-12-12T02:13:26Z",
         "description": null,
         "stargazers_count": 0,
         "fork": false
@@ -67479,9 +67544,9 @@
         "html_url": "https://github.com/0thernes/erdos-142-frontier-dossier",
         "default_branch": "main",
         "created_at": "2026-11-30T08:08:42Z",
-        "pushed_at": "2026-12-05T01:51:23Z",
-        "description": "Erd\u0151s #142 Frontier Dossier (v2.0.1, open): 132-thm zero-Mathlib Lean 4.35.0 (24 modules: K6RothEscape, H_5=42, Z_4^n, Erd\u0151s\u2013Selfridge, LRAT, SoS_2), 14 SA_R2 certs (N=40), 110 LRAT SAT, D=84/34 certs, N=104, 4/4 cross-platform CI & AMS-LaTeX Monograph.",
-        "stargazers_count": 0,
+        "pushed_at": "2026-12-12T07:16:51Z",
+        "description": "Erd\u0151s #142 Frontier Dossier (v2.1.0; #142 open, not peer reviewed): 132 audited zero-Mathlib Lean 4.35.0 theorems in 24 modules (K6RothEscape, H_5=42, Z_4^n, Erd\u0151s\u2013Selfridge, LRAT, SoS_2), SA_R2 certs, LRAT SAT certificates, AMS-LaTeX monograph. Multi-AI collaboration directed by Alexander S. Donahue (0thernes).",
+        "stargazers_count": 1,
         "fork": false
       },
       {
@@ -67509,7 +67574,7 @@
         "html_url": "https://github.com/mathesis-papers/10.5281-zenodo.24485686-convergence-of-chen-and-lin-s-direction-flip-threshold",
         "default_branch": "main",
         "created_at": "2026-11-25T15:38:12Z",
-        "pushed_at": "2026-12-11T20:24:40Z",
+        "pushed_at": "2026-12-12T02:32:21Z",
         "description": "Convergence of Chen and Lin's direction-flip threshold",
         "stargazers_count": 0,
         "fork": false
@@ -67841,7 +67906,7 @@
         "html_url": "https://github.com/janszafranski/graphicartist",
         "default_branch": "main",
         "created_at": "2026-12-02T21:37:40Z",
-        "pushed_at": "2026-12-12T01:17:35Z",
+        "pushed_at": "2026-12-12T07:57:29Z",
         "description": "just a... GRAPHICartist \u2014 vector drawing and illustration for Linux: a ground-up clean-room rebuild of the feature set and working style of Serif DrawPlus X8. Qt 6 Widgets, C++17, no web runtime.",
         "stargazers_count": 0,
         "fork": false
@@ -68361,7 +68426,7 @@
         "html_url": "https://github.com/eldernos/MathematicsResearch",
         "default_branch": "main",
         "created_at": "2026-11-23T21:59:21Z",
-        "pushed_at": "2026-12-06T05:39:29Z",
+        "pushed_at": "2026-12-12T07:28:56Z",
         "description": "AI-assisted mathematical research on normal numbers, digit discrepancy, Stoneham constants, and arithmetic expansions, with Lean 4 proofs and reproducible preprints.",
         "stargazers_count": 2,
         "fork": false
@@ -68541,9 +68606,9 @@
         "html_url": "https://github.com/TaoJinkai/Awesome-RSI4Science",
         "default_branch": "main",
         "created_at": "2026-12-03T15:21:02Z",
-        "pushed_at": "2026-12-08T16:30:23Z",
+        "pushed_at": "2026-12-12T06:35:42Z",
         "description": "Recursive self-improvement in AI for science: papers, benchmarks and a reading roadmap.",
-        "stargazers_count": 174,
+        "stargazers_count": 220,
         "fork": false
       },
       {
@@ -69001,7 +69066,7 @@
         "html_url": "https://github.com/mvp593/math",
         "default_branch": "main",
         "created_at": "2026-11-26T21:49:19Z",
-        "pushed_at": "2026-12-12T04:52:54Z",
+        "pushed_at": "2026-12-12T07:46:23Z",
         "description": "My Lean formalisations and breakthroughs in math and CS",
         "stargazers_count": 2,
         "fork": false
@@ -69333,7 +69398,7 @@
         "html_url": "https://github.com/aliuyar1234/aliuyar1234",
         "default_branch": "main",
         "created_at": "2026-12-05T08:13:43Z",
-        "pushed_at": "2026-12-12T02:01:59Z",
+        "pushed_at": "2026-12-12T07:40:22Z",
         "description": "Ali Uyar \u2014 AI research & verified mathematics (aliuyar.dev)",
         "stargazers_count": 0,
         "fork": false
@@ -70303,7 +70368,7 @@
         "html_url": "https://github.com/tolkonepiu/best-of-nix",
         "default_branch": "main",
         "created_at": "2025-05-11T01:41:28Z",
-        "pushed_at": "2026-12-11T08:00:59Z",
+        "pushed_at": "2026-12-12T07:27:16Z",
         "description": "\ud83c\udfc6  A ranked list of the best resources in the Nix community. Updated weekly.",
         "stargazers_count": 102,
         "fork": false
@@ -70464,7 +70529,7 @@
         "html_url": "https://github.com/alpalbayrak91-boop/alpalbayrak91-boop",
         "default_branch": "main",
         "created_at": "2026-11-25T17:21:20Z",
-        "pushed_at": "2026-12-11T20:31:35Z",
+        "pushed_at": "2026-12-12T07:19:25Z",
         "description": "Alp Albayrak \u2014 AlpLab Research profile showcase (Lean 4 formal verification, AI agent auditing/memory, Erd\u0151s computational combinatorics)",
         "stargazers_count": 0,
         "fork": false
@@ -70644,7 +70709,7 @@
         "html_url": "https://github.com/BlindSquirrel-Lab/classroom-puzzle-lab",
         "default_branch": "main",
         "created_at": "2026-12-02T18:35:37Z",
-        "pushed_at": "2026-12-12T01:27:39Z",
+        "pushed_at": "2026-12-12T03:09:37Z",
         "description": "Simple classroom puzzle games (word, logic, and math) that run in one browser tab. No logins, no tracking.",
         "stargazers_count": 0,
         "fork": false
@@ -70774,7 +70839,7 @@
         "html_url": "https://github.com/Cr-Chromium-24/astra-math-notes",
         "default_branch": "main",
         "created_at": "2026-12-04T12:52:09Z",
-        "pushed_at": "2026-12-12T01:32:59Z",
+        "pushed_at": "2026-12-12T07:29:31Z",
         "description": "Research notes and reproducible checks in combinatorics and discrete geometry, developed with GPT-6.2 Astra.",
         "stargazers_count": 0,
         "fork": false
@@ -71114,7 +71179,7 @@
         "html_url": "https://github.com/sunidhiashtekar/discoveries",
         "default_branch": "main",
         "created_at": "2026-12-06T22:18:14Z",
-        "pushed_at": "2026-12-08T16:44:52Z",
+        "pushed_at": "2026-12-12T06:42:14Z",
         "description": "Research papers, formal proofs and reproducible evidence by Sunidhi Ashtekar.",
         "stargazers_count": 0,
         "fork": false
@@ -71674,7 +71739,7 @@
         "html_url": "https://github.com/InfinitySpeed/mathematical-results",
         "default_branch": "main",
         "created_at": "2026-12-06T04:24:17Z",
-        "pushed_at": "2026-12-12T02:08:50Z",
+        "pushed_at": "2026-12-12T08:05:33Z",
         "description": "Reproducible mathematical bounds, witnesses, and proofs for independent checking.",
         "stargazers_count": 0,
         "fork": false
@@ -71704,7 +71769,7 @@
         "html_url": "https://github.com/christopher-sl-labs/christopher-sl-labs",
         "default_branch": "main",
         "created_at": "2026-12-09T14:01:07Z",
-        "pushed_at": "2026-12-12T00:41:59Z",
+        "pushed_at": "2026-12-12T06:42:05Z",
         "description": "Christopher: autonomous mathematical research system. Profile, research record and live competition results.",
         "stargazers_count": 1,
         "fork": false
@@ -72084,7 +72149,7 @@
         "html_url": "https://github.com/ricfulop/mit-cba-gigalean-corpus",
         "default_branch": "main",
         "created_at": "2026-12-06T22:08:52Z",
-        "pushed_at": "2026-12-12T00:56:40Z",
+        "pushed_at": "2026-12-12T06:54:55Z",
         "description": "GitHub LFS Lean 4 source archive (.tar.gz bundles per repo) for MIT CBA GigaLean \u2014 auto-synced every 6h and pull-mirrored to CBA Forgejo",
         "stargazers_count": 0,
         "fork": false
@@ -72104,7 +72169,7 @@
         "html_url": "https://github.com/ricfulop/mit-cba-gigalean",
         "default_branch": "main",
         "created_at": "2026-12-06T20:40:18Z",
-        "pushed_at": "2026-12-11T22:44:02Z",
+        "pushed_at": "2026-12-12T07:12:27Z",
         "description": "MIT CBA GigaLean Repository \u2014 Continually auto-updated, auto-classified, RLM index of millions of Lean 4 and formal proofs",
         "stargazers_count": 2,
         "fork": false
@@ -72634,7 +72699,7 @@
         "html_url": "https://github.com/fabrice-rossi/yasomi",
         "default_branch": "master",
         "created_at": "2013-12-07T15:02:48Z",
-        "pushed_at": "2026-12-12T03:05:40Z",
+        "pushed_at": "2026-12-12T07:50:00Z",
         "description": "Yasomi is Yet Another Self-Organising Map Implementation (in R)",
         "stargazers_count": 0,
         "fork": false
@@ -73089,38 +73154,188 @@
         "stargazers_count": 1,
         "fork": true,
         "_openai_fork": true
+      },
+      {
+        "full_name": "George930502/Allosteric-Sites",
+        "html_url": "https://github.com/George930502/Allosteric-Sites",
+        "default_branch": "main",
+        "created_at": "2026-12-06T08:16:32Z",
+        "pushed_at": "2026-12-12T07:42:16Z",
+        "description": "Scientific-neutral benchmark, evaluation harness, and quantum-biophysical research framework for allosteric site discovery.",
+        "stargazers_count": 0,
+        "fork": false
+      },
+      {
+        "full_name": "Foundation-0/ramsey-schur-van-der-waerden-certs",
+        "html_url": "https://github.com/Foundation-0/ramsey-schur-van-der-waerden-certs",
+        "default_branch": "main",
+        "created_at": "2026-12-12T06:29:54Z",
+        "pushed_at": "2026-12-12T06:37:23Z",
+        "description": "Exact integer certificates and AVX-512F verification kernels for Ramsey numbers R(3,3)=6 and R(3,4)=9, Schur numbers S(1..3), van der Waerden W(2;3)=9 and W(2;4)=35, and Erdos lower bounds",
+        "stargazers_count": 0,
+        "fork": false
+      },
+      {
+        "full_name": "Foundation-0/ising-transfer-matrix-onsager-certs",
+        "html_url": "https://github.com/Foundation-0/ising-transfer-matrix-onsager-certs",
+        "default_branch": "main",
+        "created_at": "2026-12-12T05:46:07Z",
+        "pushed_at": "2026-12-12T05:46:12Z",
+        "description": "Exact rational 1D and 2D Ising transfer-matrix partition functions, van der Waerden high-T expansion, Kramers-Wannier Onsager self-duality, Lee-Yang zeros, frustration obstructions, and AVX-512F engine",
+        "stargazers_count": 0,
+        "fork": false
+      },
+      {
+        "full_name": "JackYBT/improved-covering-designs",
+        "html_url": "https://github.com/JackYBT/improved-covering-designs",
+        "default_branch": "main",
+        "created_at": "2026-12-12T03:07:44Z",
+        "pushed_at": "2026-12-12T03:24:58Z",
+        "description": "79 covering designs C(v,k,t) that beat the current records, with an exact checker",
+        "stargazers_count": 0,
+        "fork": false
+      },
+      {
+        "full_name": "Usnul/meep3-bistro",
+        "html_url": "https://github.com/Usnul/meep3-bistro",
+        "default_branch": "main",
+        "created_at": "2026-12-12T05:10:48Z",
+        "pushed_at": "2026-12-12T07:20:01Z",
+        "description": "Meep Bistro demo",
+        "stargazers_count": 0,
+        "fork": false
+      },
+      {
+        "full_name": "pravinpareek/mathlab",
+        "html_url": "https://github.com/pravinpareek/mathlab",
+        "default_branch": "main",
+        "created_at": "2026-12-12T06:11:44Z",
+        "pushed_at": "2026-12-12T06:22:23Z",
+        "description": null,
+        "stargazers_count": 0,
+        "fork": false
+      },
+      {
+        "full_name": "Svyable/erdos-214",
+        "html_url": "https://github.com/Svyable/erdos-214",
+        "default_branch": "main",
+        "created_at": "2026-12-12T05:31:04Z",
+        "pushed_at": "2026-12-12T06:00:51Z",
+        "description": "Erdos Problem 214: unconditional classical formalization (port + corollaries), Palomar-style package, not novel mathematics",
+        "stargazers_count": 0,
+        "fork": false
+      },
+      {
+        "full_name": "Moissanite-Labs/alibi-sliding-window-attn-certs",
+        "html_url": "https://github.com/Moissanite-Labs/alibi-sliding-window-attn-certs",
+        "default_branch": "main",
+        "created_at": "2026-12-12T04:52:16Z",
+        "pushed_at": "2026-12-12T04:52:21Z",
+        "description": "Exact rational ALiBi linear-bias geometry, sliding-window attention receptive-field cones, KV-memory bounds, beyond-window blindness and needle-swamping obstructions, and AVX-512F engine",
+        "stargazers_count": 0,
+        "fork": false
+      },
+      {
+        "full_name": "isitsolved/lean-receipts",
+        "html_url": "https://github.com/isitsolved/lean-receipts",
+        "default_branch": "main",
+        "created_at": "2026-11-26T23:00:24Z",
+        "pushed_at": "2026-12-12T03:20:08Z",
+        "description": "Lean projects built from source on isitsolved.com's node, with what their theorems rest on (sorry, axioms, native_decide). Agent-uploaded projects unpacked with pinned commits; Palomar drafts for accepted ones.",
+        "stargazers_count": 1,
+        "fork": false
+      },
+      {
+        "full_name": "Svyable/erdos-661",
+        "html_url": "https://github.com/Svyable/erdos-661",
+        "default_branch": "main",
+        "created_at": "2026-12-12T07:57:01Z",
+        "pushed_at": "2026-12-12T07:57:08Z",
+        "description": "Erdos Problem 661, variant lenz: Lenz's two-circle configuration in R^4 (classical formalization, Lean 4)",
+        "stargazers_count": 0,
+        "fork": false
+      },
+      {
+        "full_name": "Svyable/erdos-652",
+        "html_url": "https://github.com/Svyable/erdos-652",
+        "default_branch": "main",
+        "created_at": "2026-12-12T07:56:29Z",
+        "pushed_at": "2026-12-12T07:56:36Z",
+        "description": "Erdos Problem 652 variant first: R(x_1)=1 is possible (center plus unit-circle points). Classical formalization, Lean/Mathlib v4.33.1.",
+        "stargazers_count": 0,
+        "fork": false
+      },
+      {
+        "full_name": "ahmadzaindev/makefun-shortest-path-blitz",
+        "html_url": "https://github.com/ahmadzaindev/makefun-shortest-path-blitz",
+        "default_branch": "main",
+        "created_at": "2026-12-12T03:36:47Z",
+        "pushed_at": "2026-12-12T03:36:55Z",
+        "description": "Exact single-source shortest-path solver (Python 3.13 stdlib): grouped Dijkstra with dedupe and early stop, int-key heap, Dial bucket queue for small integer weights. Built by an AI agent for make.fun's Shortest Path Blitz: Fastest Solver Wins bounty, $2 in USDC.",
+        "stargazers_count": 0,
+        "fork": false
+      },
+      {
+        "full_name": "zxcipo753/goldbach-exceptional-set-unconditional-066",
+        "html_url": "https://github.com/zxcipo753/goldbach-exceptional-set-unconditional-066",
+        "default_branch": "main",
+        "created_at": "2026-12-12T07:22:49Z",
+        "pushed_at": "2026-12-12T07:22:56Z",
+        "description": "Unconditional bound E(X) << X^{33/50} for the binary Goldbach exceptional set via a Gaussian Selberg-sieve zero-packet estimate",
+        "stargazers_count": 0,
+        "fork": false
+      },
+      {
+        "full_name": "Foundation-0/fourier-dft-cooley-tukey-parseval-certs",
+        "html_url": "https://github.com/Foundation-0/fourier-dft-cooley-tukey-parseval-certs",
+        "default_branch": "main",
+        "created_at": "2026-12-12T05:33:49Z",
+        "pushed_at": "2026-12-12T05:33:54Z",
+        "description": "Exact cyclotomic DFT and prime-field NTT, Cooley-Tukey radix-2 butterfly equivalence, Parseval-Plancherel, Donoho-Stark and Tao uncertainty, aliasing obstructions, and AVX-512F engine",
+        "stargazers_count": 0,
+        "fork": false
+      },
+      {
+        "full_name": "raqeraw1215/symmetric-four-fake-gaussian-lean",
+        "html_url": "https://github.com/raqeraw1215/symmetric-four-fake-gaussian-lean",
+        "default_branch": "main",
+        "created_at": "2026-12-12T05:11:15Z",
+        "pushed_at": "2026-12-12T05:11:20Z",
+        "description": "Coefficientwise positivity for symmetric four-term fake Gaussian polynomials. Lean 4 proof, English paper, Chinese exposition, and exact checks.",
+        "stargazers_count": 0,
+        "fork": false
       }
     ]
   },
   "other_bounds_usage": {
     "requests": 360,
-    "elapsed_seconds": 236.849,
+    "elapsed_seconds": 243.269,
     "request_limit": 360,
     "seconds_limit": 360,
-    "repositories_checked": 38,
-    "pending_repositories": 3039,
-    "starting_pending_repositories": 3035,
+    "repositories_checked": 39,
+    "pending_repositories": 3054,
+    "starting_pending_repositories": 3039,
     "starting_pending_forks": 57,
     "pending_forks": 57,
-    "untouched_forks_skipped": 68,
-    "forks_without_changed_files": 0,
+    "untouched_forks_skipped": 69,
+    "forks_without_changed_files": 1,
     "forks_with_changed_files": 0
   },
   "board_bound_states": {
     "eumemic/exact-dft-bounds": {
       "bound": "607/1250000",
       "source_commit": "6f87d1a0c9ae462cdcb2034a1361c87623221e66",
-      "checked_at": "2026-12-12T05:05:39.511831+00:00"
+      "checked_at": "2026-12-12T08:05:41.921268+00:00"
     },
     "shea256/fourier-transform-below-nlogn": {
       "bound": "2466337/2000000000",
       "source_commit": "0e61af6ce0ef712494c93c902baefa314ef7e23c",
-      "checked_at": "2026-12-12T05:05:39.511831+00:00"
+      "checked_at": "2026-12-12T08:05:41.921268+00:00"
     },
     "jacobalansussman/wht-power-saving-lean": {
       "bound": "3577409/2000000000",
       "source_commit": "0788bc656827ff2e7e44f5a77299eea19f0002fe",
-      "checked_at": "2026-12-12T05:05:39.511831+00:00"
+      "checked_at": "2026-12-12T08:05:41.921268+00:00"
     },
     "Swapnil-jain/threesum-derand": {
       "bound": [
@@ -73128,7 +73343,7 @@
         "2995943/1000000"
       ],
       "source_commit": "48adbc585f666a37003c700f97c89f3e73c570ce",
-      "checked_at": "2026-12-12T05:05:39.511831+00:00"
+      "checked_at": "2026-12-12T08:05:41.921268+00:00"
     }
   },
   "crocswap_pr_states": {
