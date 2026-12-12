@@ -848,7 +848,11 @@ SNOOZED={('bigospeedrun/verifier',12):('2026-10-24T00:34:00+00:00','2026-10-29T0
          # 12-10 10:27Z bound update (20400*d^17) and our reply 2/3; the snooze starts after both.
          ('bigospeedrun/verifier',264):('2026-12-09T23:50:00+00:00','2026-12-16T08:00:00+00:00',None),
          ('bigospeedrun/verifier',321):('2026-12-11T00:40:00+00:00','2026-12-16T08:00:00+00:00',None),
-         ('bigospeedrun/verifier',327):('2026-12-10T10:41:00+00:00','2026-12-16T08:00:00+00:00',None)}
+         ('bigospeedrun/verifier',327):('2026-12-10T10:41:00+00:00','2026-12-16T08:00:00+00:00',None),
+         # #334 (Max, critical-line zeros): its first run lost the runner (no final receipt); verifier requeue fix f72cfbbf,
+         # rerun after the current queue run (Lead, 2026-12-12). Our holding reply 1/3 at 13:38Z; quiet until about 12 h
+         # after the rerun's expected end (a 5-6.5 h run, possibly after #341/#342).
+         ('bigospeedrun/verifier',334):('2026-12-12T13:38:30+00:00','2026-12-13T14:00:00+00:00',None)}
 # A snoozed item still alerts on outside activity (Lead, 2026-10-26: a comment by an outside author on #21 stayed hidden
 # for the snooze): a comment after its `from` from anyone except OWN_ACCOUNTS and bots, or a PR head that differs from
 # its `head`. Each new comment or head changes the alert text, so it alerts once per change. A failed read goes up to
