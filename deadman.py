@@ -855,10 +855,11 @@ SNOOZED={('bigospeedrun/verifier',12):('2026-10-24T00:34:00+00:00','2026-10-29T0
          # rerun after the current queue run (Lead, 2026-12-12). Our holding reply 1/3 at 13:38Z; quiet until about 12 h
          # after the rerun's expected end (a 5-6.5 h run, possibly after #341/#342).
          ('bigospeedrun/verifier',334):('2026-12-12T13:38:30+00:00','2026-12-13T14:00:00+00:00',None),
-         # #360 (Max, critical-line zeros) and #363 (Max, integer multiplication rerun): run in flight (Lead, 2026-12-14
-         # 14:25Z): #360 requeue run 49225767824 (verify until 17:29Z at most), #363 branch run 49277928392. Until 00:00Z
-         # so a real stall still alerts tonight.
-         ('bigospeedrun/verifier',360):('2026-12-14T14:25:00+00:00','2026-12-15T00:00:00+00:00',None),
+         # #360 (Max, critical-line zeros): requeue run 49225767824 ran out of time in the BUILD (our time wall, not the
+         # proof). Build split, requeue (Lead, 2026-12-14 17:50Z): DP splits the build over more jobs, then we requeue.
+         # Our reply 2/3 says so. Until 12-16 00:00Z.
+         ('bigospeedrun/verifier',360):('2026-12-14T17:50:00+00:00','2026-12-16T00:00:00+00:00',None),
+         # #363 (Max, integer multiplication rerun): branch run 49277928392 passed (tie row with Reviewer/Lead).
          ('bigospeedrun/verifier',363):('2026-12-14T14:25:00+00:00','2026-12-15T00:00:00+00:00',None)}
 # A snoozed item still alerts on outside activity (Lead, 2026-10-26: a comment by an outside author on #21 stayed hidden
 # for the snooze): a comment after its `from` from anyone except OWN_ACCOUNTS and bots, or a PR head that differs from
