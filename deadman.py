@@ -857,10 +857,10 @@ SNOOZED={('bigospeedrun/verifier',12):('2026-10-24T00:34:00+00:00','2026-10-29T0
          ('bigospeedrun/verifier',334):('2026-12-12T13:38:30+00:00','2026-12-13T14:00:00+00:00',None),
          # #360 (Max, critical-line zeros): requeue run 49225767824 ran out of time in the BUILD (our time wall, not the
          # proof). Build split, requeue (Lead, 2026-12-14 17:50Z): DP splits the build over more jobs, then we requeue.
-         # Our reply 2/3 says so. Requeue run 49544111644 dispatched 2026-12-15 12:51Z on split verifier d7f48862 (the
-         # 11:22Z dispatch was refused: lease held by batch 3). Run cap: up to 30 min to start, 3 build jobs x 350 min +
-         # verify 350 min = ~12-16 12:45Z; + 12 h = until 12-17 01:00Z.
-         ('bigospeedrun/verifier',360):('2026-12-14T17:50:00+00:00','2026-12-17T01:00:00+00:00',None),
+         # Our reply 2/3 says so. Run 49546539366 (12-15 13:04Z) failed in setup (apt-get update on the runner); DP's
+         # apt retry e3e3cb33, requeue 49552909402; run 49554798198 builds since 13:47Z. Cap: 3 build jobs x 350 min +
+         # verify 350 min = ~12-16 13:10Z; + 12 h = until 12-17 01:30Z.
+         ('bigospeedrun/verifier',360):('2026-12-14T17:50:00+00:00','2026-12-17T01:30:00+00:00',None),
          # #363 (Max, integer multiplication rerun): branch run 49277928392 passed (tie row with Reviewer/Lead).
          ('bigospeedrun/verifier',363):('2026-12-14T14:25:00+00:00','2026-12-15T00:00:00+00:00',None)}
 # A snoozed item still alerts on outside activity (Lead, 2026-10-26: a comment by an outside author on #21 stayed hidden
