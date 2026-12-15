@@ -861,6 +861,10 @@ SNOOZED={('bigospeedrun/verifier',12):('2026-10-24T00:34:00+00:00','2026-10-29T0
          # apt retry e3e3cb33, requeue 49552909402; run 49554798198 builds since 13:47Z. Cap: 3 build jobs x 350 min +
          # verify 350 min = ~12-16 13:10Z; + 12 h = until 12-17 01:30Z.
          ('bigospeedrun/verifier',360):('2026-12-14T17:50:00+00:00','2026-12-17T01:30:00+00:00',None),
+         # #371 (ct: the verifier fixed p = 17): the p switch is LIVE (verifier fd5d2272, site 52a966d0). The 4 ct smokes run
+         # one at a time (main passed, control matched, M1 since 14:52Z, then M2). After they match: 2/3 and close (Lead,
+         # 2026-12-15). Smokes end ~16:30Z; + 6 h = until 12-15 22:30Z.
+         ('bigospeedrun/verifier',371):('2026-12-15T15:00:00+00:00','2026-12-15T22:30:00+00:00',None),
          # #363 (Max, integer multiplication rerun): branch run 49277928392 passed (tie row with Reviewer/Lead).
          ('bigospeedrun/verifier',363):('2026-12-14T14:25:00+00:00','2026-12-15T00:00:00+00:00',None)}
 # A snoozed item still alerts on outside activity (Lead, 2026-10-26: a comment by an outside author on #21 stayed hidden
