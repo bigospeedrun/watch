@@ -792,11 +792,19 @@ def parity_check(src,now,results):
     memory['last_ok']=not problems;memory['last_problem']=problem;src.remember_parity(memory)
     results['race-parity']=(not problems,problem,None if problems else now,PARITY_LINK)
 
+# `current` in chat-knowledge.json lists every row of rank 1 in rank order (boardLeaders in the site's sssp-board.ts): a tie
+# row with an equal bound shares rank 1 but ranks after the leader (Nil rule 2026-11-04: higher level, then the earlier
+# row). Only current[0] leads its board (Lead, 2026-12-15: the Max tie row on /integer-multiplication was flagged as a
+# leader). /directed-sssp lists its frontier there, and every frontier row leads.
+FRONTIER_BOARDS={'/directed-sssp'}
+
 def leaders_from(knowledge):
     """[(board path, row id, has a method note)] of the current leaders of the boards listed on the site."""
     leaders=[]
     for p in knowledge.get('problems',[]):
-        for r in p.get('current',[]):leaders.append((p['path'],r['id'],bool(str(r.get('method') or '').strip())))
+        rows=p.get('current',[])
+        if p['path'] not in FRONTIER_BOARDS:rows=rows[:1]
+        for r in rows:leaders.append((p['path'],r['id'],bool(str(r.get('method') or '').strip())))
     if not leaders:raise ValueError('no leaders in the site data')
     return leaders
 

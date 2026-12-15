@@ -752,9 +752,19 @@ class DeadmanTests(unittest.TestCase):
         f=Fake();f.leaders=d.leaders_from(knowledge)
         self.assertEqual(d.check(f,NOW+timedelta(hours=48))['method-note'][:2],(True,None))
 
+    def test_a_tie_row_after_the_leader_is_not_a_leader(self):
+        # Lead, 2026-12-15: Max's tie row on /integer-multiplication shares rank 1 but ranks after OpenAI's earlier row.
+        knowledge={'problems':[{'path':'/integer-multiplication','current':[{'id':'openai-multitape-nov24-2026','method':'A note.'},
+                                                                              {'id':'mvp593-uniform-multitape-224c1fe8'}]}]}
+        self.assertEqual(d.leaders_from(knowledge),[('/integer-multiplication','openai-multitape-nov24-2026',True)])
+        f=Fake();f.leaders=d.leaders_from(knowledge)
+        self.assertEqual(d.check(f,NOW+timedelta(hours=48))['method-note'][:2],(True,None))
+
     def test_leaders_come_from_the_public_knowledge_and_an_empty_list_is_an_error(self):
-        knowledge={'problems':[{'path':'/apsp','current':[{'id':'a','method':'A note.'},{'id':'b'},{'id':'c','method':'  '}]},{'path':'/3sum','current':[]}]}
-        self.assertEqual(d.leaders_from(knowledge),[('/apsp','a',True),('/apsp','b',False),('/apsp','c',False)])
+        knowledge={'problems':[{'path':'/apsp','current':[{'id':'a','method':'A note.'}]},{'path':'/3sum','current':[{'id':'c','method':'  '}]},
+                               {'path':'/exact-dft','current':[]},
+                               {'path':'/directed-sssp','current':[{'id':'f1','method':'A note.'},{'id':'f2'}]}]}
+        self.assertEqual(d.leaders_from(knowledge),[('/apsp','a',True),('/3sum','c',False),('/directed-sssp','f1',True),('/directed-sssp','f2',False)])
         with self.assertRaises(ValueError):d.leaders_from({'problems':[{'path':'/apsp','current':[]}]})
 
     def test_the_boshealth_read_goes_over_the_tailnet_with_the_pinned_host_key(self):
