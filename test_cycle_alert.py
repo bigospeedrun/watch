@@ -31,6 +31,21 @@ class CycleAlertTests(unittest.TestCase):
         self.assertFalse((self.root/c.STATE).exists())
         self.assertEqual(c.fail('tests',str(self.log),'1',False,self.send,self.root),'alerted')
 
+    def test_an_undelivered_alert_is_sent_after_the_step_passes_and_an_undelivered_recovery_too(self):
+        def down(*a):raise RuntimeError('office down')
+        with self.assertRaises(RuntimeError):c.fail('tests',str(self.log),'1',False,down,self.root)
+        self.assertIn('not delivered (RuntimeError)',c.ok(['tests'],down,self.root))
+        self.assertEqual(c.ok(['commit'],self.send,self.root),'nothing to clear')
+        self.assertEqual(c.ok(['tests'],self.send,self.root),'cleared tests')
+        self.assertIn("step tests passes now",self.sent[0]);self.assertIn('FAILED (failures=1)',self.sent[0])
+        self.assertEqual(c.ok(['tests'],self.send,self.root),'nothing to clear')
+        # A lost recovery note waits, and does not hide a new failure of the step.
+        c.fail('push',str(self.log),'1',False,self.send,self.root);c.ok(['push'],down,self.root)
+        self.assertEqual(c.fail('push',str(self.log),'1',False,self.send,self.root),'alerted')
+        c.ok(['push'],down,self.root);c.ok(['push'],self.send,self.root)
+        self.assertEqual(len(self.sent),4);self.assertIn('Watch step push passed again',self.sent[3])
+        self.assertEqual(json.loads((self.root/c.UNDELIVERED).read_text()),{})
+
     def test_missing_log_and_control_characters(self):
         c.fail('pivot-watch',str(self.root/'missing.log'),'2',False,self.send,self.root)
         self.assertIn('log unavailable',self.sent[0])

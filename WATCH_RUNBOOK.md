@@ -126,8 +126,9 @@ alert names the step, the exit status, the last log line and the log path.
 `cycle_alert.py` records each alerted step in the local `.git/cycle-alerted.json`
 and sends nothing more for it until that step passes, then one "passed again"
 line. Do not send these alerts yourself. If an alert is not delivered,
-`.git/cycle-alert.log` says so; report that delivery failure through the
-scheduler. Coverage warnings alone are not lead alerts. The next cron cycle
+`.git/cycle-alert.log` says so and the text waits in
+`.git/cycle-undelivered.json`: the script sends it at a later cycle, also when
+the step passes by then. Report that delivery failure through the scheduler. Coverage warnings alone are not lead alerts. The next cron cycle
 retries.
 
 ## Integer multiplication Lean target
@@ -158,13 +159,15 @@ the cronjob "BOS chatbot gap review" (completed run < 26 h, from
 so a review session that stays down is noticed). A failing item alerts BOS Lead Dev once
 through a signed Isomux webhook (`.git/deadman.json`), then once on recovery.
 If the lead cannot be reached, the alert goes to `.git/deadman-alerts.log` and
-the next hourly run retries. `python3 deadman.py --dry-run` prints item status
+the next hourly run retries, also with one late message when the problem is
+already over. `python3 deadman.py --dry-run` prints item status
 only.
 `hook_guard.py` (2026-10-31, Lead) guards the webhook itself: on 2026-10-26 its secret changed (a change of
 manager rotates a hook's secret), every BOS timer got HTTP 401 for five days, and nothing reached the lead. Each hour
 the guard sends a signed probe (event `hook-guard`, which no rule matches: HTTP 200, no turn billed) through the
 same URL, secret file and signature as `webhook_send`. HTTP 401 or an unreadable config pages the manager at once;
-any other failure pages after 2 failed passes in a row; a good probe resolves the page. It pages through the Isomux
+any other failure pages after 3 failed passes in a row and says not to rotate the secret; a good probe resolves the page,
+also one whose request failed. It pages through the Isomux
 pager (`POST /api/app/pager`, key `bos-hook-guard`), never through the webhook. The page goes to the app owner, Isomuxer 4,
 who has no Discord webhook (delivery `no_webhook`, checked 2026-10-31), so the message to the lead is the working path.
 It tells the lead once per problem

@@ -14,9 +14,11 @@ hide its own failure. That is a stronger check than "the last accepted delivery 
 a quiet week has no deliveries and is no fault, and the probe tests the whole path now.
 
 * HTTP 401 (the secret is refused), a missing or unreadable config or secret file: page at once.
-* Any other failure (the office is down, a timeout, HTTP 5xx): page after 2 failed passes in a row, whatever
-  their detail (a flapping outage counts).
-* A good probe after a page resolves the page. One page per problem (key bos-hook-guard).
+* Any other failure (the office is down, a timeout, HTTP 5xx): page after 3 failed passes in a row, whatever
+  their detail (a flapping outage counts). The page says that the secret is not the cause: on 2026-12-23 a short
+  office outage asked Nil to have the secret rotated.
+* A good probe after a page resolves the page, also a page whose request failed: a request that timed out can have
+  reached the office (2026-12-23: Nil got the page, the guard did not know). One page per problem (key bos-hook-guard).
 * The lead is the one who can rotate the secret and nobody reads the manager's inbox, so the first page of a
   problem is also sent to the lead as an app message (POST /api/app/message with targetAgentId, from
   .git/watch-office.json), and so is the recovery. A failed message never blocks the page.
@@ -44,7 +46,7 @@ STATE = '.git/hook-guard.json'
 EVENT = 'hook-guard'  # no rule of the hook matches it
 KEY = 'bos-hook-guard'
 INTERVAL = 3600
-CONSECUTIVE = 2  # passes with the same non-definitive failure before a page
+CONSECUTIVE = 3  # passes with the same non-definitive failure before a page
 OFFICE = 'http://localhost:4000'
 LEAD_CONFIG = '.git/watch-office.json'  # the same file poll.py reads (key lead)
 
@@ -52,6 +54,9 @@ FIX = ('Fix: the hook\'s creator (BOS Lead Dev) rotates the secret with POST /ap
        'the new secret as the raw string (mode 600) in the file named by secret_file in ~/nil/bigospeedrun-data/.git/deadman.json. '
        'Until then no BOS timer can alert the lead (dead-man, pwn-watch, comment-watch, discord-signals, watch cycle); '
        'the dead-man writes its alerts to ~/nil/bigospeedrun-data/.git/deadman-alerts.log.')
+NO_ANSWER = ('This is not a refused secret: do not rotate it. Check that the Isomux office server runs and that the hook URL in '
+             '~/nil/bigospeedrun-data/.git/deadman.json is right. The BOS timers keep their alerts and send them when the '
+             'webhook answers again, and this page then closes by itself.')
 
 
 def probe(root=None, timeout=20):
@@ -102,17 +107,23 @@ def run(check, page, resolve, root=None, now=None, dry_run=False, tell=None):
         state = state if isinstance(state, dict) else {}
     except ValueError:
         state = {}  # an unreadable state file must not fail every pass in silence: start again
-    state = dict(dict(failures=0, paged=False, last_ok=None, last_problem=None), **state)
+    # unconfirmed: a page request failed, so the page can be open without our knowledge.
+    state = dict(dict(failures=0, paged=False, unconfirmed=False, last_ok=None, last_problem=None), **state)
     kind, detail = check()
     problem = None if kind == 'ok' else f'{kind}:{detail}'
     status = 'ok'
     title = None
     if problem is None:
-        if state['paged'] and not dry_run:
+        if (state['paged'] or state['unconfirmed']) and not dry_run:
             try:
-                resolve()
-                state['paged'] = False
-                if tell:
+                try:
+                    resolve()
+                except urllib.error.HTTPError as error:
+                    if error.code != 404:  # 404: no open page (it never arrived, or a member closed it)
+                        raise
+                told = state['paged']
+                state.update(paged=False, unconfirmed=False)
+                if tell and told:
                     safely(tell, 'BOS hook guard: the dead-man webhook accepts our alerts again (checked ' + now + '); its page is resolved.')
             except Exception as error:
                 status = 'ok; resolve failed: ' + type(error).__name__
@@ -124,17 +135,21 @@ def run(check, page, resolve, root=None, now=None, dry_run=False, tell=None):
         status = 'problem: ' + problem
         due = kind in ('refused', 'config') or state['failures'] >= CONSECUTIVE
         if due and not dry_run:
-            title = f'BOS: the dead-man webhook is broken ({detail}); no BOS alert reaches the lead'
-            body = f'{describe(kind, detail)}. Seen {state["failures"]} pass(es) in a row, last at {now}. {FIX}'
+            secret = kind in ('refused', 'config')
+            title = (f'BOS: the dead-man webhook is broken ({detail}); no BOS alert reaches the lead' if secret else
+                     f'BOS: the dead-man webhook does not answer ({detail}); BOS alerts wait')
+            body = f'{describe(kind, detail)}. Seen {state["failures"]} pass(es) in a row, last at {now}. {FIX if secret else NO_ANSWER}'
             try:
                 # The same key updates the open page (a new problem text) and does not re-open an acked one.
                 page(title, body)
                 if tell and not state['paged']:
                     safely(tell, title + '. ' + body)
-                state['paged'] = True
+                state.update(paged=True, unconfirmed=False)
                 status += '; paged'
             except Exception as error:
-                # A page that is already open stays open (paged stays True), so a good probe still resolves it.
+                # A page that is already open stays open (paged stays True), so a good probe still resolves it. A first
+                # page can have arrived although the request failed: a good probe resolves that one too.
+                state['unconfirmed'] = not state['paged']
                 status += '; page failed: ' + type(error).__name__
     if not dry_run:
         tmp = path.with_name(path.name + '.tmp')

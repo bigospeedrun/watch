@@ -971,6 +971,41 @@ class DeadmanTests(unittest.TestCase):
         self.assertEqual([(p['event'],p['item']) for p in self.sent],[('alert','watch-cycle')])
         self.run_at(stale(4),NOW+timedelta(hours=4));self.assertEqual(len(self.sent),1)
 
+    def test_an_undelivered_alert_whose_problem_is_over_is_sent_late_and_only_once(self):
+        def down(payload):raise OSError('office down')
+        def bad(hour):
+            f=Fake(NOW+timedelta(hours=hour));f.runs[0]['conclusion']='failure';return f
+        def lines():return (self.root/d.ALERTS).read_text().splitlines()
+        self.run_at(bad(0),NOW,down)
+        self.run_at(Fake(NOW+timedelta(hours=1)),NOW+timedelta(hours=1),down)  # over, and the lead is still away
+        self.assertEqual(self.sent,[])
+        for hour in (2,3):self.run_at(Fake(NOW+timedelta(hours=hour)),NOW+timedelta(hours=hour))
+        self.assertEqual([(p['event'],p['item']) for p in self.sent],[('late','site-refresh')])
+        self.assertIn('latest run failure',self.sent[0]['text']);self.assertIn('was not delivered then',self.sent[0]['text'])
+        self.assertIn(d.pt(NOW),self.sent[0]['text'])
+        # The next undelivered alert of the item reaches the local file again.
+        before=len(lines());self.run_at(bad(4),NOW+timedelta(hours=4),down);self.assertEqual(len(lines()),before+1)
+        self.run_at(bad(5),NOW+timedelta(hours=5));self.run_at(Fake(NOW+timedelta(hours=6)),NOW+timedelta(hours=6))
+        self.assertEqual([p['event'] for p in self.sent],['late','alert','recovered'])
+        # An undelivered recovery is one local line too, however many passes it waits.
+        self.run_at(bad(7),NOW+timedelta(hours=7));before=len(lines())
+        for hour in (8,9,10):self.run_at(Fake(NOW+timedelta(hours=hour)),NOW+timedelta(hours=hour),down)
+        self.assertEqual(len(lines()),before+1)
+
+    def test_an_undelivered_string_of_a_set_item_is_not_lost_when_it_goes(self):
+        def down(payload):raise OSError('office down')
+        f=Fake();f.rwarnings=['a'];self.run_at(f)
+        f.rwarnings=['a','b'];self.run_at(f,send=down)
+        f.rwarnings=['a'];self.run_at(f);self.run_at(f)  # b came and went while the lead was away
+        f.rwarnings=['a','c'];self.run_at(f,send=down)
+        f.rwarnings=['a','d'];self.run_at(f)             # c went, d is new
+        f.rwarnings=['a','e'];self.run_at(f,send=down)
+        f.rwarnings=[];self.run_at(f)
+        self.assertEqual([p['event'] for p in self.sent],['alert','late','alert','recovered'])
+        self.assertIn('not delivered then: b.',self.sent[1]['text'])
+        self.assertIn('1 new: d',self.sent[2]['text']);self.assertIn('not delivered then: c.',self.sent[2]['text'])
+        self.assertIn('not delivered then: e.',self.sent[3]['text'])
+
     def test_source_errors_are_failures_without_detail_leak(self):
         class Broken(Fake):
             def refresh_runs(self):raise RuntimeError('token ghp_secret in message')

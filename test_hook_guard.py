@@ -5,6 +5,7 @@ import json
 import tempfile
 import threading
 import unittest
+import urllib.error
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -99,11 +100,16 @@ class GuardTests(unittest.TestCase):
         self.assertIn('/.git/deadman.json', body)
         self.assertNotIn(SECRET, title + body)
 
-    def test_another_failure_pages_after_two_failed_passes_in_a_row_whatever_the_detail(self):
+    def test_another_failure_pages_after_three_failed_passes_and_does_not_ask_for_a_new_secret(self):
         self.go(lambda: ('failed', 'URLError'))
-        self.assertEqual(self.pages, [])
-        result = self.go(lambda: ('failed', 500), minutes=60)  # a flapping outage is still an outage
-        self.assertEqual((len(self.pages), result['paged'], result['failures']), (1, True, 2))
+        self.go(lambda: ('failed', 500), minutes=60)  # a flapping outage is still an outage
+        self.assertEqual(self.pages, [])  # 2026-12-23: a short office outage (2 passes) paged Nil
+        result = self.go(lambda: ('failed', 'TimeoutError'), minutes=120)
+        self.assertEqual((len(self.pages), result['paged'], result['failures']), (1, True, 3))
+        title, body = self.pages[0]
+        self.assertIn('does not answer (TimeoutError)', title)
+        self.assertIn('do not rotate it', body)
+        self.assertNotIn('rotates the secret', body)
 
     def test_one_good_pass_between_two_failures_starts_the_count_again(self):
         self.go(lambda: ('failed', 500))
@@ -126,6 +132,26 @@ class GuardTests(unittest.TestCase):
         self.assertEqual((result['paged'], result['status']), (False, 'problem: refused:401; page failed: OSError'))
         g.run(lambda: ('refused', 401), lambda t, b: self.pages.append(1), lambda: None, root=self.root, now=T0 + timedelta(minutes=60))
         self.assertEqual((len(calls), len(self.pages)), (1, 1))
+
+    def test_a_page_whose_request_failed_is_resolved_too_because_it_can_have_arrived(self):
+        # 2026-12-23: the page request timed out, the page reached Nil, and no later pass resolved it.
+        def slow(title, body):
+            raise TimeoutError()
+        told, closed = [], []
+        def resolve_missing():
+            closed.append(1)
+            raise urllib.error.HTTPError('http://x', 404, 'no open page', {}, None)
+        def resolve_down():
+            raise OSError('office down')
+        def ok(minutes, resolve):
+            return g.run(lambda: ('ok', None), slow, resolve, root=self.root, now=T0 + timedelta(minutes=minutes), tell=told.append)
+        g.run(lambda: ('refused', 401), slow, lambda: None, root=self.root, now=T0, tell=told.append)
+        self.assertEqual((self.state()['paged'], self.state()['unconfirmed']), (False, True))
+        self.assertIn('resolve failed', ok(60, resolve_down)['status'])
+        self.assertTrue(self.state()['unconfirmed'], 'tried again next pass')
+        self.assertEqual(ok(120, resolve_missing)['status'], 'ok')  # no open page: nothing left to do
+        ok(180, resolve_missing)
+        self.assertEqual((len(closed), self.state()['unconfirmed'], told), (1, False, []))
 
     def test_a_failed_re_raise_keeps_an_open_page_so_a_good_probe_still_resolves_it(self):
         self.go(lambda: ('refused', 401))

@@ -148,7 +148,9 @@ A failing item messages BOS Lead Dev once (item, problem, last good time in PT,
 log or run link), then once more when it recovers. Messages go through a signed
 Isomux webhook (config .git/deadman.json; the secret stays in its file). When
 that fails or is not set up, the alert goes to .git/deadman-alerts.log and the
-item stays unsent, so the next hourly run retries. Output holds no secrets.
+item stays unsent, so the next hourly run retries. When the problem is gone
+before the alert was delivered, one late message still tells the lead what
+failed and when, and it is retried until it is delivered. Output holds no secrets.
 """
 import argparse
 import hashlib
@@ -1359,6 +1361,19 @@ def webhook_send(root,event='deadman'):
             if response.status>=300:raise RuntimeError(f'webhook HTTP {response.status}')
     return send
 
+def undelivered(entry,item,problem,now):
+    """Remember a problem the lead was not told about: the time of the first failed send, and its text."""
+    old=entry.get('missed') or {}
+    if item in SET_ITEMS and old:
+        known=old['problem'].split(SET_SEP);problem=SET_SEP.join(known+[x for x in problem.split(SET_SEP) if x not in known])
+    while len(problem)>1500 and SET_SEP in problem:problem=problem.rsplit(SET_SEP,1)[0]  # whole strings only: they are compared later
+    entry['missed']=dict(at=old.get('at') or now.isoformat(timespec='seconds'),problem=problem[:1500])
+
+def missed_text(missed,gone=None):
+    """What a late message says about an alert that was not delivered. gone: the part that is over (SET_ITEMS)."""
+    problem='; '.join(gone) if gone else missed['problem'].replace(SET_SEP,'; ')
+    return f"an alert from {pt(parse(missed['at']))} was not delivered then: {problem}"
+
 def run(src,send,root=None,now=None):
     root=root or ROOT;now=now or datetime.now(timezone.utc)
     state_path=root/STATE
@@ -1381,16 +1396,29 @@ def run(src,send,root=None,now=None):
                          text=f'Dead-man check: {item} is failing or stale: {problem}. Last good: {good_pt}. See: {link}.')
         else:
             payload=None
+        # An alert that was never delivered: say it now, also when its problem is over (2026-12-23).
+        missed=entry.get('missed')
+        if missed and payload and payload['event']=='alert':
+            gone=[x for x in missed['problem'].split(SET_SEP) if x not in problem.split(SET_SEP)] if item in SET_ITEMS else []
+            if gone:payload['text']+=' Also, '+missed_text(missed,gone)+'.'
+        elif missed and payload:payload['text']+=' Before that, '+missed_text(missed)+'.'
+        elif missed:
+            payload=dict(kind='bos-deadman',event='late',item=item,
+                         text=f"Dead-man check: {item}: {missed_text(missed)}. That problem is no longer reported. See: {link}.")
+        elif not payload:entry.pop('local_only',None)  # nothing waits: the next undelivered alert is written to the local file again
         status='ok' if ok else 'failing'
         if payload:
             try:
-                send(payload);entry['alerted']=not ok;entry.pop('local_only',None)
-                if ok:entry.pop('problem',None);entry.pop('strings',None)
-                else:entry['problem']=problem
+                send(payload);entry.pop('local_only',None);entry.pop('missed',None)
+                if payload['event']!='late':
+                    entry['alerted']=not ok
+                    if ok:entry.pop('problem',None);entry.pop('strings',None)
+                    else:entry['problem']=problem
                 if item in SET_ITEMS and not ok:entry['strings']=sorted(set(entry.get('strings',[]))|set(new))
                 status+=', '+payload['event']+' sent'
             except Exception as error:
                 # Lead unreachable: keep the item unsent and leave a local trace once per episode.
+                if payload['event']=='alert':undelivered(entry,item,SET_SEP.join(new) if new else problem,now)
                 if entry.get('local_only')!=payload['event']:
                     with (root/ALERTS).open('a') as f:f.write(now.isoformat(timespec='seconds')+' '+payload['text']+'\n')
                     entry['local_only']=payload['event']
