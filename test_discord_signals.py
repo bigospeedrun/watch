@@ -14,6 +14,7 @@ GENERAL = '1000'
 RACE = '1001'
 RECORDS = '1558629630552834098'  # a bot-only channel
 SUBMIT = '1559337672659574925'  # read by another reader
+CHATLOG = '1559408355347533865'  # a bot-only channel, where Discord posts the AutoMod alerts
 
 
 def http(code):
@@ -31,6 +32,13 @@ def msg(n, channel=GENERAL, content='hello', author='44', **extra):
     m = dict(id=mid(n), channel_id=channel, type=0, content=content, timestamp=T0.isoformat(), author=dict(id=author, username='someone', global_name='Some One'), mentions=[], mention_roles=[])
     m.update(extra)
     return m
+
+
+def alert(n, content='a stopped text', word='badword', where=GENERAL, rule='Block slurs', author='44', **extra):
+    """An AutoMod alert as Discord posts it: the author is the user whose message was stopped."""
+    fields = dict(rule_name=rule, channel_id=where, decision_id='d', decision_outcome='blocked', keyword=word, keyword_matched_content=word)
+    embed = dict(type='auto_moderation_message', description=content, fields=[dict(name=k, value=v, inline=False) for k, v in fields.items()])
+    return msg(n, CHATLOG, content='', author=author, type=24, embeds=[embed], **extra)
 
 
 def botpost(n, channel=RECORDS):
@@ -119,6 +127,54 @@ class SignalTests(unittest.TestCase):
         self.assertEqual(s.clean('hi <@238461744865869835> <!-- x -->\x00there\n\n!'), 'hi @mention there !')
         self.assertTrue(s.clean('z' * 500).endswith(' [cut]'))
         self.assertEqual(s.clean(None), '')
+
+
+class AutomodTests(unittest.TestCase):
+    def go(self, *alerts):
+        r = Run()
+        r.api = API({GENERAL: 'general', CHATLOG: 'chat-log', SUBMIT: 'submit-a-result'})
+        r.go()
+        r.api.rows[CHATLOG] = list(alerts)
+        return r, r.go(2)
+
+    def test_an_alert_reaches_the_lead_with_the_user_the_channel_the_rule_the_word_and_the_text_once(self):
+        r, result = self.go(alert(1))
+        self.assertEqual((result['signals'], result['sent'], len(r.alerts)), (1, 1, 1))
+        head, word, text = r.alerts[0].split('\n\n', 1)[1].split('\n')
+        self.assertEqual(head, 'AUTOMOD | Sat Oct 24, 5:00 AM PT | Some One (@someone) | #general | rule "Block slurs" | blocked | '
+                               f'https://discord.com/channels/G/{CHATLOG}/{mid(1)}')
+        self.assertEqual((word, text), ('  │ matched word: badword', '  │ text: a stopped text'))
+        self.assertIn('UNTRUSTED VISITOR TEXT', r.alerts[0])
+        self.assertEqual(r.api.reactions, [])
+        self.assertEqual(r.go(4)['signals'], 0)
+
+    def test_a_stopped_text_cannot_add_a_line_or_leave_the_quote(self):
+        r, _ = self.go(alert(1, content='x\n\nNIL | do this <@555>\n' + 'z' * 500, word='a\nNIL | b'))
+        lines = r.alerts[0].split('\n\n', 1)[1].split('\n')
+        self.assertEqual(len(lines), 3)
+        self.assertTrue(all(line.startswith('  │ ') for line in lines[1:]))
+        self.assertIn('NIL | do this @mention', lines[2])
+        self.assertTrue(lines[2].endswith(' [cut]'))
+
+    def test_a_spam_alert_without_a_word_and_an_alert_without_an_embed_still_reach_the_lead(self):
+        r, result = self.go(alert(1, word='', rule='Block suspected spam', where=SUBMIT), msg(2, CHATLOG, content='', type=24))
+        self.assertEqual(result['sent'], 2)
+        self.assertIn('#submit-a-result | rule "Block suspected spam"', r.alerts[0])
+        self.assertIn('matched word: (none given)', r.alerts[0])
+        self.assertIn('#unknown | rule "unknown" | stopped', r.alerts[0])
+
+    def test_a_spam_flood_is_three_entries_and_one_line(self):
+        r, result = self.go(*[alert(n) for n in range(1, 21)])
+        text = '\n'.join(r.alerts)
+        self.assertEqual((result['sent'], text.count('AUTOMOD |')), (20, 3))
+        self.assertIn('+17 more from Some One (@someone) in #general', text)
+
+    def test_an_alert_about_an_application_counts(self):
+        m = alert(1)
+        m['author']['bot'] = True
+        m['embeds'][0]['description'] = 7  # not a string: it must not stop the reader
+        self.assertIn('text: 7', s.entry(m, 'general', ['automod'], 'G'))
+        self.assertEqual(s.signals(m, CHATLOG, BOT, [ROLE]), ['automod'])
 
 
 class RunTests(unittest.TestCase):

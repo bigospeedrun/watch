@@ -292,8 +292,11 @@ On 2026-10-23 a member forwarded a records post into #general, asked Nil there t
 the channels #submit-a-result, #problem-selection and #prove2me (other readers; a thread under them is read here), and reads the rest with GET requests. It alerts the Lead
 once per message through the signed webhook (rule `digest`) for these signals: `nil` (a message by Nil's account, id in the
 script, that mentions the bot; listed first), `mention` (the bot or a role it holds), `reply` (to a message of the bot or of a
-webhook), `forward` (of a post from a bot-only channel) and `intruder` (a human message in #announcements, #rules,
-#records-big-o, #records-other-bounds or #chat-log). Bot and webhook authors never count. A message that mentions the bot also
+webhook), `forward` (of a post from a bot-only channel), `intruder` (a human message in #announcements, #rules,
+#records-big-o, #records-other-bounds or #chat-log) and `automod` (since 2026-12-23: an AutoMod alert, message type 24; the
+rules "Block slurs" and "Block suspected spam" post one in #chat-log for each message that they stop; the signal names the user,
+the channel, the rule and the matched word, and quotes the stopped text). Bot and webhook authors never count, except in an
+AutoMod alert. A message that mentions the bot also
 gets the bot's eyes reaction. A signal younger than 60 seconds waits one pass, so a follow-up ask is quoted with it. Flood cap (Reviewer, 2026-10-24):
 per pass, 3 full entries per author (Nil is never capped), at most 4 webhook messages (3 full and one overflow message), and the rest is
 one line per author with the count and the first link; those ids count as sent. A message stays under 3600 characters as Isomux counts it
