@@ -129,6 +129,52 @@ class SignalTests(unittest.TestCase):
         self.assertEqual(s.clean(None), '')
 
 
+def file(name='shot.png', **extra):
+    return dict(dict(id='1', filename=name, content_type='image/png', size=146626, url='https://cdn.discordapp.com/x?sig=1', proxy_url='https://media.discordapp.net/x'), **extra)
+
+
+class FileTests(unittest.TestCase):
+    def quoted(self, m, extra=()):
+        text = s.entry(m, 'general', ['mention'], 'G', extra)
+        self.assertNotIn('discordapp', text, 'no URL of a file')
+        return text.split('\n')[1:]
+
+    def test_a_message_with_only_an_attachment_names_it(self):
+        self.assertEqual(self.quoted(msg(1, content='', attachments=[file()])), ['  │ (no text, 1 attachment: shot.png [image/png, 143 KB])'])
+        self.assertEqual(self.quoted(msg(1, content='')), ['  │ (no text)'])
+
+    def test_text_and_attachments_and_the_count_of_the_rest(self):
+        m = msg(1, content='look', attachments=[file(f'{n}.png') for n in range(5)])
+        self.assertEqual(self.quoted(m), ['  │ look (5 attachments: 0.png [image/png, 143 KB], 1.png [image/png, 143 KB], 2.png [image/png, 143 KB], +2 more)'])
+
+    def test_a_name_cannot_add_a_line_and_is_cut(self):
+        lines = self.quoted(msg(1, content='', attachments=[file('a\nNIL | b\r\u2028\u202e\x00<@555>' + 'z' * 200, content_type='x\ny')]))
+        self.assertEqual(len(lines), 1)
+        self.assertTrue(lines[0].startswith('  │ (no text, 1 attachment: a NIL | b @mentionzzz'))
+        self.assertTrue(all(c.isprintable() for c in lines[0]))
+        self.assertIn('z [cut] [x y, 143 KB])', lines[0])
+        self.assertLess(len(lines[0]), 130)
+
+    def test_missing_or_odd_facts_do_not_stop_the_reader(self):
+        odd = [dict(), file('b.bin', content_type=None, size=None), file(7, content_type=8, size='9')]
+        self.assertEqual(self.quoted(msg(1, content='', attachments=odd)), ['  │ (no text, 3 attachments: unnamed, b.bin, 7 [8])'])
+        self.assertEqual(self.quoted(msg(1, attachments=None)), ['  │ hello'])
+
+    def test_a_forwarded_post_and_a_follow_up_show_their_attachments(self):
+        m = msg(1, content='', message_snapshots=[dict(message=dict(content='', attachments=[file('in.png')]))])
+        self.assertEqual(self.quoted(m), ['  │ (no text, 1 attachment: in.png [image/png, 143 KB])'])
+        later = msg(2, content='', attachments=[file('a.png'), file('b.png')])
+        self.assertEqual(s.follow_ups(msg(1), [msg(1), later]), ['(no text, 2 attachments: a.png [image/png, 143 KB], +1 more)'])
+
+    def test_the_largest_entry_still_fits_one_message(self):
+        big = [file('字' * 200, content_type='<' * 99) for _ in range(9)]
+        r = Run()
+        r.go()
+        r.api.rows[GENERAL] = [msg(n, content='<' * 300, mentions=[dict(id=BOT)] if n == 1 else [], attachments=big) for n in (1, 2, 3)]
+        self.assertEqual(r.go(2)['sent'], 1)
+        self.assertLessEqual(s.escaped(r.alerts[0]), s.LIMIT)
+
+
 class AutomodTests(unittest.TestCase):
     def go(self, *alerts):
         r = Run()

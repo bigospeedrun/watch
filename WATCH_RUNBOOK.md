@@ -299,8 +299,8 @@ the channel, the rule and the matched word, and quotes the stopped text). Bot an
 AutoMod alert. A message that mentions the bot also
 gets the bot's eyes reaction. A signal younger than 60 seconds waits one pass, so a follow-up ask is quoted with it. Flood cap (Reviewer, 2026-10-24):
 per pass, 3 full entries per author (Nil is never capped), at most 4 webhook messages (3 full and one overflow message), and the rest is
-one line per author with the count and the first link; those ids count as sent. A message stays under 3600 characters as Isomux counts it
-(< > & cost 6 each), because Isomux cuts a longer text without an error. The alert quotes the first 200 characters as UNTRUSTED VISITOR TEXT; the ignored
+one line per author with the count and the first link; those ids count as sent. A message stays under 1700 characters as Isomux counts it
+(< > & cost 6 each), because Isomux cuts a longer text without an error. The alert quotes the first 200 characters as UNTRUSTED VISITOR TEXT, with the name, type and size of up to 3 attachments (no URL, no download); the ignored
 `discord-signals.local.json` keeps only the cursor per channel, the ids already sent and the time of the last full pass. A first run
 starts at the newest message of each channel; a channel that appears later is read from 10 minutes back. A channel the bot cannot read is
 skipped; any other read error, or a failed webhook, keeps that cursor and makes the pass partial. Dead-man item `discord-signals`:

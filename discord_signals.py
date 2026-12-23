@@ -16,7 +16,8 @@ signed Isomux webhook, for these signals only:
            the matched word and the stopped text
 Bot and webhook authors never count, except in an AutoMod alert. A message that mentions the bot also gets the eyes reaction (the bot's own,
 idempotent), so its author sees that it was seen. The alert holds the author, the channel, the link and the first
-200 characters, cleaned and quoted as untrusted data; nothing else of a message is kept. One author gets 3 full entries per
+200 characters, cleaned and quoted as untrusted data, and the name, type and size of its attachments (no URL, and no
+file is downloaded); nothing else of a message is kept. One author gets 3 full entries per
 pass, and one pass sends at most 4 webhook messages; the rest is one line per author. A signal younger than a minute waits one pass. The ignored
 discord-signals.local.json holds the cursor per channel, the ids already sent and the time of the last full pass;
 the dead-man item discord-signals (deadman.py) alerts when the reader has not passed for 15 minutes.
@@ -56,6 +57,8 @@ MAX_PARTS = 4  # webhook messages in one pass: the last one is the overflow part
 OVERFLOW_LINES = 6
 HOLD = timedelta(seconds=60)  # a signal younger than this waits one pass: the ask often follows the mention
 TEXT = 200
+FILES = 3  # attachments named per message, 1 in a follow-up; the rest is a count
+FILE_NAME = 60
 PT = ZoneInfo('America/Los_Angeles')
 ORDER = ('nil', 'mention', 'reply', 'forward', 'intruder', 'automod')
 HEADER = ('Discord signals ({count} message{s}{part}). Read-only watch of every channel except #submit-a-result, #problem-selection and #prove2me.\n'
@@ -131,7 +134,7 @@ def automod_entry(message, channel, guild):
 
 FOLLOW_WINDOW = timedelta(minutes=5)
 FOLLOWERS = 2
-FOLLOW_TEXT = 120  # the main text keeps 200; one alert entry stays under 3100 characters even in CJK text, escaped
+FOLLOW_TEXT = 120  # the main text keeps 200; fit() cuts an entry that is over the room of one message (digest_size.LIMIT)
 
 
 def forwarded_text(message):
@@ -144,6 +147,31 @@ def forwarded_text(message):
     return ''
 
 
+def files_text(message, cap=FILES):
+    """The attachments of a message or of the post it forwards: name, type and size, cleaned. Never the URL."""
+    files = list(message.get('attachments') or [])
+    for snapshot in message.get('message_snapshots') or []:
+        files += (snapshot.get('message') or {}).get('attachments') or []
+    if not files:
+        return ''
+    shown = []
+    for f in files[:cap]:
+        size = f.get('size')
+        facts = [clean(str(f.get('content_type') or ''), 40), f'{max(1, round(size / 1024))} KB' if isinstance(size, int) else '']
+        facts = ', '.join(x for x in facts if x)
+        shown.append((clean(str(f.get('filename') or ''), FILE_NAME) or 'unnamed') + (f' [{facts}]' if facts else ''))
+    if len(files) > cap:
+        shown.append(f'+{len(files) - cap} more')
+    return f'{len(files)} attachment{"" if len(files) == 1 else "s"}: ' + ', '.join(shown)
+
+
+def with_files(text, message, cap=FILES):
+    files = files_text(message, cap)
+    if not files:
+        return text
+    return f'{text} ({files})' if text else f'(no text, {files})'
+
+
 def follow_ups(message, batch):
     """The next messages of the same author within five minutes: the ask often comes after the mention or the forward."""
     author = (message.get('author') or {}).get('id')
@@ -153,7 +181,7 @@ def follow_ups(message, batch):
         if int(other['id']) <= int(message['id']) or (other.get('author') or {}).get('id') != author or dw.excluded_message(other):
             continue
         if other.get('type', 0) in MESSAGE_TYPES and datetime.fromisoformat(other['timestamp'].replace('Z', '+00:00')) - start <= FOLLOW_WINDOW:
-            text = clean(other.get('content'), FOLLOW_TEXT) or forwarded_text(other)
+            text = with_files(clean(other.get('content'), FOLLOW_TEXT) or forwarded_text(other), other, 1)
             if text:
                 out.append(text)
         if len(out) == FOLLOWERS:
@@ -168,7 +196,8 @@ def entry(message, channel, found, guild, extra=()):
     name = author.get('global_name') or author.get('username') or 'unknown'
     handle = author.get('username')
     forwarded = ' | forwards a post' if 'forward' in found else ''
-    text = clean(message.get('content')) or (forwarded_text(message) and 'forwarded post: ' + forwarded_text(message)) or '(no text)'
+    text = clean(message.get('content')) or (forwarded_text(message) and 'forwarded post: ' + forwarded_text(message))
+    text = with_files(text, message) or '(no text)'
     more = ''.join('\n  │ then, same author: ' + t for t in extra)
     return (f'{",".join(found).upper()} | {pt_time(message["timestamp"])} | {clean(name, 60)}' + (f' (@{clean(handle, 40)})' if handle and handle != name else '') +
             f' | #{clean(channel, 60)}{forwarded} | https://discord.com/channels/{guild}/{message["channel_id"]}/{message["id"]}\n  │ {text}{more}')
