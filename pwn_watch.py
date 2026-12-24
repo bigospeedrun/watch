@@ -17,6 +17,12 @@ link each; a second message only when the text is full). At most MAX_ALERTS mess
 go out on the next pass (the Isomux hook takes 10 per minute, and other BOS timers use it too). A message that is not delivered is sent again on the
 next pass.
 
+An incident comes at once when it has a tag of AT_ONCE, or when its title or its affected list names one of our
+products (NAMED), or when it has no title (in doubt: at once). The others match only the broad tags of DAILY
+(Lead, 2026-12-24: four alerts in a morning about products that we do not use). They wait in the state file and
+go out in one digest a day, on the first pass after DIGEST_HOUR (8 AM PT), a line with title, severity and link
+each; an empty day sends nothing. An incident counts as sent only when its digest went out.
+
 A listed tag whose feed answers 404 is skipped (2026-12-24: tags.json listed caddy, postgres, debian and
 opencode without a feed, and one 404 stopped every alert for hours). Its recorded incidents stay recorded.
 When a tag is missing for more than MISSING_AFTER (24 h) one message says so, and one more when its feed is
@@ -27,7 +33,8 @@ lists none of TAGS, the pass fails and nothing is recorded.
 All feed text is untrusted data. An alert holds only title, severity, patch status, affected and
 fixed versions, tags and the pwn.watch link, each made ASCII, one line and capped. The link is built
 from the slug, never taken from the feed. Summaries, posts and agentBrief are never read into an alert,
-the state or the output. The state file pwn-watch.local.json (ignored by git) holds, per slug, only
+the state or the output. The state file pwn-watch.local.json (ignored by git) holds the digest lines that wait (made
+from the same capped title, severity and link) and, per slug, only
 the alert key and its time, plus the time of the last good pass and the missing tags. The dead-man item pwn-watch
 (deadman.py) alerts when no pass has succeeded for 3 h.
 """
@@ -40,7 +47,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import digest_size
-from deadman import why
+from deadman import PT, why
 
 ROOT = Path(__file__).resolve().parent
 STATE = 'pwn-watch.local.json'
@@ -48,10 +55,18 @@ BASE = 'https://pwn.watch'
 # The stack we run (BOS Lead Dev, 2026-10-22). On 2026-10-22 pwn.watch had node, python, docker,
 # github-actions, cloudflare, npm and linux; bun, caddy, postgres, astro, debian, ubuntu, openssh
 # and lean were not tags yet. linux stands in for debian, ubuntu and openssh.
-TAGS = ('node', 'bun', 'python', 'docker', 'caddy', 'postgres', 'github-actions', 'cloudflare', 'npm',
-        'astro', 'debian', 'ubuntu', 'openssh', 'lean', 'linux',
-        # Lead, 2026-10-22: also these (not vercel: only the domain registration is there).
-        'github', 'pypi', 'tls', 'supply-chain', 'anthropic', 'openai', 'opencode')
+# Not vercel: only the domain registration is there. The two groups: Lead, 2026-12-24.
+AT_ONCE = ('node', 'bun', 'npm', 'docker', 'caddy', 'postgres', 'github-actions', 'cloudflare', 'astro',
+           'debian', 'ubuntu', 'openssh', 'lean', 'opencode')
+DAILY = ('python', 'pypi', 'github', 'linux', 'tls', 'supply-chain', 'anthropic', 'openai')
+TAGS = AT_ONCE + DAILY
+DIGEST_HOUR = 8  # PT
+# Products that make an incident of the broad tags come at once: the Lead's list, and our own products of AT_ONCE when
+# pwn.watch did not tag them. Not Next.js or Vercel: none of our dependency files installs them (2026-12-24).
+# github.com/<owner> is a package address, not GitHub as the product. "lean", "node" and "bun" alone are left out or
+# narrowed: they are common words.
+NAMED = re.compile(r'\b(?:github(?!\.com/)|claude|anthropic|openai|c?python|openssl|kernels?|linux (?:[<>=]+ ?)?\d+'
+                   r'|tailscale|playwright|discord|node\.?js|npm|docker|caddy|postgres(?:ql)?|cloudflare|astro|debian|ubuntu|openssh|opencode)\b', re.I)
 MAX_BYTES = 4 * 1024 * 1024
 MAX_ALERTS = 10  # messages in one pass
 COMBINE_OVER = 3
@@ -129,18 +144,38 @@ def line(incident, changed=False):
             f" | patch {safe_text(incident.get('patchStatus'), 20)} | {BASE}/i/{incident['slug']}")
 
 
+def digest_line(incident, changed):
+    return (f"- {'update: ' if changed else ''}{safe_text(incident.get('title'), 120)}"
+            f" | severity {safe_text(incident.get('severity'), 20)} | {BASE}/i/{incident['slug']}")
+
+
+def at_once(incident, feeds):
+    """Whether an incident alerts at once (True) or waits for the daily digest. feeds: the tags whose feed lists it."""
+    tags, title, affected = (incident.get(k) for k in ('tags', 'title', 'affectedVersions'))
+    if not isinstance(title, str) or not title.strip():
+        return True
+    if (set(feeds) | {t for t in (tags if isinstance(tags, list) else []) if isinstance(t, str)}) & set(AT_ONCE):
+        return True
+    texts = [title] + [str(v) for v in (affected if isinstance(affected, list) else [affected or ''])]
+    return any(NAMED.search(t) for t in texts)
+
+
+def pack(head, rows):
+    """[(message text, [item])] with a line for each row (line, item); a new message only when the text is full."""
+    out = []
+    for text, item in rows:
+        if not out or digest_size.escaped(out[-1][0] + '\n' + text) > SUMMARY_CHARS:
+            out.append((head, []))
+        out[-1] = (out[-1][0] + '\n' + text, out[-1][1] + [item])
+    return out
+
+
 def batches(news):
     """[(message text, its [(slug, key)])] for this pass's alerts [(incident, key, changed)]."""
     if len(news) <= COMBINE_OVER:
         return [(message(i, changed), [(i['slug'], key)]) for i, key, changed in news]
-    head = f'pwn.watch: {len(news)} new or changed incidents ({FRAME}):'
-    out = []
-    for incident, key, changed in news:
-        text = line(incident, changed)
-        if not out or digest_size.escaped(out[-1][0] + '\n' + text) > SUMMARY_CHARS:
-            out.append((head, []))
-        out[-1] = (out[-1][0] + '\n' + text, out[-1][1] + [(incident['slug'], key)])
-    return out
+    return pack(f'pwn.watch: {len(news)} new or changed incidents ({FRAME}):',
+                [(line(i, changed), (i['slug'], key)) for i, key, changed in news])
 
 
 def summary(live):
@@ -169,10 +204,10 @@ def read(get, url, key):
 
 
 def incidents(get):
-    """({slug: incident}, {tag: text} with a 404, [text] of the other failed tags) for the feeds of TAGS that
+    """({slug: incident}, {slug: {tag of each feed that lists it}}, {tag: text} with a 404, [text] of the other failed tags) for the feeds of TAGS that
     pwn.watch lists. Raises FeedError when the index or every listed tag cannot be read."""
     listed = {t.get('id') for t in read(get, f'{BASE}/tags.json', 'tags') if isinstance(t, dict)}
-    found, missing, failed, good = {}, {}, [], 0
+    found, feeds, missing, failed, good = {}, {}, {}, [], 0
     for tag in TAGS:
         if tag not in listed:
             continue
@@ -190,12 +225,13 @@ def incidents(get):
             slug = incident.get('slug') if isinstance(incident, dict) else None
             if isinstance(slug, str) and SLUG.fullmatch(slug):
                 found[slug] = incident
+                feeds.setdefault(slug, set()).add(tag)
     if not good and not missing and not failed:
         # A renamed key or new tag ids would otherwise be a good pass without any incident.
         raise FeedError(f'{BASE}/tags.json lists none of our tags')
     if not good:
         raise FeedError('no tag can be read: ' + '; '.join(failed + list(missing.values())))
-    return found, missing, failed
+    return found, feeds, missing, failed
 
 
 def missing_news(memory, missing, now):
@@ -224,7 +260,7 @@ def run(get, send, root=None, now=None, dry_run=False):
     state = json.loads(path.read_text()) if path.exists() else None
     first = state is None
     state = state or dict(alerted={}, last_ok=None)
-    found, missing, failed = incidents(get)
+    found, feeds, missing, failed = incidents(get)
     sent = queued = messages = 0
     undelivered = None
     if first:
@@ -241,20 +277,33 @@ def run(get, send, root=None, now=None, dry_run=False):
         state['alerted'] = {s: dict(key=alert_key(i), at=now.isoformat(timespec='seconds')) for s, i in found.items()}
         sent, messages = len(live), int(bool(live))
     pending = []
+    # {slug: {key, line}}: incidents that wait for the digest. They stay here also when they get old, or leave the feed.
+    queue = dict(state.get('digest') or {})
     for slug in sorted(found, key=lambda s: str(found[s].get('updatedAt') or '')):
         incident = found[slug]
         key = alert_key(incident)
         known = state['alerted'].get(slug)
         if known and known['key'] == key:
+            queue.pop(slug, None)  # changed back to what the lead already knows
             continue
-        news = (recent(incident, now, CHANGE_DAYS) and incident.get('status') != 'closed') if known \
-            else recent(incident, now, NEW_DAYS)
+        # A waiting incident stays news when it gets old: the lead has not seen it yet.
+        news = slug in queue or ((recent(incident, now, CHANGE_DAYS) and incident.get('status') != 'closed') if known
+                                 else recent(incident, now, NEW_DAYS))
         if not news:
             if not dry_run:
                 state['alerted'][slug] = dict(key=key, at=now.isoformat(timespec='seconds'), silent=True)
             continue
-        pending.append((incident, key, bool(known)))
-    for text, group in batches(pending):
+        if at_once(incident, feeds[slug]):
+            pending.append((incident, key, bool(known)))
+        else:
+            queue[slug] = dict(key=key, line=digest_line(incident, bool(known)))
+    local = now.astimezone(PT)
+    today = local.date().isoformat()
+    due = local.hour >= DIGEST_HOUR and state.get('digest_day') != today
+    at_once_slugs = {i['slug'] for i, _, _ in pending}
+    rows = [(e['line'], (slug, e['key'])) for slug, e in queue.items() if slug not in at_once_slugs] if due else []
+    digest = pack(f'pwn.watch daily digest: {len(rows)} incident(s) that match only broad tags ({FRAME}):', rows)
+    for text, group in batches(pending) + digest:
         if messages >= MAX_ALERTS or dry_run or undelivered:
             queued += len(group)
             continue
@@ -267,6 +316,7 @@ def run(get, send, root=None, now=None, dry_run=False):
             continue
         for slug, key in group:
             state['alerted'][slug] = dict(key=key, at=now.isoformat(timespec='seconds'))
+            queue.pop(slug, None)
         sent += len(group)
         messages += 1
     if not dry_run:
@@ -285,6 +335,9 @@ def run(get, send, root=None, now=None, dry_run=False):
             after = {t: dict(e, alerted=(memory.get(t) or {}).get('alerted', False)) for t, e in after.items()}
             after |= {t: e for t, e in memory.items() if e['alerted'] and t not in after}
         state['missing'] = after | unknown
+        state['digest'] = queue
+        if due and not any(slug in queue for _, (slug, _) in rows):
+            state['digest_day'] = today  # all of it went out, or there was nothing to send
         if not undelivered and not failed:
             state['last_ok'] = now.isoformat(timespec='seconds')
         tmp = path.with_name(path.name + '.tmp')
@@ -294,7 +347,7 @@ def run(get, send, root=None, now=None, dry_run=False):
         raise AlertNotDelivered('alert not delivered: ' + '; '.join([undelivered] + failed))
     if failed:
         raise FeedError(f'{len(failed)} tag(s) failed, the others were read ({sent} alert(s) sent): ' + '; '.join(failed))
-    result = dict(status='ok', incidents=len(found), sent=sent, waiting=queued, first_run=first)
+    result = dict(status='ok', incidents=len(found), sent=sent, waiting=queued, digest=len(queue), first_run=first)
     return dict(result, missing=list(missing.values())) if missing else result
 
 
