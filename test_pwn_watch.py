@@ -31,7 +31,13 @@ class Feeds:
         if url == 'https://pwn.watch/tags.json':
             return dict(tags=[dict(id=t) for t in self.listed])
         tag = url.removeprefix('https://pwn.watch/t/').removesuffix('.json')
+        if isinstance(self.feeds[tag], Exception):
+            raise self.feeds[tag]
         return dict(incidents=self.feeds[tag], posts=[dict(text='POST TEXT')], changes=[])
+
+
+def http(code):
+    return urllib.error.HTTPError('https://pwn.watch/x', code, 'SECRET BODY', {}, io.BytesIO(b'SECRET BODY'))
 
 
 class PwnWatchTests(unittest.TestCase):
@@ -170,6 +176,79 @@ class PwnWatchTests(unittest.TestCase):
         self.assertEqual(feeds.read, ['https://pwn.watch/tags.json', 'https://pwn.watch/t/node.json',
                                       'https://pwn.watch/t/python.json'])
         self.assertEqual((result['incidents'], result['sent']), (2, 2))
+
+    def test_a_listed_tag_with_a_404_is_skipped_and_its_incidents_stay_known(self):
+        # 2026-12-24: tags.json listed caddy, postgres, debian and opencode without a feed; every pass failed.
+        self.seed()
+        feeds = Feeds(dict(node=[incident('a')], caddy=[incident('caddy-one')]))
+        self.run_once(feeds)
+        feeds.feeds.update(node=[incident('a'), incident('b')], caddy=http(404))
+        result = self.run_once(feeds)
+        self.assertEqual((result['status'], result['sent'], result['missing']), ('ok', 1, ['https://pwn.watch/t/caddy.json HTTPError 404']))
+        self.assertEqual(self.state()['last_ok'], NOW.isoformat(timespec='seconds'))
+        self.assertEqual(set(self.state()['alerted']), {'a', 'b', 'caddy-one'})
+        feeds.feeds['caddy'] = [incident('caddy-one')]
+        self.assertEqual(self.run_once(feeds)['sent'], 0)  # back within 24 h: no alert, and nothing is new
+        self.assertEqual((len(self.sent), self.state()['missing']), (3, {}))
+
+    def test_a_tag_missing_for_more_than_24_hours_alerts_once_and_once_when_it_is_back(self):
+        self.seed()
+        feeds = Feeds(dict(node=[], caddy=http(404), debian=http(404), postgres=http(404)))
+        def at(hours, **kw):
+            return self.run_once(feeds, now=NOW + timedelta(hours=hours), **kw)
+        def down(payload):
+            raise OSError('down')
+        at(0)
+        at(24)
+        self.assertEqual(self.sent, [])
+        with self.assertRaisesRegex(pw.AlertNotDelivered, 'OSError'):
+            at(24.5, send=down)
+        at(25)
+        at(26)
+        self.assertEqual(len(self.sent), 1)
+        self.assertIn('caddy (since 2026-10-22T15:00:00+00:00), postgres (since', self.sent[0]['text'])
+        self.assertEqual((self.sent[0]['kind'], self.sent[0]['event']), ('bos-deadman', 'alert'))
+        # A 5xx does not say that the feed is back; a tag that leaves the index is no longer missing.
+        feeds.feeds['debian'] = http(502)
+        with self.assertRaises(pw.FeedError):
+            at(27)
+        self.assertTrue(self.state()['missing']['debian']['alerted'])
+        feeds.feeds.update(caddy=[], debian=http(404))
+        feeds.listed.remove('postgres')
+        with self.assertRaises(pw.AlertNotDelivered):
+            at(28, send=down)
+        at(29)
+        at(30)
+        self.assertEqual(len(self.sent), 2)
+        self.assertIn('no longer missing', self.sent[1]['text'])
+        self.assertTrue(self.sent[1]['text'].endswith(': caddy, postgres.'))
+        self.assertEqual(set(self.state()['missing']), {'debian'})
+
+    def test_another_error_fails_the_pass_but_the_other_tags_still_alert(self):
+        for failure, text in ((http(503), 'HTTPError 503'), (TimeoutError('FEED TEXT'), 'TimeoutError'), (ValueError('FEED TEXT'), 'ValueError')):
+            self.sent.clear()
+            self.seed()
+            feeds = Feeds(dict(node=[incident('a')], python=failure))
+            with self.assertRaises(pw.FeedError) as caught:
+                self.run_once(feeds)
+            self.assertEqual(str(caught.exception), '1 tag(s) failed, the others were read (1 alert(s) sent): https://pwn.watch/t/python.json ' + text)
+            self.assertEqual((len(self.sent), self.state()['last_ok'], set(self.state()['alerted'])), (1, None, {'a'}))
+
+    def test_no_readable_tag_or_index_fails_the_pass_and_records_nothing(self):
+        self.seed()
+        before = self.state()
+        with self.assertRaisesRegex(pw.FeedError, r'^no tag can be read: https://pwn.watch/t/python.json HTTPError 500; https://pwn.watch/t/node.json HTTPError 404$'):
+            self.run_once(Feeds(dict(node=http(404), python=http(500))))
+        def index_down(url):
+            raise http(404)
+        with self.assertRaisesRegex(pw.FeedError, r'^https://pwn.watch/tags.json HTTPError 404$'):
+            self.run_once(index_down)
+        self.assertEqual((self.state(), self.sent), (before, []))
+        with patch('sys.argv', ['pwn_watch.py']), patch('pwn_watch.run', side_effect=pw.FeedError('https://pwn.watch/tags.json HTTPError 404')), \
+                patch('deadman.webhook_send'), patch('builtins.print') as out:
+            with self.assertRaises(SystemExit):
+                pw.main()
+        out.assert_called_once_with('pwn.watch poll failed: https://pwn.watch/tags.json HTTPError 404')
 
     def test_at_most_max_alerts_per_pass_and_the_rest_next_pass(self):
         self.seed()
