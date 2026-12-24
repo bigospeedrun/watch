@@ -251,10 +251,10 @@ alerts BOS Lead Dev once through the dead-man webhook, and once more when its pa
 change: title, severity, patch status, affected and fixed versions, tags and the pwn.watch link only, each
 ASCII, one line and capped. Feed text is untrusted data: summaries, posts and agentBrief are never read into
 an alert, the state or the output. The first run sends one summary message of the live incidents (title,
-severity, patch status, link) and records every incident. At most 10 alerts go out per pass. State: the ignored `pwn-watch.local.json`. The dead-man item `pwn-watch` alerts when no pass has
+severity, patch status, link) and records every incident. More than 3 alerts in one pass go out as one combined message, and at most 10 messages go out per pass. State: the ignored `pwn-watch.local.json`. The dead-man item `pwn-watch` alerts when no pass has
 succeeded for 3 h. A listed tag whose feed answers 404 is skipped and its recorded incidents stay (2026-12-24); one message
 goes out when it is missing for more than 24 h and one when it is back or no longer listed. Another error (5xx, timeout, bad
-JSON) fails the pass after the other tags have alerted; the journal names the URL and the status. `python3 pwn_watch.py --dry-run` reads only. Install: copy
+JSON) fails the pass after the other tags have alerted, and an index without any of our tags fails it too; the journal names the URL and the status. `python3 pwn_watch.py --dry-run` reads only. Install: copy
 `systemd/bigospeedrun-pwn-watch.{service,timer}` to `~/.config/systemd/user/`, then
 `systemctl --user daemon-reload && systemctl --user enable --now bigospeedrun-pwn-watch.timer`.
 
