@@ -18,7 +18,7 @@ go out on the next pass (the Isomux hook takes 10 per minute, and other BOS time
 next pass.
 
 A new incident comes at once when it has a tag of AT_ONCE, or when its title or its affected list names one of our
-products (NAMED), or when it has no title (in doubt: at once). The others match only the broad tags of DAILY
+products (NAMED), or when Node.js, Docker or PostgreSQL is its product (PRODUCT), or when it has no title (in doubt: at once). The others match only the broad tags of DAILY
 (Lead, 2026-12-24: four alerts in a morning about products that we do not use). They wait in the state file and
 go out in one digest a day, on the first pass after DIGEST_HOUR (8 AM PT), a line with title, severity and link
 each; an empty day sends nothing. An incident counts as sent only when its digest went out.
@@ -53,17 +53,24 @@ BASE = 'https://pwn.watch'
 LIST = BASE + '/incidents.json'
 # The stack we run (BOS Lead Dev, 2026-10-22). bun, astro, ubuntu, openssh or lean may have no incident yet. pwn.watch uses
 # both postgres and postgresql. Not vercel: only the domain registration is there. The two groups: Lead, 2026-12-24.
-AT_ONCE = ('node', 'bun', 'npm', 'docker', 'caddy', 'postgres', 'postgresql', 'github-actions', 'cloudflare', 'astro',
-           'debian', 'ubuntu', 'openssh', 'lean', 'opencode')
-DAILY = ('python', 'pypi', 'github', 'linux', 'tls', 'supply-chain', 'anthropic', 'openai')
+AT_ONCE = ('bun', 'npm', 'caddy', 'github-actions', 'cloudflare', 'astro', 'debian', 'ubuntu', 'openssh', 'lean', 'opencode')
+# node, docker, postgres and postgresql: also on every product that is built with them (Lead, 2026-12-25).
+DAILY = ('node', 'docker', 'postgres', 'postgresql', 'python', 'pypi', 'github', 'linux', 'tls', 'supply-chain', 'anthropic', 'openai')
 TAGS = AT_ONCE + DAILY
 DIGEST_HOUR = 8  # PT
 # Products that make an incident of the broad tags come at once: the Lead's list, and our own products of AT_ONCE when
 # pwn.watch did not tag them. Not Next.js or Vercel: none of our dependency files installs them (2026-12-24).
-# github.com/<owner> is a package address, not GitHub as the product. "lean", "node" and "bun" alone are left out or
-# narrowed: they are common words.
+# github.com/<owner> is a package address, not GitHub as the product. "lean", "node" and "bun" alone are left out: they are
+# common words.
 NAMED = re.compile(r'\b(?:github(?!\.com/)|claude|anthropic|openai|c?python|openssl|kernels?|linux (?:[<>=]+ ?)?\d+'
-                   r'|tailscale|playwright|discord|node\.?js|npm|docker|caddy|postgres(?:ql)?|cloudflare|astro|debian|ubuntu|openssh|opencode)\b', re.I)
+                   r'|tailscale|playwright|discord|npm|caddy|cloudflare|astro|debian|ubuntu|openssh|opencode'
+                   r'|docker (?:engine|compose|buildx|cli|daemon|official images?)|docker/(?:docker|cli|compose|buildx)|docker-ce|dockerd|moby|buildkit|containerd|runc'
+                   r'|libpq|psql|pg_dump|node-postgres|undici|llhttp|libuv|vite|esbuild|katex|ajv|parse5'
+                   r'|(?:node(?:\.?js)?|docker|postgres(?:ql)?)(?: |:)(?:(?:all|before|prior to|up to|through|versions?) )*v?(?:[<>=]+ ?)?\d+)\b', re.I)
+# Titles and affected lists also say "Docker host" or "via PostgreSQL" about products that we do not use (Floci, Adminer). So
+# these three count there only with a version or a part name (above), and else in the product field, which names what is
+# affected. We install no PostgreSQL extension (board db/, 2026-12-25).
+PRODUCT = re.compile(r'\b(?:node\.?js|docker(?!/| (?:images?|sockets?)\b)|moby|buildkit|containerd|runc|postgres(?:ql)?)\b', re.I)
 MAX_BYTES = 16 * 1024 * 1024  # the list had 2.06 MB on 2026-12-25
 MIN_SHARE = 0.8
 SEVERITIES = ('low', 'medium', 'high', 'critical')  # any other value ranks below them
@@ -176,7 +183,10 @@ def at_once(incident):
     if tags(incident) & set(AT_ONCE):
         return True
     texts = [title] + [str(v) for v in (affected if isinstance(affected, list) else [affected or ''])]
-    return any(NAMED.search(t) for t in texts)
+    product = incident.get('product')
+    if not isinstance(product, str) or not product.strip():
+        product = title
+    return bool(PRODUCT.search(product)) or any(NAMED.search(t) for t in texts)
 
 
 def pack(head, rows):
@@ -274,8 +284,9 @@ def run(get, send, root=None, now=None, dry_run=False):
         news = slug in queue or ((recent(incident, now, CHANGE_DAYS) and incident.get('status') != 'closed') if known
                                  else recent(incident, now, NEW_DAYS))
         if not news:
-            if not dry_run:
-                state['alerted'][slug] = dict(key=key, severity=severity(incident), at=stamp, **({} if got else dict(silent=True)))
+            # The entry of an incident that the lead got stays as it is: it says what the lead was last told.
+            if not dry_run and not got:
+                state['alerted'][slug] = dict(key=key, severity=severity(incident), at=stamp, silent=True)
             continue
         if worse(incident, known) if got else at_once(incident):
             pending.append((incident, key, bool(known)))

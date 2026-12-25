@@ -249,7 +249,8 @@ title, severity, patch status, affected and fixed versions, tags and the pwn.wat
 ASCII, one line and capped. Feed text is untrusted data: summaries, posts and agentBrief are never read into
 an alert, the state or the output. The first run sends one summary message of the live incidents (title,
 severity, patch status, link) and records every incident. Two groups (Lead, 2026-12-24): a tag of
-`AT_ONCE`, or one of our products named in the title or the affected list (`NAMED`), alerts at once; an incident that matches only
+`AT_ONCE`, one of our products named in the title or the affected list (`NAMED`), or Node.js, Docker or PostgreSQL as the
+affected product (`PRODUCT`), alerts at once; an incident that matches only
 the broad tags of `DAILY` waits in the state file for one digest a day (first pass after 8 AM PT, none on an empty day).
 An update of an incident that the lead already got (patch status, fixed versions, or a higher severity) waits for that digest too, whatever its
 tags; it comes at once only when the severity went up or the patch status changed to unpatched (Lead, 2026-12-25).
