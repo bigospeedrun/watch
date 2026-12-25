@@ -243,21 +243,20 @@ or a message waited 15 minutes. `python3 discord_ack.py --dry-run` reads only. I
 ## Security incidents in our stack (pwn.watch, Lead 2026-10-22)
 
 `pwn_watch.py` runs every 30 minutes from `bigospeedrun-pwn-watch.timer` (outside the watch cycle). It GETs
-`https://pwn.watch/tags.json` and `https://pwn.watch/t/<tag>.json` for each tag in `TAGS` that the index lists
-(on 2026-10-22: node, python, docker, github-actions, cloudflare, npm, linux, github, pypi, tls,
-supply-chain, anthropic, openai, opencode; bun, caddy, postgres, astro, debian, ubuntu, openssh and lean were
-not tags yet and are read once pwn.watch adds them; vercel is left out: only the domain registration is there). Each incident
-alerts BOS Lead Dev once through the dead-man webhook, and once more when its patch status or fixed versions
-change: title, severity, patch status, affected and fixed versions, tags and the pwn.watch link only, each
+`https://pwn.watch/incidents.json`, which holds every incident of the site, and keeps those with a tag of `TAGS` (vercel is
+left out: only the domain registration is there). Each new incident alerts BOS Lead Dev once through the dead-man webhook:
+title, severity, patch status, affected and fixed versions, tags and the pwn.watch link only, each
 ASCII, one line and capped. Feed text is untrusted data: summaries, posts and agentBrief are never read into
 an alert, the state or the output. The first run sends one summary message of the live incidents (title,
 severity, patch status, link) and records every incident. Two groups (Lead, 2026-12-24): a tag of
 `AT_ONCE`, or one of our products named in the title or the affected list (`NAMED`), alerts at once; an incident that matches only
 the broad tags of `DAILY` waits in the state file for one digest a day (first pass after 8 AM PT, none on an empty day).
+An update of an incident that the lead already got (patch status, fixed versions, or a higher severity) waits for that digest too, whatever its
+tags; it comes at once only when the severity went up or the patch status changed to unpatched (Lead, 2026-12-25).
 More than 3 alerts in one pass go out as one combined message, and at most 10 messages go out per pass. State: the ignored `pwn-watch.local.json`. The dead-man item `pwn-watch` alerts when no pass has
-succeeded for 3 h. A listed tag whose feed answers 404 is skipped and its recorded incidents stay (2026-12-24); one message
-goes out when it is missing for more than 24 h and one when it is back or no longer listed. Another error (5xx, timeout, bad
-JSON) fails the pass after the other tags have alerted, and an index without any of our tags fails it too; the journal names the URL and the status. `python3 pwn_watch.py --dry-run` reads only. Install: copy
+succeeded for 3 h. A list that cannot be read, that has none of our tags, or that has under 80% of the incidents of the last good pass
+fails the pass, and nothing is recorded; the journal names the URL and the status or the two counts. When pwn.watch really removed that many,
+delete `total` from the state file. `python3 pwn_watch.py --dry-run` reads only. Install: copy
 `systemd/bigospeedrun-pwn-watch.{service,timer}` to `~/.config/systemd/user/`, then
 `systemctl --user daemon-reload && systemctl --user enable --now bigospeedrun-pwn-watch.timer`.
 
