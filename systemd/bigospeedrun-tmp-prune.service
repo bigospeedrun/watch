@@ -1,0 +1,11 @@
+[Unit]
+Description=Big O Speedrun: delete finished work trees in /tmp (ops-*, rev-*, dp-*; clean, pushed, unused, older than 3 days)
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/nil/bigospeedrun-data
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/python3 %h/nil/bigospeedrun-data/tmp_prune.py --delete
+Nice=10
+StandardOutput=journal
+StandardError=journal

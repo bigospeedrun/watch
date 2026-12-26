@@ -1,0 +1,10 @@
+[Unit]
+Description=Delete finished Big O Speedrun work trees in /tmp every day
+
+[Timer]
+OnCalendar=*-*-* 04:52:00 America/Los_Angeles
+Persistent=true
+Unit=bigospeedrun-tmp-prune.service
+
+[Install]
+WantedBy=timers.target

@@ -60,6 +60,9 @@ Items:
   pwn-watch            pwn.watch security incident poll (bigospeedrun-pwn-watch.timer, every 30 min,
                        pwn_watch.py) last passed < 3 h (pwn-watch.local.json); checked once that timer
                        unit is installed (Lead, 2026-10-22)
+  tmp-prune            daily prune of finished BOS work trees in /tmp (bigospeedrun-tmp-prune.timer, tmp_prune.py)
+                       last passed < 50 h (tmp-prune.local.json); checked once that timer unit is
+                       installed (task a0fb60bf, 2026-12-26)
   prove2me-import      no board in data/prove2me.json on main is held (the alert names each
                        reason), and the prove2.me import step of the newest completed site
                        refresh run did not fail. Since 2026-10-20 a hold does not fail the
@@ -1253,6 +1256,10 @@ def check(src,now,to_time=systemd_time):
         good=src.digest_last_ok('pwn-watch');fresh=bool(good and now-good<3*H)
         results['pwn-watch']=(fresh,None if fresh else 'no successful pwn.watch poll in the last 3 h',good,
                               'journalctl --user -u bigospeedrun-pwn-watch.service')
+    if src.unit_installed('bigospeedrun-tmp-prune.timer'):
+        good=src.digest_last_ok('tmp-prune');fresh=bool(good and now-good<50*H)
+        results['tmp-prune']=(fresh,None if fresh else 'no successful prune of the BOS trees in /tmp in the last 50 h',good,
+                              'journalctl --user -u bigospeedrun-tmp-prune.service')
     try:
         runs=src.cron_runs(GAP_REVIEW_JOB)
         ok=[r for r in runs if r.get('status')=='completed' and not r.get('errorReason')]

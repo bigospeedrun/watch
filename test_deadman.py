@@ -35,14 +35,14 @@ class Fake:
     def watch_errors(self):
         if isinstance(self.werrors,Exception):raise self.werrors
         return list(self.werrors)
-    ack_installed=False;ack_ok=None;pwn_installed=False;pwn_ok=None;sig_installed=False;sig_ok=None;comment_installed=False;comment_ok=None;comments={}
-    def unit_installed(self,unit):return self.ack_installed if 'discord-ack' in unit else self.sig_installed if 'discord-signals' in unit else self.pwn_installed if 'pwn-watch' in unit else self.comment_installed if 'comment-watch' in unit else self.installed
+    ack_installed=False;ack_ok=None;pwn_installed=False;pwn_ok=None;sig_installed=False;sig_ok=None;comment_installed=False;comment_ok=None;comments={};prune_installed=False;prune_ok=None
+    def unit_installed(self,unit):return self.ack_installed if 'discord-ack' in unit else self.sig_installed if 'discord-signals' in unit else self.pwn_installed if 'pwn-watch' in unit else self.prune_installed if 'tmp-prune' in unit else self.comment_installed if 'comment-watch' in unit else self.installed
     def comment_tracked(self):
         if isinstance(self.comments,Exception):raise self.comments
         return self.comments
     ack={}
     def ack_pending(self):return self.ack
-    def digest_last_ok(self,name):return self.ack_ok if name=='discord-ack' else self.sig_ok if name=='discord-signals' else self.pwn_ok if name=='pwn-watch' else self.comment_ok if name=='comment-watch' else self.digest_ok
+    def digest_last_ok(self,name):return self.ack_ok if name=='discord-ack' else self.sig_ok if name=='discord-signals' else self.pwn_ok if name=='pwn-watch' else self.prune_ok if name=='tmp-prune' else self.comment_ok if name=='comment-watch' else self.digest_ok
     def vps_health(self):
         if self.vps_error:raise self.vps_error
         if self.vps_reads:return self.vps_reads.pop(0)
@@ -284,6 +284,12 @@ class DeadmanTests(unittest.TestCase):
         f.pwn_installed=True;f.pwn_ok=NOW-timedelta(hours=2.9);self.assertEqual(self.failing(f),set())
         f.pwn_ok=NOW-timedelta(hours=3);self.assertEqual(self.failing(f),{'pwn-watch'})
         f.pwn_ok=None;self.assertEqual(self.failing(f),{'pwn-watch'})
+
+    def test_tmp_prune_needs_a_pass_within_50_hours_once_its_timer_is_installed(self):
+        f=Fake();self.assertNotIn('tmp-prune',d.check(f,NOW))
+        f.prune_installed=True;f.prune_ok=NOW-timedelta(hours=49);self.assertEqual(self.failing(f),set())
+        f.prune_ok=NOW-timedelta(hours=50);self.assertEqual(self.failing(f),{'tmp-prune'})
+        f.prune_ok=None;self.assertEqual(self.failing(f),{'tmp-prune'})
 
     def test_discord_ack_needs_a_pass_within_15_minutes_and_no_message_waiting_that_long(self):
         f=Fake();self.assertNotIn('discord-ack',d.check(f,NOW))

@@ -261,6 +261,15 @@ delete `total` from the state file. `python3 pwn_watch.py --dry-run` reads only.
 `systemd/bigospeedrun-pwn-watch.{service,timer}` to `~/.config/systemd/user/`, then
 `systemctl --user daemon-reload && systemctl --user enable --now bigospeedrun-pwn-watch.timer`.
 
+### Finished work trees in /tmp (Lead, 2026-12-26, task a0fb60bf)
+
+`tmp_prune.py` runs every day at 4:52 AM PT from `bigospeedrun-tmp-prune.timer`. It deletes a git tree in `/tmp/ops-*`, `/tmp/rev-*` or
+`/tmp/dp-*` only when it is clean, has no unpushed commit, is not in use by a process, and did not change for 3 days. The journal
+lists each tree that stays, with the reason and the size: `journalctl --user -u bigospeedrun-tmp-prune.service`. `python3 tmp_prune.py`
+prints what it would do; `--delete` works only from the systemd unit, because an agent session cannot see the processes of other
+agents. Loose files and directories without git stay (they age out of /tmp after 10 days). To keep a work tree, run `git worktree lock`.
+Install as the other timers.
+
 ### GitHub comments (Nil, 2026-10-23)
 
 `comment_watch.py` runs every 10 minutes from `bigospeedrun-comment-watch.timer` (outside the watch cycle).
