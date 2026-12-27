@@ -16,6 +16,8 @@ ROOT=Path(__file__).resolve().parent
 PUBLIC='discord-submissions.json'
 PRIVATE='discord-submissions.local.json'
 RETRY_DELAY=3 # seconds before the one retry of a request that failed in transport
+FORWARD=1<<14
+SHOWN=('content','attachments','embeds','sticker_items','stickers','poll','message_snapshots','components')
 MAX_LINKS=10 # message links per repository paragraph of the Lead alert
 
 class NoRedirect(HTTPRedirectHandler):
@@ -53,6 +55,13 @@ def own_url(url):return url.split('/')[3].lower()=='bigospeedrun'
 
 def excluded_message(message):
     return bool(message.get('author',{}).get('bot') or message.get('webhook_id'))
+
+def hidden(message):
+    """True for a human message that shows nothing at all: without the Message Content intent Discord sends it empty.
+    A forward, a sticker and a poll have no text of their own and are normal (Reviewer, 2026-12-26)."""
+    if excluded_message(message) or message.get('type',0) not in (0,19):return False
+    forward=(message.get('message_reference') or {}).get('type')==1 or (message.get('flags') or 0)&FORWARD
+    return not (forward or any(message.get(k) for k in SHOWN))
 
 def repo_url(url):return '/'.join(url.split('/')[:5])
 
@@ -157,10 +166,10 @@ def run(api,notify,root=None,dry_run=False):
         if not batch:break
         # An empty ordinary message may be intent-redacted. Fail closed for the
         # complete page; do not acknowledge or move past any hidden content.
-        if any(not excluded_message(m) and m.get('type',0) in (0,19) and not m.get('content') and
-               not m.get('attachments') and not m.get('embeds') for m in batch):
+        blocked=[m['id'] for m in batch if hidden(m)]
+        if blocked:
             if not dry_run and not state['content_alerted']:
-                notify('Discord submission watch: content unavailable; enable Message Content intent. Cursor unchanged.', 'discord-content-unavailable')
+                notify('Discord submission watch: content unavailable; enable Message Content intent. Cursor unchanged.', 'discord-content-unavailable-'+min(blocked,key=int))
                 state['content_alerted']=True;save(root/PRIVATE,state)
             status='content unavailable';break
         for message in sorted(batch,key=lambda m:int(m['id'])):
@@ -185,7 +194,10 @@ def run(api,notify,root=None,dry_run=False):
                 state['last_seen']=cursor;save(root/PRIVATE,state)
         if len(batch)<100:break
     else:status='partial: page budget reached'
-    if not dry_run:flush(api,notify,root,state,public)
+    if not dry_run:
+        if status=='ok' and state.get('content_alerted'):
+            state['content_alerted']=False;save(root/PRIVATE,state) # The next stop alerts again.
+        flush(api,notify,root,state,public)
     return {'status':status,'messages':count,'hits':hits}
 
 def main():
@@ -194,10 +206,13 @@ def main():
     def notify(text,identity):
         from poll import lead_notify
         lead_notify(text,identity,'discord-intake')
-    try:print(json.dumps(run(Discord(config),notify,dry_run=args.dry_run)))
+    try:result=run(Discord(config),notify,dry_run=args.dry_run)
     except Exception as error:
         # Exceptions can contain response/request data. Never print their text.
         print('Discord watch failed: '+type(error).__name__)
         raise SystemExit(1)
+    print(json.dumps(result))
+    # A stop fails the step: watch_cycle.sh alerts, and the dead-man item discord-intake gets no new pass time.
+    if result['status']=='content unavailable':raise SystemExit(1)
 
 if __name__=='__main__':main()

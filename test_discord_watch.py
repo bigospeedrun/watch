@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 from pathlib import Path
 import tempfile
@@ -87,6 +89,46 @@ class DiscordTests(unittest.TestCase):
             self.assertEqual(len(alerts),1);self.assertEqual(api.reactions,[])
             self.assertEqual(json.loads((root/w.PRIVATE).read_text())['last_seen'],'0')
             self.assertFalse((root/w.PUBLIC).exists())
+
+    def test_a_forward_a_sticker_and_a_poll_do_not_stop_the_page(self):
+        normal=[dict(msg(1,''),message_reference=dict(type=1),message_snapshots=[{}]),dict(msg(2,''),flags=w.FORWARD),
+            dict(msg(3,''),sticker_items=[dict(id='7',name='x')]),dict(msg(4,''),poll=dict(question=dict(text='q'))),
+            dict(msg(5,''),attachments=[dict(id='8')]),dict(msg(6,''),type=7)]
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);api=API(normal+[msg(7,'https://github.com/a/b')]);alerts=[]
+            self.assertEqual(w.run(api,lambda *x:alerts.append(x),root),{'status':'ok','messages':7,'hits':1})
+            self.assertEqual(len(alerts),1);self.assertIn('https://github.com/a/b',alerts[0][0]);self.assertEqual(api.reactions,['7'])
+        for odd in (dict(msg(1,''),message_reference=None,flags=None,poll=None,sticker_items=[]),dict(msg(1,''),type=19,message_reference=dict(message_id='9')),dict(msg(1,''),content=None)):
+            self.assertTrue(w.hidden(odd),'an ordinary message or reply with nothing in it still stops the page')
+
+    def test_a_second_stop_alerts_again_after_a_good_pass(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);api=API([msg(1,'')]);alerts=[];go=lambda:w.run(api,lambda *x:alerts.append(x),root)['status']
+            self.assertEqual((go(),go(),len(alerts)),('content unavailable','content unavailable',1))
+            api.rows=[msg(1,'readable now')]
+            self.assertEqual((go(),len(alerts)),('ok',1))
+            self.assertFalse(json.loads((root/w.PRIVATE).read_text())['content_alerted'])
+            api.rows.append(msg(2,''))
+            self.assertEqual((go(),go(),len(alerts)),('content unavailable','content unavailable',2))
+            self.assertNotEqual(alerts[0][1],alerts[1][1],'the office drops a second message with the same id')
+
+    def test_a_good_pass_without_messages_resets_the_alert_and_a_dry_run_does_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);api=API([msg(1,'')]);go=lambda dry=False:w.run(api,lambda *x:None,root,dry)
+            flag=lambda:json.loads((root/w.PRIVATE).read_text())['content_alerted']
+            go();api.rows=[]
+            go(True);self.assertTrue(flag())
+            go();self.assertFalse(flag())
+
+    def test_a_stop_fails_the_step_and_a_good_or_partial_pass_does_not(self):
+        for status,code in (('content unavailable',1),('ok',None),('partial: page budget reached',None)):
+            out=io.StringIO()
+            with mock.patch.object(w,'run',return_value={'status':status}),mock.patch.object(w,'Discord'),mock.patch('sys.argv',['x']),contextlib.redirect_stdout(out):
+                if code:
+                    with self.assertRaises(SystemExit) as stop:w.main()
+                    self.assertEqual(stop.exception.code,code)
+                else:w.main()
+            self.assertEqual(json.loads(out.getvalue()),{'status':status},'the log line names the status, also on a stop')
 
     def test_dry_run_has_no_writes_reactions_or_alerts(self):
         with tempfile.TemporaryDirectory() as tmp:

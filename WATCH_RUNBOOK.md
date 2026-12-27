@@ -212,9 +212,10 @@ pending; the next run sends or reacts again. A resend of the same pending set ha
 the same message identity: on the office API path the office drops it when the
 first send arrived; the webhook path (systemd timer) has no such check.
 
-An empty ordinary message without attachments or embeds can indicate unavailable
-content. Log `content unavailable`, alert Lead once, and retain the cursor before
-that page. Do not bypass this stop. Empty-channel reads cannot prove that intent
+An ordinary message with nothing in it (no text, attachment, embed, sticker or poll, and not a forward) can indicate
+unavailable content. Log `content unavailable`, alert Lead once, and retain the cursor before
+that page. The script then exits 1: the step discord-intake fails, so `cycle_alert.py` alerts too, and the dead-man item
+discord-intake alerts when no pass was good for 4 hours. A good pass resets the alert, so the next stop alerts again (2026-12-26). Do not bypass this stop. Empty-channel reads cannot prove that intent
 is enabled. Reads are bounded to 20 pages of 100 messages and 20 seconds per
 request; unfinished pages continue on the next cycle. A request that fails in
 transport (URLError or a read timeout, not an HTTP status) gets one retry after 3 seconds. Logs contain counts and
