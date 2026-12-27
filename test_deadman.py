@@ -739,6 +739,18 @@ class DeadmanTests(unittest.TestCase):
         self.assertEqual(d.check(f,NOW+timedelta(hours=26))['method-note'][:2],(True,None),'another leader starts its own clock')
         self.assertEqual(f.method_mem['missing'],{'/apsp newer-leader':(NOW+timedelta(hours=26)).isoformat()})
 
+    def test_a_leader_without_a_note_by_decision_does_not_alert_and_the_next_leader_does(self):
+        # Nil, 2026-12-26: these two rows stay without our note.
+        self.assertEqual(set(d.METHOD_EXEMPT),{'direct-issue-435','direct-issue-436'})
+        f=Fake();f.leaders=[('/subset-sum','direct-issue-435',False),('/3sum','direct-issue-436',False)]
+        f.method_mem={'missing':{'/subset-sum direct-issue-435':iso(48)},'last_ok':False,'last_problem':'old'}
+        self.assertEqual(d.check(f,NOW)['method-note'][:2],(True,None))
+        self.assertEqual(f.method_mem['missing'],{})
+        f.leaders=[('/subset-sum','direct-issue-4350',False),('/3sum','direct-issue-436',False)]
+        self.assertEqual(d.check(f,NOW)['method-note'][:2],(True,None),'the next leader starts its own clock')
+        ok,problem=d.check(f,NOW+timedelta(hours=24))['method-note'][:2]
+        self.assertFalse(ok);self.assertIn('direct-issue-4350 of /subset-sum',problem);self.assertNotIn('direct-issue-436',problem)
+
     def test_croc_certifications_alert_only_when_a_read_error_is_older_than_3_hours(self):
         f=Fake();self.assertEqual(d.check(f,NOW)['croc-certifications'][:2],(True,None))
         since=(NOW-timedelta(hours=2)).isoformat()

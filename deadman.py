@@ -102,7 +102,8 @@ Items:
                        one failed read is tolerated, two in a row alert. A board note that covers every row of the
                        leader's source repository (the CrocSwap integer multiplication line) counts: the site then
                        shows `method` on that leader, so the item needs no special case (Lead, 2026-10-23: the chat had no
-                       method text; a new leader must not leave the page and the bot without it)
+                       method text; a new leader must not leave the page and the bot without it). A row in
+                       METHOD_EXEMPT needs no note, by decision
   source-archive       every Lean Verified row of data/direct-submissions.json on site main is archived in
                        data/source-archive.json (the private source archive, site data/source_archive.py, task
                        ee96ac98) within 24 h of its import, or of the first time this item saw that file (the
@@ -201,6 +202,9 @@ ARCHIVE_MEMORY='.git/source-archive.json'
 ARCHIVE_LIMIT=timedelta(hours=24)
 ARCHIVE_LINK='https://github.com/bigospeedrun/site/blob/main/data/source-archive.json (data/source_archive.py; private repo bigospeedrun/source-archive)'
 METHOD_LIMIT=timedelta(hours=24)
+# {row id: reason}: leaders that stay without our method note on purpose. Exact row ids only, so any other leader still alerts.
+_DECIDED='the row stays without our note (Nil, 2026-12-26)'
+METHOD_EXEMPT={'direct-issue-435':_DECIDED,'direct-issue-436':_DECIDED}
 CERT_LIMIT=timedelta(hours=3)
 CERT_LINK='~/nil/bigospeedrun-site/data/crocswap_cert.py; https://github.com/bigospeedrun/site/actions/workflows/refresh-data.yml'
 METHOD_LINK='~/nil/bigospeedrun-site/data/method-notes.json (add the leader by board and row id); bigospeedrun.com/chat-knowledge.json'
@@ -855,7 +859,7 @@ def method_check(src,now,results):
     seen=memory.get('missing',{});missing={}
     problems=[]
     for path,row_id,has_note in leaders:
-        if has_note:continue
+        if has_note or row_id in METHOD_EXEMPT:continue
         key=path+' '+row_id;since=parse(seen.get(key)) or now;missing[key]=since.isoformat()
         if now-since>=METHOD_LIMIT:problems.append(f'no method note for the leader {row_id} of {path} since {pt(since)}')
     problem=safe_text('; '.join(problems),500) if problems else None
