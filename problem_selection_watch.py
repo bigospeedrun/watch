@@ -20,6 +20,7 @@ from urllib.request import Request, build_opener, HTTPRedirectHandler
 from zoneinfo import ZoneInfo
 
 import digest_size
+import discord_watch as dw
 
 ROOT=Path(__file__).resolve().parent
 # name: (channel id, cursor file). Ids found 2026-10-14/15 with the bot's GET.
@@ -62,18 +63,26 @@ def pt_time(stamp):
     t=datetime.fromisoformat(stamp.replace('Z','+00:00')).astimezone(PT)
     return t.strftime('%a %b ')+str(t.day)+t.strftime(', ')+t.strftime('%I:%M %p').lstrip('0')+' PT'
 
+def without_text(message):
+    """What stands in for the text of a message that has none: the forwarded post, the question of a poll, or a label."""
+    posts=[s.get('message') or {} for s in message.get('message_snapshots') or []]
+    if posts or dw.forwarded(message):
+        return 'forwarded post: '+(' '.join(p['content'].strip() for p in posts if p.get('content')) or '(no text)')
+    if message.get('poll'):return 'poll: '+str((message['poll'].get('question') or {}).get('text') or '(no text)')
+    return '(no text, sticker)' if message.get('sticker_items') or message.get('stickers') else '(no text)'
+
 def entry(message,guild,channel=CHANNEL):
     author=message.get('author',{})
     name=author.get('global_name') or author.get('username') or 'unknown'
     handle=author.get('username')
-    text=(message.get('content') or '').strip()
+    text=(message.get('content') or '').strip() or without_text(message)
     if len(text)>MAX_TEXT:text=text[:MAX_TEXT]+' [cut]'
-    files=[a.get('filename','file') for a in message.get('attachments',[])]
+    files=[a.get('filename','file') for m in [message]+[s.get('message') or {} for s in message.get('message_snapshots') or []] for a in m.get('attachments') or []]
     lines=[f'{pt_time(message["timestamp"])} | {name}'+(f' (@{handle})' if handle and handle!=name else '')+
            f' | https://discord.com/channels/{guild}/{channel}/{message["id"]}']
     # Quote every line, so the frame stays clear even if the text imitates it.
     lines+=['  │ '+line for line in (text.splitlines() or ['(no text)'])]
-    if files:lines.append('  │ [attachments: '+', '.join(files)[:300]+']')
+    if files:lines.append('  │ [attachments: '+' '.join(', '.join(files).split())[:300]+']')
     return '\n'.join(lines)
 
 def chunks(entries,limit=None):
@@ -105,7 +114,7 @@ def run(api,notify,root=None,dry_run=False,name='problem-selection',limit=None,n
         batch=sorted(batch,key=lambda m:int(m['id']))
         if any(not m['id'].isdigit() or int(m['id'])<=int(after) for m in batch):raise ValueError('Invalid message order')
         # An empty visitor message can mean Message Content is not visible: fail closed.
-        if any(visitor(m) and not m.get('content') and not m.get('attachments') and not m.get('embeds') and not m.get('sticker_items') for m in batch):
+        if any(dw.hidden(m) for m in batch):
             return {'status':'content unavailable','messages':0,'delivered':0,'chunks':0}
         rows+=batch;after=batch[-1]['id']
         if len(batch)<100:break
@@ -147,11 +156,13 @@ def main():
             webhook_send(ROOT,'digest')(dict(kind='bos-digest',channel=args.channel,text=text));return
         from poll import lead_notify
         lead_notify(text,identity,args.channel)
-    try:print(json.dumps(run(Discord(config,CHANNELS[args.channel][0]),notify,dry_run=args.dry_run,name=args.channel,
-                             limit=WEBHOOK_CHUNK if webhook else None)))
+    try:result=run(Discord(config,CHANNELS[args.channel][0]),notify,dry_run=args.dry_run,name=args.channel,limit=WEBHOOK_CHUNK if webhook else None)
     except Exception as error:
         # Exception text can hold response data. Never print it.
         print('Problem selection watch failed: '+type(error).__name__)
         raise SystemExit(1)
+    print(json.dumps(result))
+    # A stop fails the step (or the prove2me unit), so it does not look like a good pass.
+    if result['status']=='content unavailable':raise SystemExit(1)
 
 if __name__=='__main__':main()

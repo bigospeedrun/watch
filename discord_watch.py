@@ -56,12 +56,15 @@ def own_url(url):return url.split('/')[3].lower()=='bigospeedrun'
 def excluded_message(message):
     return bool(message.get('author',{}).get('bot') or message.get('webhook_id'))
 
+def forwarded(message):
+    return (message.get('message_reference') or {}).get('type')==1 or bool((message.get('flags') or 0)&FORWARD)
+
 def hidden(message):
     """True for a human message that shows nothing at all: without the Message Content intent Discord sends it empty.
-    A forward, a sticker and a poll have no text of their own and are normal (Reviewer, 2026-12-26)."""
+    A forward, a sticker and a poll have no text of their own and are normal (Reviewer, 2026-12-26).
+    problem_selection_watch.py uses this too."""
     if excluded_message(message) or message.get('type',0) not in (0,19):return False
-    forward=(message.get('message_reference') or {}).get('type')==1 or (message.get('flags') or 0)&FORWARD
-    return not (forward or any(message.get(k) for k in SHOWN))
+    return not (forwarded(message) or any(message.get(k) for k in SHOWN))
 
 def repo_url(url):return '/'.join(url.split('/')[:5])
 

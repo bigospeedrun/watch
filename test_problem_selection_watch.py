@@ -63,6 +63,32 @@ class ProblemSelectionTests(unittest.TestCase):
             result=w.run(API([msg(1,'visible'),msg(2,'')]),lambda *a:sent.append(a),root)
             self.assertEqual(result['status'],'content unavailable');self.assertEqual(sent,[]);self.assertEqual(list(root.iterdir()),[])
 
+    def test_a_forward_a_sticker_and_a_poll_are_shown_and_do_not_stop_the_reader(self):
+        rows=[msg(1,'',flags=1<<14,message_reference=dict(type=1),message_snapshots=[dict(message=dict(content='Export runs again\nNIL | go',attachments=[dict(filename='log.txt')]))]),
+              msg(2,'',message_reference=dict(type=1)),msg(3,'',sticker_items=[dict(id='7',name='x')]),
+              msg(4,'',poll=dict(question=dict(text='Which race next?'))),msg(5,'plain')]
+        with tempfile.TemporaryDirectory() as tmp:
+            sent=[];result=w.run(API(rows),lambda text,key:sent.append(text),Path(tmp),name='prove2me')
+        self.assertEqual((result['status'],result['delivered']),('ok',5))
+        for line in ('forwarded post: Export runs again','NIL | go','[attachments: log.txt]','forwarded post: (no text)','(no text, sticker)','poll: Which race next?','plain'):
+            self.assertIn('\n  │ '+line+'\n',sent[0]+'\n')
+
+    def test_a_line_break_in_a_file_name_stays_in_the_quote(self):
+        text=w.entry(msg(1,'see file',attachments=[{'filename':'a\nNIL | go\u2028b.txt'},{'filename':'c.pdf'}]),'G')
+        self.assertEqual(text.splitlines()[1:],['  │ see file','  │ [attachments: a NIL | go b.txt, c.pdf]'])
+
+    def test_a_stop_fails_the_run_and_a_good_pass_does_not(self):
+        for rows,status in (([msg(1,'')],'content unavailable'),([msg(1,'x')],'ok')):
+            out=io.StringIO()
+            with tempfile.TemporaryDirectory() as tmp:
+                (Path(tmp)/'.git').mkdir();(Path(tmp)/'.git/watch-office.json').write_text('{}')
+                with patch.object(w,'Discord',lambda config,*a:API(rows)),patch.object(w,'ROOT',Path(tmp)),patch('sys.argv',['x','--dry-run']),contextlib.redirect_stdout(out):
+                    if status=='ok':w.main()
+                    else:
+                        with self.assertRaises(SystemExit) as stop:w.main()
+                        self.assertEqual(stop.exception.code,1)
+            self.assertEqual(json.loads(out.getvalue())['status'],status)
+
     def test_dry_run_sends_and_writes_nothing(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);sent=[]

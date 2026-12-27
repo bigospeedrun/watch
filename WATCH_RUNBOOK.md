@@ -344,7 +344,8 @@ API, marked as untrusted visitor text. Bot, webhook and system messages are
 skipped; thread replies are not read. Long texts are cut at 1500 characters;
 long digests are split into parts, and the cursor advances after each
 delivered part. An empty member message (Message Content not visible) stops
-the run with no digest and no cursor change.
+the run with no digest and no cursor change, and the script exits 1. A forward, a sticker or a poll is not an empty message
+(`hidden()` in `discord_watch.py`, shared with the intake above): the digest shows the forwarded post or the question.
 
 You, the cycle agent, never see the text. Do not read Discord, the digest, or
 the ignored `problem-selection.local.json` (cursor only). Read only
