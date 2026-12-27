@@ -78,8 +78,9 @@ Items:
                        (Lead, 2026-10-30)
   review-wait          nothing waits for the lead in data/review-holds.json (implausible
                        jump holds), data/claim-review.json (CrocSwap claims),
-                       data/platypii-lean.json (held note) or data/sources/intake.json
-                       (incomplete PR list) on main; the alert names each wait and repeats
+                       data/platypii-lean.json (held note), data/sources/intake.json
+                       (incomplete PR list) or data/direct-submissions.json (a Lean Verified row whose
+                       source is gone from GitHub, until the lead decides) on main; the alert names each wait and repeats
                        when that set changes. A CrocSwap claim counts only after it has waited
                        over 4 h from its "since" (its last ready_for_review time, else created_at;
                        Lead 2026-11-11: the stream never empties and Ops batches the claims); a
@@ -476,7 +477,10 @@ class Sources:
         except RuntimeError:platypii={}  # Sites before the platypii check have no such file.
         try:intake=raw('data/sources/intake.json')
         except RuntimeError:intake={}
-        return raw('data/review-holds.json').get('holds',[]),raw('data/claim-review.json').get('queue',[]),platypii,intake
+        # A Lean Verified row whose source is gone (site data/direct_refresh.py, Lead 2026-12-27) says source_gone 'waits' until
+        # the lead decides. The file is always there, so a failed read is an error, not an empty list.
+        gone=[(key,e.get('submission') or {}) for key,e in sorted(raw('data/direct-submissions.json').get('entries',{}).items()) if e.get('source_gone')=='waits']
+        return raw('data/review-holds.json').get('holds',[]),raw('data/claim-review.json').get('queue',[]),platypii,intake,gone
     def croc_cert_state(self):
         out=subprocess.run(['gh','api','-X','GET','repos/bigospeedrun/site/contents/data/crocswap-certifications.json','-H','Accept: application/vnd.github.raw'],
                            capture_output=True,text=True,timeout=60)
@@ -1135,17 +1139,21 @@ def review_check(src,latest,results,now):
         queue=late_claims(queue,now)
         platypii=rest[0] if rest else {}
         intake=rest[1] if len(rest)>1 else {}
+        gone=rest[2] if len(rest)>2 else []
         waits=[f"hold {safe_text(h.get('board'),30)} {safe_text(h.get('id'),60)} score {safe_text(h.get('score'),40)}" for h in holds[:10]]
         waits+=[f"CrocSwap #{safe_text(q.get('pr'),10)}: {safe_text(q.get('reason'),160)}" for q in queue[:10]]
         if (platypii or {}).get('status')=='held':waits.append('platypii Lean note held: '+safe_text(platypii.get('reason'),200))
         if (intake or {}).get('pulls_incomplete'):waits.append('CrocSwap PR list incomplete: '+safe_text(intake.get('pulls_incomplete'),200))
+        # First, so that a long list of other waits does not cut it off.
+        if gone:waits.insert(0,f'{len(gone)} Lean Verified row(s) whose source is gone from GitHub (keep, move or hold): '+', '.join(
+            f"{safe_text(key,30)} ({safe_text(sub.get('problem'),30)}, {safe_text(str(sub.get('repo_url')).removeprefix('https://github.com/'),80)})" for key,sub in gone[:5]))
         problem=((f'{len(holds)} hold(s), {len(queue)} claim(s) wait (over 4 h, or a new head after a decision): '+'; '.join(waits)) if waits else
                  'review step failed with no wait listed (read the run log)' if names[step]=='failure' else None)
     except Exception as error:
-        problem='cannot read data/review-holds.json or data/claim-review.json: '+type(error).__name__
+        problem='cannot read data/review-holds.json, data/claim-review.json or data/direct-submissions.json: '+type(error).__name__
     if not problem:
         results['review-wait']=(True,None,parse(latest.get('created_at')),link);return
-    results['review-wait']=(False,safe_text(problem,900)+' (decide in data/review-decisions.json)',None,link)
+    results['review-wait']=(False,safe_text(problem,900)+' (decide in data/review-decisions.json'+('; a new address: data/moved-repos.json' if 'source is gone' in problem else '')+')',None,link)
 
 def check(src,now,to_time=systemd_time):
     """Return {item: (ok, problem, last_good, link)}."""

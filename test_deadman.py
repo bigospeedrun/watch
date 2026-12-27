@@ -442,6 +442,31 @@ class DeadmanTests(unittest.TestCase):
         f.review=RuntimeError('404');self.review_run(f,f.runs[0]['html_url'])
         self.assertIn('cannot read data/review-holds.json',d.check(f,NOW)['review-wait'][1])
 
+    def test_a_lean_verified_row_whose_source_is_gone_alerts_until_the_lead_decides(self):
+        # Lead, 2026-12-27: verifier #94 and #104 left the board without an alert when their repository was deleted.
+        f=Fake();self.review_run(f,f.runs[0]['html_url'],waiting=False)
+        gone=[('direct-issue-94',dict(problem='subset-sum',repo_url='https://github.com/darkhipo/subset-sum-mitm'))]
+        f.review=([],[],{},{},gone);result=d.check(f,NOW)['review-wait'][1]
+        self.assertIn('1 Lean Verified row(s) whose source is gone from GitHub (keep, move or hold): direct-issue-94 (subset-sum, darkhipo/subset-sum-mitm)',result)
+        self.assertIn('data/moved-repos.json',result)
+        # One alert for the set, a second one when the set grows, and a recovery after the decision.
+        self.run_at(f);self.run_at(f)
+        f.review=([],[],{},{},gone+[('direct-issue-104',{})]);self.run_at(f)
+        f.review=([],[],{},{},[]);self.assertNotIn('review-wait',self.failing(f));self.run_at(f)
+        self.assertEqual([p['event'] for p in self.sent if p.get('item')=='review-wait'],['alert','alert','recovered'])
+
+    def test_the_gone_sources_come_from_the_entries_that_wait(self):
+        entries={'direct-issue-94':dict(source_gone='waits',submission=dict(problem='subset-sum')),'direct-issue-95':dict(source_gone='decided',submission={}),'direct-issue-96':dict(submission={})}
+        files={'data/direct-submissions.json':dict(entries=entries),'data/review-holds.json':dict(holds=[]),'data/claim-review.json':dict(queue=[])}
+        def run(args,**kwargs):
+            name=next((n for n in files if args[-3].endswith('/contents/'+n)),None)
+            return d.subprocess.CompletedProcess(args,0 if name else 1,json.dumps(files.get(name)),'')
+        source=d.Sources.__new__(d.Sources)
+        with patch.object(d.subprocess,'run',side_effect=run):
+            self.assertEqual(source.review_state(),([],[],{},{},[('direct-issue-94',dict(problem='subset-sum'))]))
+            del files['data/direct-submissions.json']
+            with self.assertRaises(RuntimeError):source.review_state()
+
     def test_a_crocswap_claim_alerts_only_after_4_hours_from_its_ready_time(self):
         # Lead, 2026-11-11: review-wait fired every hour since 11-10 13:17Z, because the CrocSwap stream never empties
         # and Ops batches the claims. Only a claim over 4 h from "since" counts, and only those are named. Holds count at once.
