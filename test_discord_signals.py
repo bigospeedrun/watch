@@ -13,7 +13,8 @@ ROLE = '777'
 GENERAL = '1000'
 RACE = '1001'
 RECORDS = '1558629630552834098'  # a bot-only channel
-SUBMIT = '1559337672659574925'  # read by another reader
+SUBMIT = s.SUBMIT  # shared with discord_watch.py
+PROBLEM = '1558634556641386516'  # read by another reader
 CHATLOG = '1559408355347533865'  # a bot-only channel, where Discord posts the AutoMod alerts
 
 
@@ -49,7 +50,7 @@ class API:
     guild = 'G'
 
     def __init__(self, channels=None):
-        self.channel_names = channels or {GENERAL: 'general', RACE: '3sum', RECORDS: 'records-big-o', SUBMIT: 'submit-a-result'}
+        self.channel_names = channels or {GENERAL: 'general', RACE: '3sum', RECORDS: 'records-big-o', SUBMIT: 'submit-a-result', PROBLEM: 'problem-selection'}
         self.rows = {c: [] for c in self.channel_names}
         self.reactions = []
         self.errors = {}
@@ -175,6 +176,54 @@ class FileTests(unittest.TestCase):
         self.assertLessEqual(s.escaped(r.alerts[0]), s.LIMIT)
 
 
+class SubmitTests(unittest.TestCase):
+    LINK = 'new bound https://github.com/a/b'
+
+    def sig(self, m):
+        return s.signals(m, SUBMIT, BOT, [ROLE])
+
+    def go(self, *messages):
+        r = Run()
+        r.go()
+        r.api.rows[SUBMIT] = list(messages)
+        return r, r.go(2)
+
+    def test_a_message_without_a_github_link_is_a_signal_and_one_with_a_link_is_left_to_the_other_reader(self):
+        self.assertEqual(self.sig(msg(1, SUBMIT, 'yes, only computed values')), ['message'])
+        self.assertEqual(self.sig(msg(2, SUBMIT, '', attachments=[file()])), ['message'])
+        self.assertEqual(self.sig(msg(3, SUBMIT, 'see https://example.org/a')), ['message'])
+        self.assertEqual(self.sig(msg(4, SUBMIT, self.LINK)), [])
+        self.assertEqual(self.sig(msg(5, SUBMIT, 'https://github.com/bigospeedrun/verifier/issues/7')), [])
+        self.assertEqual(s.signals(msg(6, content='plain'), GENERAL, BOT, [ROLE]), [], 'only in this channel')
+
+    def test_no_message_falls_between_the_two_readers(self):
+        for text in (self.LINK, 'x', '', 'http://github.com/a/b', 'https://github.com/a', 'https://github.com/a/b/issues/3', 'https://gist.github.com/a/1', 'https://github.com/bigospeedrun/verifier/pull/27'):
+            self.assertNotEqual(bool(self.sig(msg(1, SUBMIT, text))), bool(s.dw.github_urls(text, include_own=True)), text)
+
+    def test_a_reply_to_the_bot_and_a_mention_are_signals_also_with_a_link(self):
+        reply = msg(1, SUBMIT, self.LINK, type=19, message_reference=dict(message_id='1'), referenced_message=botpost(1, SUBMIT))
+        self.assertEqual(self.sig(reply), ['reply'])
+        self.assertEqual(self.sig(msg(2, SUBMIT, self.LINK, mentions=[dict(id=BOT)])), ['mention'])
+        self.assertEqual(self.sig(msg(3, SUBMIT, 'plain', mentions=[dict(id=BOT)])), ['mention'], 'one signal, not two')
+
+    def test_bots_webhooks_and_system_messages_do_not_count(self):
+        self.assertEqual(self.sig(botpost(1, SUBMIT)), [])
+        self.assertEqual(self.sig(msg(2, SUBMIT, 'our post', author=BOT, webhook_id='9')), [])
+        bot = msg(3, SUBMIT, 'our post', author=BOT)
+        bot['author']['bot'] = True
+        self.assertEqual(self.sig(bot), [])
+        self.assertEqual(self.sig(msg(4, SUBMIT, '', type=7)), [])
+
+    def test_a_chat_in_one_pass_is_one_alert_and_no_text_comes_twice(self):
+        r, result = self.go(msg(1, SUBMIT, 'first'), msg(2, SUBMIT, 'second', author='45'), msg(3, SUBMIT, 'third'), msg(4, SUBMIT, self.LINK))
+        self.assertEqual((result['signals'], result['sent'], len(r.alerts)), (3, 3, 1))
+        for text in ('first', 'second', 'third'):
+            self.assertEqual(r.alerts[0].count('│ ' + text), 1)
+        self.assertIn('#submit-a-result', r.alerts[0])
+        self.assertNotIn('github.com/a/b', r.alerts[0])
+        self.assertEqual(r.go(4)['signals'], 0)
+
+
 class AutomodTests(unittest.TestCase):
     def go(self, *alerts):
         r = Run()
@@ -230,7 +279,7 @@ class RunTests(unittest.TestCase):
         result = r.go()
         self.assertEqual((result['status'], r.alerts), ('first run', []))
         self.assertEqual(r.state()['cursors'][GENERAL], mid(1))
-        self.assertNotIn(SUBMIT, r.state()['cursors'], 'a channel read by another reader is not read here')
+        self.assertNotIn(PROBLEM, r.state()['cursors'], 'a channel read by another reader is not read here')
         self.assertEqual(r.go(2)['signals'], 0)
 
     def test_the_days_case_a_forward_and_a_mention_and_nils_command_reach_the_lead_with_nil_first_and_the_bot_adds_eyes(self):

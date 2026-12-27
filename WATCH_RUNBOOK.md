@@ -306,13 +306,20 @@ for 2 hours; one alert per comment). `python3 comment_watch.py --dry-run` reads 
 On 2026-10-23 a member forwarded a records post into #general, asked Nil there to change a rule, and Nil told the bot
 "handle it"; no reader watched #general, so the Lead heard nothing. `discord_signals.py` runs every 2 minutes from
 `bigospeedrun-discord-signals.timer`. It lists the text, voice, announcement and stage channels of the guild and its active threads once per pass, skips
-the channels #submit-a-result, #problem-selection and #prove2me (other readers; a thread under them is read here), and reads the rest with GET requests. It alerts the Lead
+the channels #problem-selection and #prove2me (other readers; a thread under them is read here), and reads the rest with GET requests. It alerts the Lead
 once per message through the signed webhook (rule `digest`) for these signals: `nil` (a message by Nil's account, id in the
 script, that mentions the bot; listed first), `mention` (the bot or a role it holds), `reply` (to a message of the bot or of a
 webhook), `forward` (of a post from a bot-only channel), `intruder` (a human message in #announcements, #rules,
 #records-big-o, #records-other-bounds or #chat-log) and `automod` (since 2026-12-23: an AutoMod alert, message type 24; the
 rules "Block slurs" and "Block suspected spam" post one in #chat-log for each message that they stop; the signal names the user,
-the channel, the rule and the matched word, and quotes the stopped text). Bot and webhook authors never count, except in an
+the channel, the rule and the matched word, and quotes the stopped text). Since 2026-12-26 it also reads #submit-a-result: `message` is a
+human message there without a GitHub link, because `discord_watch.py` alerts only on the links; a reply to the bot or a mention
+counts there also with a link. All signals of one pass go in one alert, with two
+exceptions: an alert that is too long gets more parts, and the fourth message of one author in a pass always makes a second alert
+with only "+1 more" and a link. Follow-up quotes are off in this channel, so the text of that fourth message is in no alert: open the link.
+Limits there: a message with a GitHub link waits for the watch cycle (every 3 hours) unless it is a reply to the bot or a mention;
+if its author removes the link before that, nobody reports it; an edit of an old message alerts nobody; in a thread under the channel
+only the other signals count, not `message`. Bot and webhook authors never count, except in an
 AutoMod alert. A message that mentions the bot also
 gets the bot's eyes reaction. A signal younger than 60 seconds waits one pass, so a follow-up ask is quoted with it. Flood cap (Reviewer, 2026-10-24):
 per pass, 3 full entries per author (Nil is never capped), at most 4 webhook messages (3 full and one overflow message), and the rest is
