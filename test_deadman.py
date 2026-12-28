@@ -767,8 +767,8 @@ class DeadmanTests(unittest.TestCase):
         self.assertEqual(f.method_mem['missing'],{'/apsp newer-leader':(NOW+timedelta(hours=26)).isoformat()})
 
     def test_a_leader_without_a_note_by_decision_does_not_alert_and_the_next_leader_does(self):
-        # Nil, 2026-12-26: these two rows stay without our note.
-        self.assertEqual(set(d.METHOD_EXEMPT),{'direct-issue-435','direct-issue-436'})
+        # Nil, 2026-12-26: 435 and 436 stay without our note. Lead, 2026-12-28: 450 has a credit note only.
+        self.assertEqual(set(d.METHOD_EXEMPT),{'direct-issue-435','direct-issue-436','direct-pr-450'})
         f=Fake();f.leaders=[('/subset-sum','direct-issue-435',False),('/3sum','direct-issue-436',False)]
         f.method_mem={'missing':{'/subset-sum direct-issue-435':iso(48)},'last_ok':False,'last_problem':'old'}
         self.assertEqual(d.check(f,NOW)['method-note'][:2],(True,None))
