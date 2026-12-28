@@ -105,13 +105,10 @@ Items:
                        shows `method` on that leader, so the item needs no special case (Lead, 2026-10-23: the chat had no
                        method text; a new leader must not leave the page and the bot without it). A row in
                        METHOD_EXEMPT needs no note, by decision
-  source-archive       every Lean Verified row of data/direct-submissions.json on site main is archived in
-                       data/source-archive.json (the private source archive, site data/source_archive.py, task
-                       ee96ac98) within 24 h of its import, or of the first time this item saw that file (the
-                       backfill). A row in status conflict (a tag on the archive with another target) or mismatch
-                       (a file differs from the row's source-sha256.json) alerts at once. The alert names each row
-                       and its reason, and repeats when that set changes. Not armed until the file exists on main.
-                       GET only; one failed read is tolerated, two in a row alert
+  evidence-bundles     daily private copy of the sources of new Lean Verified rows (bigospeedrun-evidence-bundles.timer,
+                       evidence_bundles.py) last passed < 50 h; checked once that timer unit is installed
+  evidence-source      a Lean Verified row without a copy of its source, and why: the source is gone (404), a limit, or a
+                       file that differs from the receipt. Each row alerts once
   race-channels        race_channels.py (bigospeedrun-race-channels.timer) last ran ok < 2 h;
                        checked once that timer unit is installed
   stale-issues         Nil rule: no GitHub issue stays open in bigospeedrun/site, board,
@@ -199,9 +196,6 @@ PROVE2ME_MEMORY='.git/prove2me-import.json'
 PARITY_MEMORY='.git/race-parity.json'
 METHOD_MEMORY='.git/method-note.json'
 CERT_MEMORY='.git/croc-certifications.json'
-ARCHIVE_MEMORY='.git/source-archive.json'
-ARCHIVE_LIMIT=timedelta(hours=24)
-ARCHIVE_LINK='https://github.com/bigospeedrun/site/blob/main/data/source-archive.json (data/source_archive.py; private repo bigospeedrun/source-archive)'
 METHOD_LIMIT=timedelta(hours=24)
 # {row id: reason}: leaders that stay without our method note on purpose. Exact row ids only, so any other leader still alerts.
 _DECIDED='the row stays without our note (Nil, 2026-12-26)'
@@ -232,7 +226,7 @@ SOFT_STEPS={DIRECT_STEP,'Refresh public author profiles','Plan Discord record no
             'Post Discord record notifications','Plan X record notifications','Commit X reservations before sending','Post X record notifications'}
 # Items whose problem is a set of strings joined by SET_SEP: an alert lists only strings not
 # alerted yet in this failing period, and a repeated string never alerts again.
-SET_ITEMS={'watch-errors','unanswered-submissions','comment-reply','verifier-resource'}
+SET_ITEMS={'watch-errors','unanswered-submissions','comment-reply','verifier-resource','evidence-source'}
 SET_SEP='\n'
 WATCH_ERRORS_LINK='~/nil/bigospeedrun-data/pivot-watch.json (errors)'
 RESOURCE_MEMORY='.git/verifier-resource.json'
@@ -246,7 +240,7 @@ RESOURCE_RECEIPT=re.compile(r'verifier-receipt-and-logs-[0-9]+-[0-9]+(-[0-9]+)?(
 RESOURCE_ZIP_MAX=64*1024*1024
 RESOURCE_LINK='https://github.com/bigospeedrun/verifier/actions (the receipt, resource_report; verifier task c46608b8)'
 # Items whose alert repeats when the problem text changes during one failing period.
-REALERT_ON_CHANGE={'prove2me-import','race-parity','stale-issues','review-wait','method-note','source-archive'}
+REALERT_ON_CHANGE={'prove2me-import','race-parity','stale-issues','review-wait','method-note'}
 ISSUE_REPOS=('bigospeedrun/site','bigospeedrun/board','bigospeedrun/verifier','bigospeedrun/watch')
 ISSUE_MEMORY='.git/stale-issues.json'
 ISSUE_LINK='GitHub issues and PRs of bigospeedrun/site, board, verifier and watch'
@@ -553,26 +547,9 @@ class Sources:
     def race_channels_last_ok(self):
         path=self.root/'.git/race-channels.json'
         return parse(json.loads(path.read_text()).get('last_ok')) if path.exists() else None
-    def archive_state(self):
-        """data/source-archive.json (None while it does not exist) and the Lean Verified final states of site main."""
-        def raw(path):
-            out=subprocess.run(['gh','api','-X','GET',f'repos/bigospeedrun/site/contents/{path}','-H','Accept: application/vnd.github.raw'],
-                               capture_output=True,text=True,timeout=120)
-            if out.returncode:
-                if 'Not Found' in out.stderr or 'HTTP 404' in out.stderr:return None
-                raise RuntimeError('GitHub contents request failed')
-            return json.loads(out.stdout)
-        archive=raw('data/source-archive.json')
-        if archive is None:return None,{}
-        states=(raw('data/direct-submissions.json') or {}).get('final_states',{})
-        return archive,{k:(s.get('evidence') or {}).get('checked_at') for k,s in states.items() if s.get('decision')=='lean-verified'}
-    def archive_memory(self):
-        path=self.root/ARCHIVE_MEMORY
-        return json.loads(path.read_text()) if path.exists() else {}
-    def remember_archive(self,memory):
-        if not self.persist:return
-        path=self.root/ARCHIVE_MEMORY;tmp=path.with_name(path.name+'.tmp')
-        tmp.write_text(json.dumps(memory,indent=2)+'\n');tmp.replace(path)
+    def evidence_problems(self):
+        path=self.root/'evidence-bundles.local.json'
+        return json.loads(path.read_text()).get('problems',[]) if path.exists() else []
     def method_memory(self):
         path=self.root/METHOD_MEMORY
         return json.loads(path.read_text()) if path.exists() else {}
@@ -869,33 +846,6 @@ def method_check(src,now,results):
     problem=safe_text('; '.join(problems),500) if problems else None
     memory['missing']=missing;memory['last_ok']=not problems;memory['last_problem']=problem;src.remember_method(memory)
     results['method-note']=(not problems,problem,None if problems else now,METHOD_LINK)
-
-def archive_check(src,now,results):
-    memory=src.archive_memory()
-    try:archive,verified=src.archive_state()
-    except Exception as error:
-        memory['read_failures']=memory.get('read_failures',0)+1
-        if memory['read_failures']>=2:results['source-archive']=(False,f"cannot read data/source-archive.json ({memory['read_failures']} runs in a row): "+type(error).__name__,None,ARCHIVE_LINK)
-        elif 'armed_at' in memory:results['source-archive']=(memory.get('last_ok',True),memory.get('last_problem'),None,ARCHIVE_LINK)
-        src.remember_archive(memory);return
-    memory['read_failures']=0
-    if archive is None:
-        src.remember_archive(memory);return  # not armed: the site has no archive step yet
-    armed=parse(memory.get('armed_at')) or now;memory['armed_at']=armed.isoformat()
-    rows=archive.get('rows',{}) if isinstance(archive,dict) else {}
-    problems=[]
-    for key,checked in sorted(verified.items()):
-        entry=rows.get(key) if isinstance(rows.get(key),dict) else {}
-        status=entry.get('status');short=safe_text(key.split(':')[0],60)
-        if status=='archived':continue
-        if status in ('conflict','mismatch'):
-            problems.append(f'{short} {status}: {safe_text(entry.get("reason"),160)}');continue
-        since=max(parse(checked) or armed,armed)
-        if now-since>=ARCHIVE_LIMIT:
-            problems.append(f'{short} not archived 24 h after {pt(since)}'+(f': {safe_text(entry.get("reason"),160)}' if entry.get('reason') else ''))
-    problem=safe_text('; '.join(problems),900) if problems else None
-    memory['last_ok']=not problems;memory['last_problem']=problem;src.remember_archive(memory)
-    results['source-archive']=(not problems,problem,None if problems else now,ARCHIVE_LINK)
 
 def cert_check(src,now,results):
     # One failed read of the file is a blip (like method_check); two in a row alert.
@@ -1204,7 +1154,6 @@ def check(src,now,to_time=systemd_time):
     review_check(src,latest,results,now)
     parity_check(src,now,results)
     method_check(src,now,results)
-    archive_check(src,now,results)
     cert_check(src,now,results)
     if src.unit_installed('bigospeedrun-race-channels.timer'):
         good=src.race_channels_last_ok();fresh=bool(good and now-good<2*H)
@@ -1272,6 +1221,11 @@ def check(src,now,to_time=systemd_time):
         good=src.digest_last_ok('tmp-prune');fresh=bool(good and now-good<50*H)
         results['tmp-prune']=(fresh,None if fresh else 'no successful prune of the BOS trees in /tmp in the last 50 h',good,
                               'journalctl --user -u bigospeedrun-tmp-prune.service')
+    if src.unit_installed('bigospeedrun-evidence-bundles.timer'):
+        good=src.digest_last_ok('evidence-bundles');fresh=bool(good and now-good<50*H);link='journalctl --user -u bigospeedrun-evidence-bundles.service'
+        results['evidence-bundles']=(fresh,None if fresh else 'no successful copy run of the sources of verified rows in the last 50 h',good,link)
+        found=[safe_text(x,300) for x in src.evidence_problems()]
+        results['evidence-source']=(not found,SET_SEP.join(found) or None,None if found else now,link)
     try:
         runs=src.cron_runs(GAP_REVIEW_JOB)
         ok=[r for r in runs if r.get('status')=='completed' and not r.get('errorReason')]

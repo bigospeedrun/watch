@@ -1,0 +1,10 @@
+[Unit]
+Description=Copy the sources of new Lean Verified rows every day
+
+[Timer]
+OnCalendar=*-*-* 05:34:00 America/Los_Angeles
+Persistent=true
+Unit=bigospeedrun-evidence-bundles.service
+
+[Install]
+WantedBy=timers.target

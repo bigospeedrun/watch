@@ -36,13 +36,13 @@ class Fake:
         if isinstance(self.werrors,Exception):raise self.werrors
         return list(self.werrors)
     ack_installed=False;ack_ok=None;pwn_installed=False;pwn_ok=None;sig_installed=False;sig_ok=None;comment_installed=False;comment_ok=None;comments={};prune_installed=False;prune_ok=None
-    def unit_installed(self,unit):return self.ack_installed if 'discord-ack' in unit else self.sig_installed if 'discord-signals' in unit else self.pwn_installed if 'pwn-watch' in unit else self.prune_installed if 'tmp-prune' in unit else self.comment_installed if 'comment-watch' in unit else self.installed
+    def unit_installed(self,unit):return self.ack_installed if 'discord-ack' in unit else self.sig_installed if 'discord-signals' in unit else self.pwn_installed if 'pwn-watch' in unit else self.prune_installed if 'tmp-prune' in unit else self.evidence_installed if 'evidence-bundles' in unit else self.comment_installed if 'comment-watch' in unit else self.installed
     def comment_tracked(self):
         if isinstance(self.comments,Exception):raise self.comments
         return self.comments
     ack={}
     def ack_pending(self):return self.ack
-    def digest_last_ok(self,name):return self.ack_ok if name=='discord-ack' else self.sig_ok if name=='discord-signals' else self.pwn_ok if name=='pwn-watch' else self.prune_ok if name=='tmp-prune' else self.comment_ok if name=='comment-watch' else self.digest_ok
+    def digest_last_ok(self,name):return self.ack_ok if name=='discord-ack' else self.sig_ok if name=='discord-signals' else self.pwn_ok if name=='pwn-watch' else self.prune_ok if name=='tmp-prune' else self.evidence_ok if name=='evidence-bundles' else self.comment_ok if name=='comment-watch' else self.digest_ok
     def vps_health(self):
         if self.vps_error:raise self.vps_error
         if self.vps_reads:return self.vps_reads.pop(0)
@@ -100,13 +100,8 @@ class Fake:
         return list(self.leaders)
     def method_memory(self):return json.loads(json.dumps(self.method_mem))
     def remember_method(self,memory):self.method_mem=json.loads(json.dumps(memory))
-    # Source archive (site data/source-archive.json): no file yet by default, so the item is not armed.
-    archive=None;verified={};archive_error=None;archive_mem={}
-    def archive_state(self):
-        if self.archive_error:raise self.archive_error
-        return json.loads(json.dumps(self.archive)),dict(self.verified)
-    def archive_memory(self):return json.loads(json.dumps(self.archive_mem))
-    def remember_archive(self,memory):self.archive_mem=json.loads(json.dumps(memory))
+    evidence_installed=False;evidence_ok=None;evidence=[]
+    def evidence_problems(self):return list(self.evidence)
     def site_races(self):
         if self.parity_error:raise self.parity_error
         return d.races_from(self.knowledge)
@@ -290,6 +285,13 @@ class DeadmanTests(unittest.TestCase):
         f.prune_installed=True;f.prune_ok=NOW-timedelta(hours=49);self.assertEqual(self.failing(f),set())
         f.prune_ok=NOW-timedelta(hours=50);self.assertEqual(self.failing(f),{'tmp-prune'})
         f.prune_ok=None;self.assertEqual(self.failing(f),{'tmp-prune'})
+
+    def test_evidence_bundles_needs_a_run_within_50_hours_and_names_each_row_without_a_copy_once(self):
+        f=Fake();self.assertNotIn('evidence-bundles',d.check(f,NOW));self.assertNotIn('evidence-source',d.check(f,NOW))
+        f.evidence_installed=True;f.evidence_ok=NOW-timedelta(hours=49);self.assertEqual(self.failing(f),set())
+        f.evidence=['direct-issue-9: gone (404)','direct-pr-8: over the limit'];self.assertEqual(self.failing(f),{'evidence-source'})
+        self.assertEqual(d.check(f,NOW)['evidence-source'][1].split(d.SET_SEP),f.evidence);self.assertIn('evidence-source',d.SET_ITEMS)
+        f.evidence=[];f.evidence_ok=NOW-timedelta(hours=50);self.assertEqual(self.failing(f),{'evidence-bundles'})
 
     def test_discord_ack_needs_a_pass_within_15_minutes_and_no_message_waiting_that_long(self):
         f=Fake();self.assertNotIn('discord-ack',d.check(f,NOW))
@@ -789,43 +791,6 @@ class DeadmanTests(unittest.TestCase):
         self.assertIn('croc-certifications',self.failing(f),'two in a row alert')
         f.cert_state={};self.assertNotIn('croc-certifications',self.failing(f));f.cert_state=OSError('down')
         self.assertNotIn('croc-certifications',self.failing(f),'a good read resets the count')
-
-    def test_source_archive_is_not_armed_until_the_file_exists(self):
-        f=Fake();f.verified={'direct-issue-1:a':iso(100)}
-        self.assertNotIn('source-archive',d.check(f,NOW+timedelta(hours=48)))
-        self.assertEqual(f.archive_mem,{'read_failures':0})
-
-    def test_source_archive_gives_the_backfill_24_hours_from_arming_then_names_each_row(self):
-        f=Fake();f.archive={'rows':{'direct-issue-1:a':{'status':'archived'}}}
-        f.verified={'direct-issue-1:a':iso(100),'direct-issue-2:b':iso(100),'direct-issue-3:c':(NOW+timedelta(hours=2)).isoformat()}
-        self.assertEqual(d.check(f,NOW)['source-archive'][:2],(True,None),'arming starts the clock for old rows')
-        self.assertEqual(d.check(f,NOW+timedelta(hours=21))['source-archive'][:2],(True,None))
-        f.archive['rows']['direct-issue-2:b']={'status':'pending','reason':'repository not found (404)','since':iso(0)}
-        ok,problem=d.check(f,NOW+timedelta(hours=24))['source-archive'][:2]
-        self.assertFalse(ok)
-        self.assertIn('direct-issue-2 not archived 24 h after',problem);self.assertIn('repository not found (404)',problem)
-        self.assertNotIn('direct-issue-1',problem);self.assertNotIn('direct-issue-3',problem)
-        ok,problem=d.check(f,NOW+timedelta(hours=26))['source-archive'][:2]
-        self.assertIn('direct-issue-3 not archived',problem,'a row imported after arming has its own 24 h')
-        for key in ('direct-issue-2:b','direct-issue-3:c'):f.archive['rows'][key]={'status':'archived'}
-        self.assertEqual(d.check(f,NOW+timedelta(hours=27))['source-archive'][:2],(True,None))
-        self.assertIn('source-archive',d.REALERT_ON_CHANGE)
-
-    def test_source_archive_conflict_or_mismatch_alerts_at_once(self):
-        f=Fake();f.verified={'direct-issue-1:a':iso(1),'direct-issue-2:b':iso(1)}
-        f.archive={'rows':{'direct-issue-1:a':{'status':'conflict','reason':'tag exists with another target 1234'},
-                           'direct-issue-2:b':{'status':'mismatch','reason':'hash differs: Submission.lean'}}}
-        ok,problem=d.check(f,NOW)['source-archive'][:2]
-        self.assertFalse(ok)
-        self.assertEqual(problem,'direct-issue-1 conflict: tag exists with another target 1234; direct-issue-2 mismatch: hash differs: Submission.lean')
-
-    def test_source_archive_tolerates_one_failed_read_and_alerts_on_two(self):
-        f=Fake();f.archive={'rows':{}};f.verified={}
-        self.assertEqual(d.check(f,NOW)['source-archive'][:2],(True,None))
-        f.archive_error=OSError('down')
-        self.assertNotIn('source-archive',self.failing(f))
-        self.assertIn('source-archive',self.failing(f))
-        f.archive_error=None;self.assertNotIn('source-archive',self.failing(f))
 
     def test_method_note_tolerates_one_failed_read_and_alerts_on_two(self):
         f=Fake();f.leaders_error=OSError('down')

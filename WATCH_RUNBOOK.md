@@ -271,6 +271,15 @@ prints what it would do; `--delete` works only from the systemd unit, because an
 agents. Loose files and directories without git stay (they age out of /tmp after 10 days). To keep a work tree, run `git worktree lock`.
 Install as the other timers.
 
+### Private copies of the sources of verified rows (Nil, 2026-12-28, task b7bd2500)
+
+`evidence_bundles.py` runs every day at 5:34 AM PT from `bigospeedrun-evidence-bundles.timer`. For each new Lean Verified row it copies the
+pinned commit of the source repo, and the pinned dependencies of the receipt, into a git bundle in `~/nil/bigospeedrun-evidence-bundles`
+(private: never publish or push it; the README there tells how to restore). It only fetches: no checkout, no submodule, no LFS, no build. It
+never deletes a bundle, and it replaces one only after a restore test. The dead-man item `evidence-source` names each row without a copy: the
+source is gone (404), a limit (700 MB for one repo, 3 GB in total, 20 GB of free disk), or a file that differs from the receipt. To accept a
+larger repo, change the limit in the script. `evidence-bundles` alerts when no run was good for 50 h. Install as the other timers.
+
 ### GitHub comments (Nil, 2026-10-23)
 
 `comment_watch.py` runs every 10 minutes from `bigospeedrun-comment-watch.timer` (outside the watch cycle).
