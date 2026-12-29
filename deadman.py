@@ -28,9 +28,10 @@ Items:
                        artifact of each run of 10 min or more once (.git/verifier-resource.json)
   verifier-submissions bigospeedrun-submissions.service last run ok and its
                        timer triggered < 75 min ago (systemctl --user show)
-  unanswered-submissions every verifier submission issue and PR open 45 min or more has a
+  unanswered-submissions every verifier submission issue and PR (no draft) open 45 min or more has a
                        github-actions reply; alerts once per item (issue #35 had none for 10 h,
-                       2026-10-21; a maintainer test issue with the label test needs none). stale-issues also reads PRs.
+                       2026-10-21; a maintainer test issue with the label test needs none). A draft PR gets no
+                       reply before it is ready for review (verifier bf55f7b9). stale-issues also reads PRs, drafts too.
   watch-errors         no error in pivot-watch.json names a watchlist repo (other-bounds and
                        pivot watchlists). Alerts once per new error string, never again
                        for the same string in one failing episode, and sends one recovery
@@ -514,7 +515,7 @@ class Sources:
         # Pull requests count too: "nothing in bigospeedrun/* stays open indefinitely" (Nil), and
         # verifier PRs from 2026-10-15 stayed open unseen when only issues were read (2026-10-21).
         return [dict(number=i.get('number'),title=i.get('title'),html_url=i.get('html_url'),created_at=i.get('created_at'),
-                     pr='pull_request' in i,body_sha256=hashlib.sha256((i.get('body') or '').encode('utf-8')).hexdigest(),
+                     pr='pull_request' in i,draft=i.get('draft') is True,body_sha256=hashlib.sha256((i.get('body') or '').encode('utf-8')).hexdigest(),
                      labels=[l.get('name') for l in i.get('labels') or [] if isinstance(l,dict)]) for i in items]
     def bot_comments(self,repo,number):
         """[(created_at, body)] of the github-actions bot comments on the first comment page."""
@@ -961,7 +962,7 @@ def issue_check(src,now,results):
     results['stale-issues']=(not stale,problem,None if stale else now,ISSUE_LINK)
 
 def reply_check(src,now,results):
-    """Each verifier submission issue and each verifier PR older than REPLY_LIMIT has a bot reply.
+    """Each verifier submission issue and each verifier PR that is no draft, older than REPLY_LIMIT, has a bot reply.
     One string per item (no age in it), so the set item alerts once per item."""
     try:
         found=[]
@@ -971,6 +972,8 @@ def reply_check(src,now,results):
             if not (issue.get('pr') or str(issue.get('title') or '').startswith(SUBMISSION_TITLE)):continue
             # A maintainer test issue (label test, Lead 2026-11-06): the silent smokes post nothing by design.
             if 'test' in (issue.get('labels') or []):continue
+            # A draft PR gets no reply by design (verifier bf55f7b9). One that is ready late can alert once before the next scan.
+            if issue.get('draft'):continue
             if src.bot_replied(SUBMISSION_REPO,issue['number']):continue
             found.append(f"verifier#{int(issue['number'])}{' (PR)' if issue.get('pr') else ''} \"{safe_text(issue.get('title'),60)}\" "
                          f"has no bot reply {safe_text(issue.get('html_url'),100)}")

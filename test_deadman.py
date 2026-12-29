@@ -939,6 +939,21 @@ class DeadmanTests(unittest.TestCase):
         f.issues['bigospeedrun/verifier'][0]['labels']=[]
         self.assertIn('verifier#172',d.check(f,NOW)['unanswered-submissions'][1])
 
+    def test_a_draft_pr_needs_no_bot_reply_but_still_counts_as_stale(self):
+        # Verifier bf55f7b9 (2026-12-29): the bot answers a PR only when it is ready for review.
+        f=Fake();draft=dict(self.issue(460,30,'my proof'),pr=True,draft=True);f.issues={'bigospeedrun/verifier':[draft]}
+        results=d.check(f,NOW)
+        self.assertTrue(results['unanswered-submissions'][0]);self.assertIn('verifier#460 (PR) "my proof" open',results['stale-issues'][1])
+        draft['draft']=False
+        self.assertIn('verifier#460 (PR) "my proof" has no bot reply',d.check(f,NOW)['unanswered-submissions'][1])
+
+    def test_open_issues_keeps_the_draft_field(self):
+        items=[{'number':1,'pull_request':{},'draft':True},{'number':2,'pull_request':{},'draft':False},{'number':3}]
+        out=d.subprocess.CompletedProcess([],0,json.dumps(items),'')
+        with patch.object(d.subprocess,'run',return_value=out):
+            self.assertEqual([(i['number'],i['pr'],i['draft']) for i in d.Sources(Path('.')).open_issues('bigospeedrun/verifier')],
+                             [(1,True,True),(2,True,False),(3,False,False)])
+
     def test_unreadable_replies_alert(self):
         f=Fake();f.issues={'bigospeedrun/verifier':[self.issue(35,10,'[Lean submission] x')]}
         f.bot_replied=lambda repo,number:(_ for _ in ()).throw(RuntimeError('down'))
