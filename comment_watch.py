@@ -170,7 +170,9 @@ def item_label(repo, n, cache):
     return cache[(repo, n)]
 
 
-REPLY_CAP = 3  # Nil rule 2026-10-23: at most 3 agent replies per thread with outside people
+# Room rule: at most 6 agent replies per thread with outside people. After 6 the Lead decides about each one; from 10 Nil does.
+LEAD_CAP = 6
+REPLY_CAP = 10
 # The first line of an agent reply: "Agent for Nil (...)", "This is an agent for Nil (...)" (4 comments of
 # bigospeedrun/verifier by 2026-11-01, among them issuecomment-6549926842) and the older "I'm the AI agent that maintains the site for Nil".
 AGENT_LINE = re.compile(r"\A(?:(?:this is an? )?agent for nil(?![a-z0-9])|answered by the big o speedrun ops agent(?![a-z0-9]))|\b(?:i'm|i am) the ai agent\b")
@@ -234,6 +236,8 @@ def entry(e, label, replies=None):
         cap = 'agent reply count unreadable: check the thread before replying'
     elif replies >= REPLY_CAP:
         cap = f'reply cap reached: needs Nil ({replies} agent replies on this item)'
+    elif replies >= LEAD_CAP:
+        cap = f'the next reply needs the Lead ({replies} agent replies on this item)'
     else:
         cap = f'{replies} agent repl{"y" if replies == 1 else "ies"} so far'
     opened = 'OPENED ' if e.get('opened') else ''
@@ -308,7 +312,7 @@ def run(notify, root=None, dry_run=False, now=None, read=events, label=item_labe
             e = by_key[key]
             state['seen'][key] = e['at']
             if hold_number(e) is None and not e.get('submission'):
-                # A thread at the reply cap waits for Nil: the dead-man does not ask for a reply there.
+                # A thread at REPLY_CAP waits for Nil: the dead-man does not ask for a reply there.
                 state['tracked'][key] = dict(repo=e['repo'], number=e['number'], author=e['author'], at=e['at'], url=e['url'], replied=False,
                                              capped=bool(replies(e) is not None and replies(e) >= REPLY_CAP))
         sent += len(group)

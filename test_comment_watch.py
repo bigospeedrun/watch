@@ -297,15 +297,17 @@ class CommentWatchTests(unittest.TestCase):
     def test_a_thread_at_the_reply_cap_is_marked_needs_nil_and_is_not_asked_for_a_reply(self):
         w = Watch()
         w.run(T0)
-        w.replies = {('verifier', 46): 3, ('verifier', 47): 2, ('verifier', 48): RuntimeError('boom')}
-        w.events['verifier'] = [event(1, at=1, number=46), event(2, at=2, number=47), event(3, at=3, number=48)]
+        w.replies = {('verifier', 46): 10, ('verifier', 47): 5, ('verifier', 48): RuntimeError('boom'), ('verifier', 49): 6, ('verifier', 50): 9}
+        w.events['verifier'] = [event(i, at=i, number=45 + i) for i in range(1, 6)]
         w.run(T0 + timedelta(minutes=10))
         text = w.alerts[0][0]
-        self.assertIn('verifier#46 (PR merged; reply cap reached: needs Nil (3 agent replies on this item))', text)
-        self.assertIn('verifier#47 (PR merged; 2 agent replies so far)', text)
+        self.assertIn('verifier#46 (PR merged; reply cap reached: needs Nil (10 agent replies on this item))', text)
+        self.assertIn('verifier#47 (PR merged; 5 agent replies so far)', text)
+        self.assertIn('verifier#49 (PR merged; the next reply needs the Lead (6 agent replies on this item))', text)
+        self.assertIn('verifier#50 (PR merged; the next reply needs the Lead (9 agent replies on this item))', text)
         self.assertIn('verifier#48 (PR merged; agent reply count unreadable: check the thread before replying)', text)
         tracked = w.state()['tracked']
-        self.assertEqual({k: v['capped'] for k, v in tracked.items()}, {'ic:verifier:1': True, 'ic:verifier:2': False, 'ic:verifier:3': False})
+        self.assertEqual({k: v['capped'] for k, v in tracked.items()}, {'ic:verifier:1': True, **{f'ic:verifier:{i}': False for i in range(2, 6)}})
 
     def test_an_unreadable_item_kind_makes_the_count_unreadable(self):
         w = Watch()
