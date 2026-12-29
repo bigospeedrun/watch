@@ -768,7 +768,8 @@ class DeadmanTests(unittest.TestCase):
 
     def test_a_leader_without_a_note_by_decision_does_not_alert_and_the_next_leader_does(self):
         # Nil, 2026-12-26: 435 and 436 stay without our note. Lead, 2026-12-28: 450 has a credit note only.
-        self.assertEqual(set(d.METHOD_EXEMPT),{'direct-issue-435','direct-issue-436','direct-pr-450'})
+        # Lead, 2026-12-29: 451 is a refile of 435 with only a tighter constant.
+        self.assertEqual(set(d.METHOD_EXEMPT),{'direct-issue-435','direct-issue-436','direct-pr-450','direct-issue-451'})
         f=Fake();f.leaders=[('/subset-sum','direct-issue-435',False),('/3sum','direct-issue-436',False)]
         f.method_mem={'missing':{'/subset-sum direct-issue-435':iso(48)},'last_ok':False,'last_problem':'old'}
         self.assertEqual(d.check(f,NOW)['method-note'][:2],(True,None))
