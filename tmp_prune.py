@@ -47,6 +47,7 @@ HOST_PID_NAMESPACE = 4026531836  # PROC_PID_INIT_INO of the kernel
 
 class Skip(Exception):
     """Why a tree stays."""
+    size = 0  # unknown: the survey did not end
 
 
 def git(tree, *args):
@@ -59,7 +60,10 @@ def git(tree, *args):
 
 
 def own_directory(path):
-    info = os.lstat(path)
+    try:
+        info = os.lstat(path)
+    except FileNotFoundError:  # it vanished after the directory was read
+        return False
     return stat.S_ISDIR(info.st_mode) and info.st_uid == os.getuid()
 
 
@@ -78,18 +82,22 @@ def candidates(base):
 
 
 def survey(path):
-    """(newest change, bytes on disk, {(device, inode)}) of everything in path. Links are not followed."""
+    """(newest change, bytes on disk, {(device, inode)}) of everything in path. Links are not followed. Raises Skip when
+    a file vanishes during the read: something changes the path now."""
     newest, size, seen = 0, 0, set()
 
     def fail(error):
         raise error
-    for folder, _, files in os.walk(path, onerror=fail):
-        for name in ['', *files]:
-            info = os.lstat(os.path.join(folder, name) if name else folder)
-            newest = max(newest, info.st_mtime, info.st_ctime)
-            if (info.st_dev, info.st_ino) not in seen:
-                seen.add((info.st_dev, info.st_ino))
-                size += info.st_blocks * 512
+    try:
+        for folder, _, files in os.walk(path, onerror=fail):
+            for name in ['', *files]:
+                info = os.lstat(os.path.join(folder, name) if name else folder)
+                newest = max(newest, info.st_mtime, info.st_ctime)
+                if (info.st_dev, info.st_ino) not in seen:
+                    seen.add((info.st_dev, info.st_ino))
+                    size += info.st_blocks * 512
+    except FileNotFoundError as error:
+        raise Skip('changes now') from error
     return newest, size, seen
 
 
@@ -237,6 +245,8 @@ def run(delete, base=BASE, repos=REPOS, root=ROOT, now=None):
     for path in loose:
         try:
             skipped.append(dict(path=str(path), reason='no git tree', bytes=survey(path)[1]))
+        except Skip as skip:
+            skipped.append(dict(path=str(path), reason=str(skip), bytes=skip.size))
         except OSError as error:
             errors.append(dict(path=str(path), reason=type(error).__name__))
     result = dict(deleted=deleted, skipped=skipped, errors=errors)

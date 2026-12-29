@@ -237,6 +237,21 @@ class TmpPruneTest(unittest.TestCase):
             self.go()
         self.assertTrue(tree.exists())
 
+    def test_a_file_that_vanishes_during_the_survey_is_a_skip_and_a_good_run(self):
+        tree, loose = self.worktree('dp-a'), self.base / 'dp-loose'
+        loose.mkdir(); (loose / 'busy').write_text('x'); (tree / 'busy').write_text('x')
+        real = os.lstat
+        def lstat(path, **kwargs):
+            if os.path.basename(path) == 'busy':
+                raise FileNotFoundError(path)
+            return real(path, **kwargs)
+        with patch.object(tp.os, 'lstat', side_effect=lstat):
+            result = self.go()
+        self.assertEqual((result['deleted'], result['errors']), ([], []))
+        self.assertEqual({(r['path'], r['reason']) for r in result['skipped']}, {(str(tree), 'changes now'), (str(loose), 'changes now')})
+        self.assertIsNotNone(json.loads((self.root / tp.STATE).read_text())['last_ok'])
+        self.assertTrue(tree.exists())
+
     def test_an_error_on_one_tree_does_not_stop_the_others_and_is_no_good_run(self):
         self.go()
         good = json.loads((self.root / tp.STATE).read_text())['last_ok']
