@@ -1,4 +1,6 @@
+import atexit
 import json
+import shutil
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -23,6 +25,7 @@ def event(n, author='robinkothari', repo='verifier', number=46, at=0, text='plea
 class Watch:
     def __init__(self):
         self.root = Path(tempfile.mkdtemp())
+        atexit.register(shutil.rmtree, self.root, True)
         self.events = {}
         self.alerts = []
         self.fail = set()

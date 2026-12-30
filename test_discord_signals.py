@@ -1,4 +1,6 @@
+import atexit
 import json
+import shutil
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -79,6 +81,7 @@ class API:
 class Run:
     def __init__(self):
         self.root = Path(tempfile.mkdtemp())
+        atexit.register(shutil.rmtree, self.root, True)
         self.api = API()
         self.alerts = []
         self.fail_notify = None
