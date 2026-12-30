@@ -359,7 +359,9 @@ class Sources:
         Each receipt is read once; an older receipt without the field has no warning. A receipt that cannot be read in
         RESOURCE_TRIES reads counts as one string for its own run and issue, so one bad artifact hides no other run and no
         other issue of its run (the tries and the answers are kept per run, attempt and issue). The list of runs: a failed read
-        keeps the last answer once and fails the second time in a row."""
+        keeps the last answer once and fails the second time in a row, and an empty list is a failed read (submissions.yml runs
+        twice an hour). A run that was read counts from the memory, with its newest attempt read, until it is RESOURCE_DAYS old:
+        on 2026-12-30 GitHub's list came back without three known runs, so the item recovered and alerted them again."""
         path=self.root/RESOURCE_MEMORY
         state=json.loads(path.read_text()) if path.exists() else {}
         memory=state.setdefault('runs',{})
@@ -376,11 +378,11 @@ class Sources:
                     runs+=got
                     if len(got)<100:break
                 else:raise RuntimeError('too many verifier runs to read')
+            if not runs:raise RuntimeError('no verifier run listed')
         except Exception:
             state['read_failures']=state.get('read_failures',0)+1;save()
             if state['read_failures']>=2:raise
             return list(state.get('last_found',[]))
-        found=[]
         for run in runs:
             if run.get('status')!='completed':continue
             started=parse(run.get('run_started_at') or run.get('created_at'));ended=parse(run.get('updated_at'))
@@ -388,9 +390,13 @@ class Sources:
             attempt=int(run.get('run_attempt') or 1);key=f"{int(run['id'])}.{attempt}"
             entry=memory.setdefault(key,{'at':run['created_at'],'warnings':None,'tries':0})
             if entry['warnings'] is None:self.resource_run(entry,int(run['id']),attempt)
-            # A run with a group that is still to be read shows the warnings of its other groups (task 720237f9).
-            found+=entry['warnings'] if entry['warnings'] is not None else self.answered_warnings(entry)
         for key in [k for k,v in memory.items() if (parse(v.get('at')) or now)<now-timedelta(days=RESOURCE_DAYS)]:del memory[key]
+        newest={}
+        for run_id,attempt in sorted(tuple(map(int,key.split('.'))) for key in memory):
+            entry=memory[f'{run_id}.{attempt}']
+            if entry['warnings'] is not None or run_id not in newest:newest[run_id]=entry
+        # A run with a group that is still to be read shows the warnings of its other groups (task 720237f9).
+        found=[w for entry in newest.values() for w in (entry['warnings'] if entry['warnings'] is not None else self.answered_warnings(entry))]
         state['read_failures']=0;state['last_found']=found;save()
         return found
     def resource_run(self,entry,run_id,attempt):

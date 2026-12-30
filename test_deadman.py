@@ -710,6 +710,48 @@ class DeadmanTests(unittest.TestCase):
             state['fail']=True
             with patch.object(d.github_read,'api',api):self.assertEqual(src.resource_warnings(NOW),first)   # the count restarted
 
+    def test_verifier_resource_a_known_run_missing_from_the_list_neither_recovers_nor_alerts_again(self):
+        # Lead, 2026-12-30: at 7:37 AM PT GitHub's list came back without three known runs. The item recovered, and one tick
+        # later it alerted the three runs as new.
+        from unittest.mock import MagicMock
+        def run(rid,hours=5,attempt=1,status='completed'):
+            started=NOW-timedelta(hours=hours)
+            return dict(id=rid,run_attempt=attempt,status=status,created_at=started.isoformat(),run_started_at=started.isoformat(),
+                        updated_at=(started+timedelta(hours=1)).isoformat())
+        short=dict(run(9),updated_at=run(9)['created_at'])  # a run with no check: the list is not empty
+        state={'listed':[run(2),run(3),short]}
+        def api(path,params=None,**kw):
+            if path.endswith('/runs'):return {'workflow_runs':state['listed'] if 'submissions.yml' in path else []}
+            rid=int(path.split('/runs/')[1].split('/')[0])
+            return {'artifacts':[dict(name=f'verifier-receipt-and-logs-{rid}-{a}-195',id=rid*10+a,size_in_bytes=10) for a in (1,2)]}
+        def fake_run(args,**kw):
+            artifact=int(args[-1].split('/artifacts/')[1].split('/')[0])
+            if state.get('broken'):return MagicMock(returncode=0,stdout=b'not a zip')
+            return MagicMock(returncode=0,stdout=self.zipped_receipt([] if artifact==32 else [f'build: memory at {80+artifact//10}% of its cap']))
+        src=d.Sources(self.root,persist=True);f=Fake()
+        two,three='run 2 #195: build: memory at 82% of its cap','run 3 #195: build: memory at 83% of its cap'
+        def tick(listed,now=NOW):
+            state['listed']=listed
+            with patch.object(d.github_read,'api',api),patch.object(d.subprocess,'run',fake_run):
+                f.rwarnings=src.resource_warnings(now)
+            self.run_at(f)
+            return f.rwarnings
+        events=lambda:[p['event'] for p in self.sent if p.get('item')=='verifier-resource']
+        self.assertEqual(tick([run(2),run(3),short]),[two,three]);self.assertEqual(events(),['alert'])
+        # A list without the known runs, then an empty list, then the full list: no message.
+        for listed in ([short],[],[run(2),run(3),short]):self.assertEqual(tick(listed),[two,three])
+        self.assertEqual(events(),['alert'])
+        # Two empty lists in a row are a failure, as two failed reads are.
+        self.assertEqual(tick([]),[two,three])
+        with self.assertRaisesRegex(RuntimeError,'no verifier run listed'):tick([])
+        # A new attempt replaces the old answer only when it was read.
+        self.assertEqual(tick([run(3,attempt=2,status='in_progress'),short]),[two,three])
+        state['broken']=True;self.assertEqual(tick([run(3,attempt=2),short]),[two,three]);state['broken']=False
+        self.assertEqual(tick([run(3,attempt=2),short]),[two])
+        # After RESOURCE_DAYS a run ends, listed or not, and the item recovers once.
+        self.assertEqual(tick([short],NOW+timedelta(days=d.RESOURCE_DAYS)),[])
+        self.assertEqual(events(),['alert','recovered'])
+
     def test_verifier_resource_receipt_without_the_field_or_bad_zip(self):
         import io, zipfile
         from unittest.mock import MagicMock
