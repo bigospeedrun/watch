@@ -202,9 +202,10 @@ METHOD_LIMIT=timedelta(hours=24)
 # {row id: reason}: leaders that stay without our method note on purpose. Exact row ids only, so any other leader still alerts.
 _DECIDED='the row stays without our note (Nil, 2026-12-26)'
 _CREDIT_ONLY='the row has a credit note only (Lead, 2026-12-28)'
+_FORMULA_ONLY="the row note has only the author's formula (Lead, 2026-12-30)"
 _REFILE='a refile with only a tighter constant (Lead, 2026-12-29)'
 METHOD_EXEMPT={'direct-issue-435':_DECIDED,'direct-issue-436':_DECIDED,'direct-pr-450':_CREDIT_ONLY,
-               'direct-issue-451':_REFILE}
+               'direct-issue-451':_REFILE,'direct-pr-453':_FORMULA_ONLY}
 CERT_LIMIT=timedelta(hours=3)
 CERT_LINK='~/nil/bigospeedrun-site/data/crocswap_cert.py; https://github.com/bigospeedrun/site/actions/workflows/refresh-data.yml'
 METHOD_LINK='~/nil/bigospeedrun-site/data/method-notes.json (add the leader by board and row id); bigospeedrun.com/chat-knowledge.json'
