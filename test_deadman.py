@@ -73,7 +73,7 @@ class Fake:
     def remember_board(self,memory):self.board_mem=json.loads(json.dumps(memory))
     # Refresh run steps by run URL; runs from before the prove2.me import have no such step.
     steps={};p2m_state={'boards':{}};p2m_mem={}
-    def run_steps(self,run):return self.steps.get(run['html_url'],[dict(name='Refresh data through GitHub GET requests',conclusion='success')])
+    def run_steps(self,run):return self.steps.get(run['html_url'],[dict(name=n,conclusion='success') for n in ('Refresh data through GitHub GET requests',*d.POST_PLANS)])
     def prove2me_state(self):
         if isinstance(self.p2m_state,Exception):raise self.p2m_state
         return self.p2m_state
@@ -808,15 +808,28 @@ class DeadmanTests(unittest.TestCase):
         self.assertEqual(d.check(f,NOW+timedelta(hours=26))['method-note'][:2],(True,None),'another leader starts its own clock')
         self.assertEqual(f.method_mem['missing'],{'/apsp newer-leader':(NOW+timedelta(hours=26)).isoformat()})
 
-    def test_a_crash_of_the_record_post_plan_alerts_at_once(self):
-        f=Fake();url=f.runs[0]['html_url'];self.assertEqual(d.check(f,NOW)['post-plan'][:2],(True,None))
-        ok=dict(name='Refresh data through GitHub GET requests',conclusion='success')
-        for conclusion,good in [('skipped',True),('success',False),('failure',False)]:
-            f.steps={**getattr(f,'steps',{}),url:[ok,dict(name=d.POST_MARKER,conclusion=conclusion)]}
-            result=d.check(f,NOW)['post-plan'];self.assertEqual(result[0],good,conclusion)
-        self.assertIn('no record post goes out',result[1]);self.assertIn(url,result[3])
-        f.runs[0]['html_url']='https://github.com/x/runs/unreadable'
-        self.assertTrue(d.check(f,NOW)['post-plan'][0],'a run with no such step is no verdict')
+    def test_a_crash_of_the_record_post_plan_alerts_once_and_only_a_good_plan_recovers_it(self):
+        def steps(plans,marker=None):return [dict(name=n,conclusion=c) for n,c in zip(d.POST_PLANS,plans)]+([dict(name=d.POST_MARKER,conclusion=marker)] if marker else [])
+        f=Fake();newest=f.runs[0];url=newest['html_url'];link=lambda *a:setattr(f,'steps',{url:steps(*a)})
+        texts=lambda:[(m['event'],m['item']) for m in self.sent if m['item']=='post-plan']
+        self.assertEqual(self.run_at(f)['post-plan'],'ok')  # a run from before the marker step
+        link(('success','success'),'success');self.run_at(f);self.run_at(f)
+        self.assertEqual(texts(),[('alert','post-plan')])
+        problem=d.check(f,NOW)['post-plan'];self.assertIn('no record post goes out',problem[1]);self.assertIn(url,problem[3])
+        # A newer run with no verdict keeps the alert: no steps, not readable, stopped before a plan, cancelled in a plan.
+        f.runs=[dict(newest,html_url='https://github.com/x/runs/newer')]+f.runs
+        real=f.run_steps
+        def unreadable(run):
+            if run is f.runs[0]:raise RuntimeError('GitHub jobs request failed')
+            return real(run)
+        for quiet in ([],steps(('skipped','skipped'),'skipped'),steps(('success','skipped'),'skipped'),steps(('success','cancelled'),'skipped')):
+            f.steps={**f.steps,f.runs[0]['html_url']:quiet};self.assertFalse(d.check(f,NOW)['post-plan'][0],quiet);self.run_at(f)
+        f.run_steps=unreadable;self.run_at(f);f.run_steps=real
+        self.assertEqual(texts(),[('alert','post-plan')])
+        f.steps={**f.steps,f.runs[0]['html_url']:steps(('success','skipped'),'success')};self.assertIn('/newer',d.check(f,NOW)['post-plan'][3],'the Discord plan crashed and the run stopped before the X plan')
+        f.steps={**f.steps,f.runs[0]['html_url']:steps(('success','success'),'skipped')};self.run_at(f)
+        self.assertEqual(texts(),[('alert','post-plan'),('recovered','post-plan')]);self.assertNotIn('never recorded',self.sent[-1]['text'])
+        f.steps={r['html_url']:[] for r in f.runs};self.assertNotIn('post-plan',d.check(f,NOW),'no verdict in any run: the item keeps its state')
 
     def test_a_leader_without_a_note_by_decision_does_not_alert_and_the_next_leader_does(self):
         # Nil, 2026-12-26: 435 and 436 stay without our note. Lead, 2026-12-28: 450 has a credit note only.
