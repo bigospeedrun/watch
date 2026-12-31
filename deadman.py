@@ -24,6 +24,11 @@ Items:
   post-plan            the site's "Report a failed record post plan" ran in the newest refresh run that reached the plans: the
                        plan of the Discord or X record posts crashed (continue-on-error, the run stays green), so no
                        record post goes out there until it is fixed. The next good plan sends the current records (2026-12-30)
+  record-posts         a record post that did not go out: in data/discord-unsent.json or data/x-posts.json on site main an entry is
+                       failed (refused) or unknown (it can be out, or the send stopped before it) for 30 min, or a post that
+                       Discord accepted has no X entry after 6 h. Nothing sends it again, so the lead sends it by hand. Each
+                       post alerts once, with the channel, the board and the row. Entries from before POSTS_SINCE do not count.
+                       A failed GitHub read keeps the state: site-refresh and review-wait report it (Lead, 2026-12-30)
   verifier-resource    a receipt of a verifier check run (submissions.yml, verify.yml) of the last 3 days has a
                        resource_report warning: a build attempt, kernel, chain segment, audit or export at 80% or
                        more of its memory cap or of the job deadline (verifier receipt field, task c46608b8). Alerts
@@ -235,7 +240,7 @@ SOFT_STEPS={DIRECT_STEP,'Refresh public author profiles','Plan Discord record no
             'Post Discord record notifications','Plan X record notifications','Commit X reservations before sending','Post X record notifications'}
 # Items whose problem is a set of strings joined by SET_SEP: an alert lists only strings not
 # alerted yet in this failing period, and a repeated string never alerts again.
-SET_ITEMS={'watch-errors','unanswered-submissions','comment-reply','verifier-resource','evidence-source'}
+SET_ITEMS={'record-posts','watch-errors','unanswered-submissions','comment-reply','verifier-resource','evidence-source'}
 SET_SEP='\n'
 WATCH_ERRORS_LINK='~/nil/bigospeedrun-data/pivot-watch.json (errors)'
 RESOURCE_MEMORY='.git/verifier-resource.json'
@@ -490,6 +495,14 @@ class Sources:
         # the lead decides. The file is always there, so a failed read is an error, not an empty list.
         gone=[(key,e.get('submission') or {}) for key,e in sorted(raw('data/direct-submissions.json').get('entries',{}).items()) if e.get('source_gone')=='waits']
         return raw('data/review-holds.json').get('holds',[]),raw('data/claim-review.json').get('queue',[]),platypii,intake,gone
+    def post_logs(self):
+        """data/discord-unsent.json, records-posts.json and x-posts.json of site main. A missing file is a LookupError."""
+        def raw(name):
+            out=subprocess.run(['gh','api','-X','GET',f'repos/bigospeedrun/site/contents/data/{name}','-H','Accept: application/vnd.github.raw'],
+                               capture_output=True,text=True,timeout=60)
+            if out.returncode:raise LookupError(name) if 'HTTP 404' in out.stderr else RuntimeError('GitHub contents request failed')
+            return json.loads(out.stdout)
+        return raw('discord-unsent.json'),raw('records-posts.json'),raw('x-posts.json')
     def croc_cert_state(self):
         out=subprocess.run(['gh','api','-X','GET','repos/bigospeedrun/site/contents/data/crocswap-certifications.json','-H','Accept: application/vnd.github.raw'],
                            capture_output=True,text=True,timeout=60)
@@ -1063,6 +1076,42 @@ def post_plan_check(done,run_steps,results):
                               None if crashed else parse(run['created_at']),run['html_url']+' ; '+POST_LINK if crashed and run.get('html_url') else POST_LINK)
         return
 
+POSTS_SINCE=datetime(2026,12,31,tzinfo=timezone.utc)
+POSTS_WAIT=timedelta(minutes=30)  # a refresh writes the entry before it sends, so a younger one can still be on its way
+X_WAIT=timedelta(hours=6)
+POSTS_LINK='how to send it by hand: ~/nil/bigospeedrun-site/scripts/discord-records.md and x-records.md; data/discord-unsent.json, data/x-posts.json (site main)'
+
+def lost_posts(unsent,posts,x,now):
+    """One string per record post that did not go out, with no text that changes later (record-posts is a set item)."""
+    def row(key):
+        try:board,record=json.loads(key[:key.rindex(':')])[:2]
+        except Exception:return 'key '+safe_text(key,120)
+        return f'{safe_text(board,40)}, row {safe_text(record,80)}'
+    def due(at,wait):
+        try:at=parse(at)
+        except Exception:at=None
+        return at is None or at>=POSTS_SINCE and now-at>=wait
+    def when(at):
+        try:return pt(parse(at))
+        except Exception:return 'unknown time'
+    def state(entry):
+        if entry.get('status')=='failed':return 'refused'+(f" (HTTP {int(entry['code'])})" if entry.get('code') else f" ({safe_text(entry.get('reason'),60)})")
+        if str(entry.get('reason')).startswith('reserved before'):return 'no result saved (the send step stopped, or its log was not saved), it can be out: look first'
+        return f"outcome unknown ({safe_text(entry.get('reason'),60)}), it can be out: look first"
+    accepted={p['key'] for p in posts}
+    found=[f"Discord: {row(k)}: {state(e)}, {when(e.get('at'))}; X did not get it either" for k,e in unsent.items() if k not in accepted and due(e.get('at'),POSTS_WAIT)]
+    found+=[f"X: {row(k)}: {state(e)}, {when(e.get('at'))}" for k,e in x.items() if e.get('status') in ('failed','unknown') and due(e.get('at'),POSTS_WAIT)]
+    found+=[f"X: {row(p['key'])}: on Discord since {when(p.get('posted_at'))}, still not on X; each refresh tries it (credits, rate limit or X error, see the step log)"
+            for p in posts if p['key'] not in x and not p.get('deleted_at') and due(p.get('posted_at'),X_WAIT)]
+    return sorted(set(found))
+
+def record_posts_check(src,now,results):
+    try:found=lost_posts(*src.post_logs(),now)
+    except (RuntimeError,subprocess.TimeoutExpired):return
+    except Exception as error:
+        results['record-posts']=(False,'cannot read the record post logs of the site: '+type(error).__name__,None,POSTS_LINK);return
+    results['record-posts']=(not found,SET_SEP.join(found) or None,None if found else now,POSTS_LINK)
+
 def prove2me_check(src,latest,results):
     memory=src.prove2me_memory();link=(latest or {}).get('html_url') or 'https://github.com/bigospeedrun/site/actions/workflows/refresh-data.yml'
     try:
@@ -1186,6 +1235,7 @@ def check(src,now,to_time=systemd_time):
         except Exception as error:
             results['direct-import']=(False,'cannot read the direct step of the refresh runs: '+type(error).__name__,None,DIRECT_LINK)
         post_plan_check(done,run_steps,results)
+    record_posts_check(src,now,results)
     prove2me_check(src,latest,results)
     review_check(src,latest,results,now)
     parity_check(src,now,results)

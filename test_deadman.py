@@ -27,6 +27,10 @@ class Fake:
     installed=False;digest_ok=None;stalled=();pending=[]
     def pending_candidates(self):return list(self.pending)
     def stalled_sources(self):return list(self.stalled)
+    posts=({},[],{})
+    def post_logs(self):
+        if isinstance(self.posts,Exception):raise self.posts
+        return json.loads(json.dumps(self.posts))
     rwarnings=[]
     def resource_warnings(self,now):
         if isinstance(self.rwarnings,Exception):raise self.rwarnings
@@ -152,7 +156,7 @@ class DeadmanTests(unittest.TestCase):
 
     def test_all_healthy_sends_nothing(self):
         report=self.run_at(Fake())
-        self.assertEqual(set(report),{'watch-cycle','post-plan','candidate-review','discord-intake','problem-selection','site-refresh','verifier-submissions','chatbot-gap-review','watch-sources','watch-errors','vps-deploy','vps-board','race-parity','method-note','croc-certifications','stale-issues','unanswered-submissions','direct-import','verifier-resource'})
+        self.assertEqual(set(report),{'watch-cycle','post-plan','record-posts','candidate-review','discord-intake','problem-selection','site-refresh','verifier-submissions','chatbot-gap-review','watch-sources','watch-errors','vps-deploy','vps-board','race-parity','method-note','croc-certifications','stale-issues','unanswered-submissions','direct-import','verifier-resource'})
         self.assertTrue(all(v=='ok' for v in report.values()));self.assertEqual(self.sent,[])
 
     def test_each_simulated_stale_or_failed_state_is_caught(self):
@@ -830,6 +834,31 @@ class DeadmanTests(unittest.TestCase):
         f.steps={**f.steps,f.runs[0]['html_url']:steps(('success','success'),'skipped')};self.run_at(f)
         self.assertEqual(texts(),[('alert','post-plan'),('recovered','post-plan')]);self.assertNotIn('never recorded',self.sent[-1]['text'])
         f.steps={r['html_url']:[] for r in f.runs};self.assertNotIn('post-plan',d.check(f,NOW),'no verdict in any run: the item keeps its state')
+
+    def test_each_record_post_that_did_not_go_out_alerts_once_with_its_channel_board_and_row(self):
+        now=datetime(2027,1,2,12,tzinfo=timezone.utc);at=lambda hours:(now-timedelta(hours=hours)).isoformat().replace('+00:00','Z')
+        key=lambda row,board='exact-dft':json.dumps([board,row,'1/2','attained'],separators=(',',':'))+':lean'
+        entry=lambda status,hours,reason='refused',**more:dict(status=status,at=at(hours),reason=reason,text='secret-free text',**more)
+        posted=lambda k,hours,**more:dict(key=k,text='t',posted_at=at(hours),**more)
+        lost=lambda *logs:d.lost_posts(*logs,now)
+        # Not yet: a send that can still run, and an X post that waits less than 6 h. Never: accepted, deleted, skipped, before POSTS_SINCE.
+        self.assertEqual(lost({key('young'):entry('unknown',.4,'reserved before send'),key('in'):entry('unknown',3)},[posted(key('in'),3),posted(key('gone'),9,deleted_at=at(8))],
+                              {key('skip'):entry('skipped',9),key('done'):entry('posted',9),key('old'):entry('failed',72,code=403)}),[])
+        logs=({key('a'):entry('failed',1,code=404),key('b','other-catalan'):entry('unknown',1,'server error',code=500),key('c'):entry('unknown',1,'reserved before send')},[posted(key('w'),7)],
+              {key('d'):entry('failed',1,reason=None,code=403),key('e'):entry('unknown',1,'request outcome unknown')})
+        found=lost(*logs);self.assertEqual(len(found),6)
+        for part in ('Discord: exact-dft, row a: refused (HTTP 404), Sat Jan 2, 3:00 AM PT; X did not get it either','Discord: other-catalan, row b: outcome unknown (server error), it can be out: look first',
+                     'Discord: exact-dft, row c: no result saved (the send step stopped, or its log was not saved), it can be out: look first','X: exact-dft, row d: refused (HTTP 403)','X: exact-dft, row e: outcome unknown','X: exact-dft, row w: on Discord since'):
+            self.assertEqual(sum(part in x for x in found),1,part)
+        self.assertEqual(found,d.lost_posts(*logs,now+timedelta(hours=1)),'the strings do not change with the time')
+        self.assertEqual(len(lost({'no key':dict(status='failed')},[],{})),1,'an entry that cannot be read still alerts')
+        f=Fake(now);f.posts=logs;texts=lambda:[m for m in self.sent if m['item']=='record-posts']
+        d.run(f,self.send,self.root,now);d.run(f,self.send,self.root,now);self.assertEqual(len(texts()),1);self.assertIn('6 new',texts()[0]['text'])
+        f.posts=RuntimeError('GitHub contents request failed');self.assertNotIn('record-posts',d.check(f,now),'a failed read keeps the state')
+        f.posts=LookupError('discord-unsent.json');self.assertIn('cannot read',d.check(f,now)['record-posts'][1])
+        logs[0][key('new')]=entry('failed',1,code=400);f.posts=logs;d.run(f,self.send,self.root,now)
+        self.assertIn('1 new',texts()[-1]['text']);self.assertIn('row new',texts()[-1]['text'])
+        f.posts=({},[],{});d.run(f,self.send,self.root,now);self.assertEqual([m['event'] for m in texts()],['alert','alert','recovered'])
 
     def test_a_leader_without_a_note_by_decision_does_not_alert_and_the_next_leader_does(self):
         # Nil, 2026-12-26: 435 and 436 stay without our note. Lead, 2026-12-28: 450 has a credit note only.
