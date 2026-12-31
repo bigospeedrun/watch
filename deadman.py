@@ -21,6 +21,9 @@ Items:
                        alert quotes the step's "previous bundle retained" line (for a known submission
                        that GitHub no longer lists, the key to retire). Lead, 2026-10-22, after an empty
                        issue list dropped 13 rows
+  post-plan            the site's "Report a failed record post plan" ran in the newest completed refresh run: the
+                       plan of the Discord or X record posts crashed (continue-on-error, the run stays green), so no
+                       record post goes out there until it is fixed. The next good plan sends the current records (2026-12-30)
   verifier-resource    a receipt of a verifier check run (submissions.yml, verify.yml) of the last 3 days has a
                        resource_report warning: a build attempt, kernel, chain segment, audit or export at 80% or
                        more of its memory cap or of the job deadline (verifier receipt field, task c46608b8). Alerts
@@ -1042,6 +1045,18 @@ def direct_check(src,now,done,run_steps,results):
     else:
         results['direct-import']=(True,None,good,DIRECT_LINK)
 
+POST_MARKER='Report a failed record post plan'
+POST_LINK='~/nil/bigospeedrun-notes/record-post-plan-crash.md; https://github.com/bigospeedrun/site/actions/workflows/refresh-data.yml'
+
+def post_plan_check(src,latest,results):
+    """post-plan: the site's marker step after a crash of the record post plan. A run with no steps, or whose steps cannot be
+    read, is no verdict here (direct-import alerts when no run can be read); a run from before the marker has none."""
+    try:steps={s['name']:s for s in src.run_steps(latest)} if latest else {}
+    except Exception:steps={}
+    crashed=steps.get(POST_MARKER,{}).get('conclusion') not in (None,'skipped')
+    results['post-plan']=(not crashed,'the plan of the record posts crashed in the newest refresh run: no record post goes out until it is fixed (the step log says if it is Discord or X)' if crashed else None,None,
+                          latest.get('html_url')+' ; '+POST_LINK if crashed and latest.get('html_url') else POST_LINK)
+
 def prove2me_check(src,latest,results):
     memory=src.prove2me_memory();link=(latest or {}).get('html_url') or 'https://github.com/bigospeedrun/site/actions/workflows/refresh-data.yml'
     try:
@@ -1164,6 +1179,7 @@ def check(src,now,to_time=systemd_time):
         try:direct_check(src,now,done,run_steps,results)
         except Exception as error:
             results['direct-import']=(False,'cannot read the direct step of the refresh runs: '+type(error).__name__,None,DIRECT_LINK)
+    post_plan_check(src,latest,results)
     prove2me_check(src,latest,results)
     review_check(src,latest,results,now)
     parity_check(src,now,results)

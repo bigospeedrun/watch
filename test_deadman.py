@@ -152,7 +152,7 @@ class DeadmanTests(unittest.TestCase):
 
     def test_all_healthy_sends_nothing(self):
         report=self.run_at(Fake())
-        self.assertEqual(set(report),{'watch-cycle','candidate-review','discord-intake','problem-selection','site-refresh','verifier-submissions','chatbot-gap-review','watch-sources','watch-errors','vps-deploy','vps-board','race-parity','method-note','croc-certifications','stale-issues','unanswered-submissions','direct-import','verifier-resource'})
+        self.assertEqual(set(report),{'watch-cycle','post-plan','candidate-review','discord-intake','problem-selection','site-refresh','verifier-submissions','chatbot-gap-review','watch-sources','watch-errors','vps-deploy','vps-board','race-parity','method-note','croc-certifications','stale-issues','unanswered-submissions','direct-import','verifier-resource'})
         self.assertTrue(all(v=='ok' for v in report.values()));self.assertEqual(self.sent,[])
 
     def test_each_simulated_stale_or_failed_state_is_caught(self):
@@ -807,6 +807,16 @@ class DeadmanTests(unittest.TestCase):
         f.leaders=[('/exact-dft','direct-pr-41',True),('/apsp','newer-leader',False)]
         self.assertEqual(d.check(f,NOW+timedelta(hours=26))['method-note'][:2],(True,None),'another leader starts its own clock')
         self.assertEqual(f.method_mem['missing'],{'/apsp newer-leader':(NOW+timedelta(hours=26)).isoformat()})
+
+    def test_a_crash_of_the_record_post_plan_alerts_at_once(self):
+        f=Fake();url=f.runs[0]['html_url'];self.assertEqual(d.check(f,NOW)['post-plan'][:2],(True,None))
+        ok=dict(name='Refresh data through GitHub GET requests',conclusion='success')
+        for conclusion,good in [('skipped',True),('success',False),('failure',False)]:
+            f.steps={**getattr(f,'steps',{}),url:[ok,dict(name=d.POST_MARKER,conclusion=conclusion)]}
+            result=d.check(f,NOW)['post-plan'];self.assertEqual(result[0],good,conclusion)
+        self.assertIn('no record post goes out',result[1]);self.assertIn(url,result[3])
+        f.runs[0]['html_url']='https://github.com/x/runs/unreadable'
+        self.assertTrue(d.check(f,NOW)['post-plan'][0],'a run with no such step is no verdict')
 
     def test_a_leader_without_a_note_by_decision_does_not_alert_and_the_next_leader_does(self):
         # Nil, 2026-12-26: 435 and 436 stay without our note. Lead, 2026-12-28: 450 has a credit note only.
