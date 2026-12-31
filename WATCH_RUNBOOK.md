@@ -264,8 +264,10 @@ delete `total` from the state file. `python3 pwn_watch.py --dry-run` reads only.
 
 ### Finished work trees in /tmp (Lead, 2026-12-26, task a0fb60bf)
 
-`tmp_prune.py` runs every day at 4:52 AM PT from `bigospeedrun-tmp-prune.timer`. It deletes a git tree in `/tmp/ops-*`, `/tmp/rev-*` or
-`/tmp/dp-*` only when it is clean, has no unpushed commit, is not in use by a process, and did not change for 3 days. The journal
+`tmp_prune.py` runs every day at 4:52 AM PT from `bigospeedrun-tmp-prune.timer`. It deletes a git tree in `/tmp` whose folder has
+a name of ours (`NAMES` in the script: `ops-*`, `rev-*`, `dp-*`, `dftkey-*`, `n327`, `sub339`, `ver-swap2`) only when it is clean, each
+commit is pushed or has a ref that stays (`git update-ref refs/keep/NAME HEAD` in a work tree), no process uses it, and it did not change
+for 1 day. The journal
 lists each tree that stays, with the reason and the size: `journalctl --user -u bigospeedrun-tmp-prune.service`. `python3 tmp_prune.py`
 prints what it would do; `--delete` works only from the systemd unit, because an agent session cannot see the processes of other
 agents. Loose files and directories without git stay (they age out of /tmp after 10 days). To keep a work tree, run `git worktree lock`.

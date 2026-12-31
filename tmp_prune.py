@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """Delete finished BOS work trees in /tmp (Lead, task a0fb60bf: they grew from 3 to 24 GB in a week).
 
-Runs every day from the systemd user timer bigospeedrun-tmp-prune.timer. It looks at /tmp/ops-*, /tmp/rev-* and
-/tmp/dp-*: the directory itself when it is a git tree, else the git trees directly inside it. It deletes a tree only
-when all of this is true, and lists every other one with the reason and the size:
+Runs every day from the systemd user timer bigospeedrun-tmp-prune.timer. It looks at the directories in /tmp with a name of ours
+(NAMES; w1-* is not ours, it belongs to Wall Game): the directory itself when it is a git tree, else the git trees directly inside
+it. It deletes a tree only when all of this is true, and lists every other one with the reason and the size:
   - it is a work tree of ~/nil/bigospeedrun-*, or a clone of such a folder or of a GitHub repository (we clone the
     repositories of submissions). Never one of nmamano/*: those projects belong to other rooms of the office;
-  - nothing in it changed for MIN_AGE (3 days): the newest mtime or ctime of all its files and directories;
+  - nothing in it changed for MIN_AGE (1 day): the newest mtime or ctime of all its files and directories;
   - it is clean: no change, no untracked file, no ignored file except build output (REGROWS), no merge or rebase
     in progress. An untracked symlink is no content (node_modules), so it does not count;
-  - it has no unpushed commit: each commit is on a remote branch, or origin/main has the same patch (bos-safe-push.sh
-    cherry-picks, so the pushed commit has another id). In a clone this covers all branches and the stash;
+  - it has no commit that git could lose: each commit is on a remote branch, or origin/main has the same patch (bos-safe-push.sh
+    cherry-picks, so the pushed commit has another id). In a work tree a branch, a tag or refs/keep/* of the repository is enough,
+    because they stay when the tree goes. In a clone they go too, so there all branches and the stash must be pushed;
   - no process uses it: no working directory, open file, mapped file or command line in it.
 Two limits: a commit that is only in the reflog (amended, or left with a checkout) does not keep a tree; the repository of a work
 tree still has the object until git gc, a deleted clone does not. And everything in a REGROWS directory counts as build output,
@@ -37,8 +38,9 @@ ROOT = Path(__file__).resolve().parent
 STATE = 'tmp-prune.local.json'
 BASE = Path('/tmp')
 REPOS = Path.home() / 'nil'
-PREFIXES = ('ops-', 'rev-', 'dp-')
-MIN_AGE = 3 * 86400
+# n327, sub339: the number of a verifier issue. Every room writes to /tmp, so a new name needs an exact pattern.
+NAMES = re.compile(r'(?:ops|rev|dp|dftkey)-.+|(?:n|sub)[0-9]{3,4}(?:-.+)?|ver-swap[0-9]+[a-z]?')
+MIN_AGE = 86400
 REGROWS = {'node_modules', 'dist', '.astro', '__pycache__', '.lake', '.venv', '.refresh-venv', '.refresh-dist', '.refresh-previous'}
 IN_PROGRESS = ('rebase-merge', 'rebase-apply', 'MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD', 'BISECT_LOG')
 ORIGIN = re.compile(r'(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)(?!nmamano/)[A-Za-z0-9-]+/[A-Za-z0-9._-]+/?', re.I)
@@ -70,7 +72,7 @@ def own_directory(path):
 def candidates(base):
     """(git trees, directories without one)."""
     trees, loose = [], []
-    for path in sorted(p for p in base.iterdir() if p.name.startswith(PREFIXES)):
+    for path in sorted(p for p in base.iterdir() if NAMES.fullmatch(p.name)):
         if not own_directory(path):
             continue
         found = [path] if os.path.lexists(path / '.git') else \
@@ -151,7 +153,8 @@ def links_or_skip(tree):
 
 
 def pushed_or_skip(tree, clone):
-    head = set(git(tree, 'rev-list', 'HEAD', '--not', '--remotes').split())
+    kept = [] if clone else ['--branches', '--tags', '--glob=refs/keep/*']  # not --all: that includes HEAD itself
+    head = set(git(tree, 'rev-list', 'HEAD', '--not', '--remotes', *kept).split())
     if clone:
         if set(git(tree, 'rev-list', '--all', '--not', '--remotes').split()) - head:
             raise Skip('unpushed commit on a branch or in the stash, or on a tag')

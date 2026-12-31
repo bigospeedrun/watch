@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 import tmp_prune as tp
 
-LATER = 4 * 86400
+LATER = 2 * 86400
 
 
 def sh(cwd, *args):
@@ -95,7 +95,7 @@ class TmpPruneTest(unittest.TestCase):
 
     def test_a_young_tree_stays_also_when_only_one_deep_file_is_new(self):
         tree = self.worktree()
-        self.stays(tree, 'changed 2.0 days ago', after=2 * 86400)
+        self.stays(tree, 'changed 0.9 days ago', after=0.9 * 86400)
         (tree / 'dist' / 'deep').mkdir(parents=True)
         future = time.time() + LATER - 3600
         (tree / 'dist' / 'deep' / 'x').write_text('')
@@ -131,6 +131,31 @@ class TmpPruneTest(unittest.TestCase):
         self.stays(tree, 'unpushed commit')  # on the local main only
         sh(self.main, 'push', '-q')
         self.assertEqual(len(self.go()['deleted']), 1)
+
+    def test_a_ref_of_the_repository_keeps_the_commit_so_its_work_tree_goes(self):
+        for name, ref in (('dp-keep', 'refs/keep/dp-keep'), ('dp-branch', 'refs/heads/side'), ('dp-tag', 'refs/tags/t1')):
+            tree = self.worktree(name)
+            self.commit(tree, 'b.txt', name)
+            self.stays(tree, 'unpushed commit')
+            commit = sh(tree, 'rev-parse', 'HEAD').strip()
+            sh(self.main, 'update-ref', ref, commit)
+            self.commit(tree, 'c.txt', name)
+            self.stays(tree, 'unpushed commit')  # the ref does not hold the newest commit
+            sh(tree, 'checkout', '-q', commit)
+            self.assertEqual([r['path'] for r in self.go()['deleted']], [str(tree)])
+            self.assertEqual(sh(self.main, 'rev-parse', ref).strip(), commit)
+
+    def test_a_ref_in_a_clone_does_not_keep_its_commit(self):
+        tree = self.clone()
+        self.commit(tree, 'b.txt', 'two')
+        sh(tree, 'update-ref', 'refs/keep/x', 'HEAD')
+        self.stays(tree, 'unpushed commit')
+
+    def test_only_names_of_ours_are_read(self):
+        ours = ['ops-a', 'rev-454', 'dp-444', 'dftkey-star-site', 'n327', 'n321-fix', 'sub339', 'ver-swap2a']
+        for name in ours + ['w1-dberr', 'n5', 'notes', 'n327x', 'sub', 'subs339', 'ver-1.2', 'nmamano-site', 'ops-']:
+            (self.base / name).mkdir()
+        self.assertEqual(sorted(p.name for p in tp.candidates(self.base)[1]), sorted(ours))
 
     def test_an_unpushed_merge_stays(self):
         tree = self.worktree()

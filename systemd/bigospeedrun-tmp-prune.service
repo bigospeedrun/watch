@@ -1,5 +1,5 @@
 [Unit]
-Description=Big O Speedrun: delete finished work trees in /tmp (ops-*, rev-*, dp-*; clean, pushed, unused, older than 3 days)
+Description=Big O Speedrun: delete finished work trees in /tmp (names in tmp_prune.py; clean, each commit pushed or with a ref, unused, older than 1 day)
 
 [Service]
 Type=oneshot
