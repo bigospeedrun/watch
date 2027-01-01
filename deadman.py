@@ -82,8 +82,8 @@ Items:
                        then on a run without the step alerts. A run listed with no steps at
                        all (a GitHub read lag) is no verdict; the third such check in a row
                        alerts
-  croc-certifications  data/crocswap-certifications.json on main (what CrocSwap main certifies; the site gives a CrocSwap PR row
-                       Human Verified only then) has no read_error older than 3 h. The refresh sets read_error when its
+  croc-certifications  data/crocswap-certifications.json on main (what CrocSwap main certifies; the site shows "reviewed by
+                       CrocSwap" on a Claimed row only then) has no read_error older than 3 h. The refresh sets read_error when its
                        read of the CrocSwap history fails and keeps the stored file, so new certifications stay unapplied
                        (Lead, 2026-10-30)
   review-wait          nothing waits for the lead in data/review-holds.json (implausible
