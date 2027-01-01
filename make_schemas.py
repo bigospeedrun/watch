@@ -23,5 +23,5 @@ for key in ['submission_url','rules_url','agents_url']:
  registry['properties']['repositories']['items']['properties'][key]={'type':['string','null'],'format':'uri'}
 save('schemas/registry-v1.json',registry)
 meta=problem['properties']['record_metadata']['additionalProperties']['properties']
-meta.update(publication_year={'type':'integer','minimum':1,'maximum':2026},publication_date_precision={'type':'string'},publication_source_url=url,comparison_key=str_,upstream_tier={'enum':['verified','certified-conditional','claimed']},site_tier={'enum':['verified','certified-conditional','claimed']})
+meta.update(publication_year={'type':'integer','minimum':1,'maximum':2100},publication_date_precision={'type':'string'},publication_source_url=url,comparison_key=str_,upstream_tier={'enum':['verified','certified-conditional','claimed']},site_tier={'enum':['verified','certified-conditional','claimed']})
 save('schemas/problem-v1.json',problem)
