@@ -864,7 +864,8 @@ class DeadmanTests(unittest.TestCase):
         # Nil, 2026-12-26: 435 and 436 stay without our note. Lead, 2026-12-28: 450 has a credit note only.
         # Lead, 2026-12-29: 451 is a refile of 435 with only a tighter constant.
         # Lead, 2026-12-30: the note of 453 has only the author's formula.
-        self.assertEqual(set(d.METHOD_EXEMPT),{'direct-issue-435','direct-issue-436','direct-pr-450','direct-issue-451','direct-pr-453'})
+        # Lead, 2026-12-31: the credits and notice files of 468 do not describe the method.
+        self.assertEqual(set(d.METHOD_EXEMPT),{'direct-issue-435','direct-issue-436','direct-pr-450','direct-issue-451','direct-pr-453','direct-issue-468'})
         f=Fake();f.leaders=[('/subset-sum','direct-issue-435',False),('/3sum','direct-issue-436',False)]
         f.method_mem={'missing':{'/subset-sum direct-issue-435':iso(48)},'last_ok':False,'last_problem':'old'}
         self.assertEqual(d.check(f,NOW)['method-note'][:2],(True,None))
