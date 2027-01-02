@@ -93,7 +93,7 @@ class Fake:
     def remember_board(self,memory):self.board_mem=json.loads(json.dumps(memory))
     # Refresh run steps by run URL; runs from before the prove2.me import have no such step.
     steps={};p2m_state={'boards':{}};p2m_mem={}
-    def run_steps(self,run):return self.steps.get(run['html_url'],[dict(name=n,conclusion='success') for n in ('Refresh data through GitHub GET requests',*d.POST_PLANS)])
+    def run_steps(self,run):return self.steps.get(run['html_url'],[dict(name=n,conclusion='success') for n in ('Refresh data through GitHub GET requests',d.DIRECT_STEP,*d.POST_PLANS)])
     def prove2me_state(self):
         if isinstance(self.p2m_state,Exception):raise self.p2m_state
         return self.p2m_state
@@ -339,6 +339,25 @@ class DeadmanTests(unittest.TestCase):
         unreadable.update({'https://github.com/x/runs/6','https://github.com/x/runs/5','https://github.com/x/runs/4','https://github.com/x/runs/3'})
         self.assertEqual(d.check(f,NOW)['direct-import'][1],'cannot read the direct step of the refresh runs: RuntimeError')
 
+    def test_direct_import_alerts_when_no_run_lists_the_direct_step(self):
+        # Reviewer, 2026-11-11: after a rename of the step in the site workflow the check stayed OK for ever.
+        ok=dict(name='Refresh data through GitHub GET requests',conclusion='success');step=lambda c:dict(name=d.DIRECT_STEP,conclusion=c)
+        def item(*steps):
+            f=Fake();f.direct_reason=lambda run:None
+            f.runs=[dict(status='completed',conclusion='success',created_at=iso(i+0.2),html_url=f'https://github.com/x/runs/{9-i}',id=9-i) for i in range(len(steps))]
+            f.steps={r['html_url']:s for r,s in zip(f.runs,steps)}
+            return d.check(f,NOW)['direct-import']
+        renamed=[ok,dict(name='Refresh direct submissions',conclusion='success')]
+        good,problem,_,link=item(*[renamed]*6)
+        self.assertEqual((good,link),(False,'https://github.com/x/runs/9'));self.assertIn('direct step not found',problem)
+        self.assertFalse(item([],renamed,[],renamed)[0])
+        # An older run that lists it, one run only, and runs that GitHub lists with no steps are no alert.
+        self.assertTrue(item(renamed,renamed,[ok,step('success')])[0])
+        self.assertTrue(item(renamed)[0]);self.assertTrue(item([],[],renamed)[0]);self.assertTrue(item([],[])[0])
+        # A skipped step is neither a pass nor a failure: it does not end a streak, and the older pass counts.
+        self.assertFalse(item([ok,step('failure')],[ok,step('skipped')],[ok,step('failure')],[ok,step('success')])[0])
+        self.assertTrue(item([ok,step('skipped')],[ok,step('success')])[0])
+
     def test_candidates_wait_at_most_6_hours_for_the_review_session(self):
         f=Fake();self.assertEqual(self.failing(f),set())
         f.pending=[NOW-timedelta(hours=5.9),NOW-timedelta(hours=1)];self.assertEqual(self.failing(f),set())
@@ -420,7 +439,7 @@ class DeadmanTests(unittest.TestCase):
         f.comments=OSError('x');self.assertEqual(self.failing(f),{'comment-reply'})
 
     def p2m_run(self,f,url,import_ok=True,fail_step=None,other_failure=False):
-        steps=[dict(name='Validate refreshed bundle',conclusion='failure' if other_failure else 'success'),
+        steps=[dict(name=d.DIRECT_STEP,conclusion='success'),dict(name='Validate refreshed bundle',conclusion='failure' if other_failure else 'success'),
                dict(name=d.PROVE2ME_STEP,conclusion='success' if import_ok else 'failure'),
                dict(name=d.PROVE2ME_FAIL_STEP,conclusion=fail_step or ('skipped' if import_ok else 'failure'))]
         f.steps=dict(f.steps,**{url:steps})

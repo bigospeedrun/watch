@@ -16,10 +16,12 @@ already sent and the comments still without a reply; the dead-man items comment-
 reply.
 
 Hand-ack (Lead, 2026-11-02): when the lead decides that a comment needs no reply (for example the author's own close,
-refile or description note), an agent marks its entry in tracked by hand, never with a GitHub comment: replied=true,
-plus no_reply_needed with the reason and date ("Lead, 2026-11-02: the author's own close note; no reply"). Edit the file
-between two timer runs (it is rewritten whole). This watch never sets replied back to false and keeps the extra
-field, so the comment-reply item stays quiet for that entry until it ages out (KEEP).
+refile or description note), an agent marks its entry in tracked, never with a GitHub comment: replied=true,
+plus no_reply_needed with the reason and date ("Lead, 2026-11-02: the author's own close note; no reply"). Use
+  python3 comment_watch.py --ack ic:verifier:COMMENT_ID "Lead, DATE: REASON; no reply needed"
+and never edit the file: a timer run rewrites it whole, so an edit made while a run was reading GitHub was lost
+(2026-12-06). A run and an ack hold the same lock (LOCK), so the ack waits for the run. This watch never sets replied
+back to false and keeps the extra field, so the comment-reply item stays quiet for that entry until it ages out (KEEP).
 
 Guard (Lead, 2026-11-02, after a verifier#94 reply that had no agent line and that Nil found before we did):
 a comment by OWN that is not signed as an agent alerts at once, in its own message. Signed means the first line
@@ -38,8 +40,11 @@ covers it. So is a verifier PR whose changed files are all under submissions/ (L
 PR is tracked for a reply as on any item. An item opened by OWN is not checked for an agent line.
 """
 import argparse
+import contextlib
+import fcntl
 import json
 import re
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -53,6 +58,8 @@ ORG = 'bigospeedrun'
 REPOS = ('site', 'verifier', 'board', 'watch')
 OWN = {'nmamano'}
 STATE = 'comment-watch.local.json'
+LOCK = 'comment-watch.local.lock'  # held from the read of STATE to its write
+LOCK_WAIT = 300  # seconds; a run takes about 10
 OVERLAP = timedelta(minutes=10)  # a comment is created before an edit, a clock or a page can lag
 KEEP = timedelta(days=14)
 TEXT = 200
@@ -256,8 +263,46 @@ def chunks(entries, limit=CHUNK):
     return digest_size.chunks(entries, limit - HEADER_COST)
 
 
-def run(notify, root=None, dry_run=False, now=None, read=events, label=item_label, count=agent_replies):
+@contextlib.contextmanager
+def locked(root, wait=LOCK_WAIT):
+    with (root / LOCK).open('w') as lock:
+        end = time.monotonic() + wait
+        while True:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.monotonic() >= end:
+                    raise
+                time.sleep(0.1)
+        yield
+
+
+def ack(key, reason, root=None, wait=LOCK_WAIT):
+    """Mark one tracked comment as "no reply needed". Returns its entry."""
     root = root or ROOT
+    reason = clean(reason)
+    if not reason:
+        raise ValueError('the reason is empty')
+    path = root / STATE
+    with locked(root, wait):
+        state = json.loads(path.read_text()) if path.exists() else {}
+        entry = state.get('tracked', {}).get(key)
+        if entry is None:
+            raise ValueError(f'{key} is not tracked: the watch runs every 10 minutes, or the key is wrong (ic:REPO:COMMENT_ID)')
+        entry.update(replied=True, no_reply_needed=reason)
+        save(path, state)
+    return entry
+
+
+def run(notify, root=None, dry_run=False, **options):
+    root = root or ROOT
+    # A dry run writes nothing, so it needs no lock.
+    with contextlib.nullcontext() if dry_run else locked(root):
+        return run_locked(notify, root, dry_run, **options)
+
+
+def run_locked(notify, root, dry_run, now=None, read=events, label=item_label, count=agent_replies):
     now = now or datetime.now(timezone.utc)
     path = root / STATE
     state = json.loads(path.read_text()) if path.exists() else None
@@ -357,7 +402,16 @@ def save(path, value):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--dry-run', action='store_true', help='read GitHub; send and write nothing')
+    parser.add_argument('--ack', nargs=2, metavar=('KEY', 'REASON'), help='mark a tracked comment as "no reply needed" (key: ic:REPO:COMMENT_ID)')
     args = parser.parse_args()
+    if args.ack:
+        try:
+            print(json.dumps(ack(*args.ack, wait=90)))  # under the 120 s limit of an agent's shell tool
+        except ValueError as error:
+            raise SystemExit(str(error))
+        except BlockingIOError:
+            raise SystemExit('a run of the watch holds the lock: nothing is marked, try again')
+        return
 
     def notify(text, identity):
         from deadman import webhook_send

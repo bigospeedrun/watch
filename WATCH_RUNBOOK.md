@@ -29,9 +29,9 @@ when there is no new research lead, and before watch tests or network work can
 stop the cycle. Use GitHub GET requests only; do not dispatch or rerun workflows.
 
 ```bash
-cd "$(git rev-parse --show-toplevel)"
+cd ~/nil/bigospeedrun-data
 gh run list --repo bigospeedrun/site --workflow refresh-data.yml --limit 100 \
-  --json databaseId,workflowName,status,conclusion,createdAt,updatedAt,url,attempt > .git/refresh-runs.json
+  --json databaseId,workflowName,status,conclusion,createdAt,updatedAt,url,attempt > ~/nil/bigospeedrun-data/.git/refresh-runs.json
 python3 - <<'PYCODE'
 import json
 from pathlib import Path
@@ -50,7 +50,7 @@ A pending newest run is not a pass; the next cycle checks its result. For exampl
 ID and attempt printed above:
 
 ```bash
-gh run view RUN_ID --repo bigospeedrun/site --attempt ATTEMPT --log-failed > .git/refresh-failure-RUN_ID-ATTEMPT.log
+gh run view RUN_ID --repo bigospeedrun/site --attempt ATTEMPT --log-failed > ~/nil/bigospeedrun-data/.git/refresh-failure-RUN_ID-ATTEMPT.log
 ```
 
 Read the failing step and exact error. Send Lead one short message through the
@@ -92,7 +92,7 @@ First check whether the timer cycle is running or passed. The cycle passed when 
 `.git/cycle-last-ok.json` is later than `.git/cycle-started.txt`.
 
 ```bash
-cd "$(git rev-parse --show-toplevel)"
+cd ~/nil/bigospeedrun-data
 systemctl --user show -p ActiveState --value bos-watch-cycle; cat .git/cycle-started.txt; python3 -c "import json;print(json.load(open('.git/cycle-last-ok.json'))['cycle'])"; date -u +%Y-%m-%dT%H:%M:%SZ
 ```
 
@@ -320,7 +320,9 @@ as the reply to every earlier comment on the same item. The first run starts at 
 still without a reply, never the text. A repository that cannot be read keeps the cursor, so its comments
 come next time; a failed webhook leaves the comments unsent for the next run. Dead-man items (hourly):
 `comment-watch` (last good pass < 30 min) and `comment-reply` (a human comment without a maintainer reply
-for 2 hours; one alert per comment). `python3 comment_watch.py --dry-run` reads only. Install: copy
+for 2 hours; one alert per comment). `python3 comment_watch.py --dry-run` reads only. When the Lead decides that a comment
+needs no reply: `python3 comment_watch.py --ack ic:REPO:COMMENT_ID "Lead, DATE: REASON; no reply needed"`. Never edit the state
+file by hand: a timer run can write over the edit. Install: copy
 `systemd/bigospeedrun-comment-watch.{service,timer}` to `~/.config/systemd/user/`, then
 `systemctl --user daemon-reload && systemctl --user enable --now bigospeedrun-comment-watch.timer`.
 

@@ -2,6 +2,7 @@ import atexit
 import json
 import shutil
 import tempfile
+import threading
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -338,6 +339,50 @@ class CommentWatchTests(unittest.TestCase):
         w.events['verifier'] = [event(1, at=2)]
         result = w.run(T0 + timedelta(minutes=10), dry_run=True)
         self.assertEqual((result['new'], w.alerts, (w.root / c.STATE).read_text()), (1, [], before))
+
+    def test_an_ack_during_a_run_waits_for_it_and_both_changes_stay(self):
+        # 2026-12-06: a hand-ack made while the timer run had read the file was written over by that run.
+        w = Watch()
+        w.run(T0)
+        w.events['verifier'] = [event(1, at=2)]
+        w.run(T0 + timedelta(minutes=10))
+        w.events['verifier'].append(event(2, at=12))
+        done, waited = threading.Event(), []
+
+        def ack():
+            c.ack('ic:verifier:1', 'Lead, 2026-12-06: own close note; no reply needed', w.root)
+            done.set()
+        thread = threading.Thread(target=ack)
+        plain = w.read
+
+        def read(repo, since):
+            if not thread.ident:
+                thread.start()  # the run has read the state file at this point
+                waited.append(done.wait(0.3))
+            return plain(repo, since)
+        w.read = read
+        w.run(T0 + timedelta(minutes=20))
+        thread.join(10)
+        self.assertEqual((waited, done.is_set()), ([False], True), 'the ack waits for the run, then it is made')
+        state = w.state()
+        self.assertEqual({k: (v['replied'], v.get('no_reply_needed')) for k, v in state['tracked'].items()},
+                         {'ic:verifier:1': (True, 'Lead, 2026-12-06: own close note; no reply needed'), 'ic:verifier:2': (False, None)})
+        # Later runs keep it.
+        w.run(T0 + timedelta(minutes=30))
+        self.assertIn('no_reply_needed', w.state()['tracked']['ic:verifier:1'])
+
+    def test_an_ack_needs_a_tracked_key_a_reason_and_the_lock(self):
+        w = Watch()
+        w.run(T0)
+        w.events['verifier'] = [event(1, at=2)]
+        w.run(T0 + timedelta(minutes=10))
+        before = w.state()
+        for key, reason in (('ic:verifier:9', 'Lead: x'), ('ic:verifier:1', ' ')):
+            with self.assertRaises(ValueError):
+                c.ack(key, reason, w.root)
+        with c.locked(w.root), self.assertRaises(BlockingIOError):
+            c.ack('ic:verifier:1', 'Lead: x', w.root, wait=0)
+        self.assertEqual(w.state(), before)
 
     def test_old_entries_are_dropped_after_14_days(self):
         w = Watch()

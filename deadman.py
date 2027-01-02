@@ -17,7 +17,8 @@ Items:
                        (continue-on-error: a failure keeps the previous direct bundle, the run stays
                        green) failed in the 2 newest completed runs, or has not passed for 3 h. A
                        failure: conclusion failure, the site's "Report a failed direct step" ran (not
-                       skipped), or the step ran 13.5 min or more (its 14-min timeout). The
+                       skipped), or the step ran 13.5 min or more (its 14-min timeout). Also when
+                       none of the 6 newest completed runs lists the step (renamed). The
                        alert quotes the step's "previous bundle retained" line (for a known submission
                        that GitHub no longer lists, the key to retire). Lead, 2026-10-22, after an empty
                        issue list dropped 13 rows
@@ -1168,8 +1169,9 @@ def direct_failed(steps):
     return None
 
 def direct_check(src,now,done,run_steps,results):
-    """direct-import: the soft direct step failed in the 2 newest completed runs, or has not passed for 3 h."""
-    streak=0;good=None;read=0;error=None;timeouts=0
+    """direct-import: the soft direct step failed in the 2 newest completed runs, or has not passed for 3 h, or no run
+    shows it at all."""
+    streak=0;good=None;read=0;error=None;timeouts=0;listed=0;missing=0
     for run in done[:6]:
         # A run whose steps GitHub does not give (after the retries) is no verdict: skip it. Only a check that can
         # read none of the 6 newest completed runs alerts (2026-11-11: 5 jobs reads failed, no direct step failed).
@@ -1179,7 +1181,11 @@ def direct_check(src,now,done,run_steps,results):
         read+=1
         # GitHub can list a run with no steps for a while (prove2me_check). A run with no direct step is no verdict
         # either; before, it counted as a good run and could end a failure streak (Reviewer, 2026-11-11).
-        if DIRECT_STEP not in steps:continue
+        # So is a run that skipped the step: an earlier step failed, and site-refresh reports that.
+        if DIRECT_STEP not in steps:
+            missing+=bool(steps);continue
+        listed+=1
+        if steps[DIRECT_STEP].get('conclusion')=='skipped':continue
         failed=direct_failed(steps)
         if failed:
             if good is None:streak+=1;timeouts+=failed=='timeout'
@@ -1192,6 +1198,11 @@ def direct_check(src,now,done,run_steps,results):
         problem=(f'the direct step kept the previous bundle in the {streak} newest run(s)'
                  +(f' ({timeouts} stopped by its 14-min timeout)' if timeouts else '')+(f': {safe_text(reason,300)}' if reason else ''))
         results['direct-import']=(False,problem,good,done[0].get('html_url') or DIRECT_LINK)
+    elif missing>=2 and not listed:
+        # The site workflow renamed or dropped the step: this check would stay OK for ever (Reviewer, 2026-11-11). Two runs, so
+        # that one run with a part of its steps does not alert.
+        results['direct-import']=(False,'direct step not found: no readable refresh run lists "'+DIRECT_STEP+'" (renamed in the site workflow? then change DIRECT_STEP in deadman.py)',
+                                  None,done[0].get('html_url') or DIRECT_LINK)
     else:
         results['direct-import']=(True,None,good,DIRECT_LINK)
 
