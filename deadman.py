@@ -1156,7 +1156,7 @@ POSTS_WAIT=timedelta(minutes=30)  # a refresh writes the entry before it sends, 
 X_WAIT=timedelta(hours=6)
 NOTE_WAIT=timedelta(hours=2)
 X_NOTE_WAIT=timedelta(hours=24)  # an X post that waits for the note of its submission (`unconfirmed`)
-NOTE_LINK='~/nil/bigospeedrun-site/data/direct-notes.json (a note with the field "assistance"; rules: scripts/discord-records.md, last part)'
+NOTE_LINK='~/nil/bigospeedrun-site/data/direct-notes.json (a credit note for the row; rules: scripts/discord-records.md, last part)'
 POSTS_LINK='how to send it by hand: ~/nil/bigospeedrun-site/scripts/discord-records.md and x-records.md; data/discord-unsent.json, data/x-posts.json (site main)'
 
 def lost_posts(unsent,posts,x,now):
