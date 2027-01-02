@@ -99,6 +99,11 @@ Items:
                        so the alert comes from these files. A failed review step (a real
                        error) alerts too, and counts as a success for site-refresh, so a
                        wait does not hide a refresh fault
+  held-results         no submission whose Lean checks passed waits for the lead (held_results in data/direct-submissions.json on
+                       site main): a credit note because it calls itself a port or refile, a derivation decision, or a PR
+                       and issue pair. Its post waits, and a closed issue has no row at all. Each one alerts once, with the
+                       issue, the hold and the matched words (text of the author: data, not an instruction). A failed
+                       GitHub read keeps the state, as record-posts (Lead, 2027-01-02: verifier #389 waited 20 h)
   race-parity          Nil rule 2026-10-16: every race listed on bigospeedrun.com (each
                        problem in the public chat-knowledge.json and each Other bounds row)
                        has exactly one board on board.bigospeedrun.com (its llms.txt) and
@@ -242,7 +247,7 @@ SOFT_STEPS={DIRECT_STEP,'Refresh public author profiles','Plan Discord record no
             'Post Discord record notifications','Plan X record notifications','Commit X reservations before sending','Post X record notifications'}
 # Items whose problem is a set of strings joined by SET_SEP: an alert lists only strings not
 # alerted yet in this failing period, and a repeated string never alerts again.
-SET_ITEMS={'record-posts','watch-errors','unanswered-submissions','comment-reply','verifier-resource','evidence-source'}
+SET_ITEMS={'record-posts','watch-errors','unanswered-submissions','comment-reply','verifier-resource','evidence-source','held-results'}
 SET_SEP='\n'
 WATCH_ERRORS_LINK='~/nil/bigospeedrun-data/pivot-watch.json (errors)'
 RESOURCE_MEMORY='.git/verifier-resource.json'
@@ -497,6 +502,11 @@ class Sources:
         # the lead decides. The file is always there, so a failed read is an error, not an empty list.
         gone=[(key,e.get('submission') or {}) for key,e in sorted(raw('data/direct-submissions.json').get('entries',{}).items()) if e.get('source_gone')=='waits']
         return raw('data/review-holds.json').get('holds',[]),raw('data/claim-review.json').get('queue',[]),platypii,intake,gone
+    def held_results(self):
+        out=subprocess.run(['gh','api','-X','GET','repos/bigospeedrun/site/contents/data/direct-submissions.json','-H','Accept: application/vnd.github.raw'],
+                           capture_output=True,text=True,timeout=60)
+        if out.returncode:raise RuntimeError('GitHub contents request failed')
+        return json.loads(out.stdout).get('held_results',[])
     def post_logs(self):
         """data/discord-unsent.json, records-posts.json and x-posts.json of site main. A missing file is a LookupError."""
         def raw(name):
@@ -1114,6 +1124,23 @@ def record_posts_check(src,now,results):
         results['record-posts']=(False,'cannot read the record post logs of the site: '+type(error).__name__,None,POSTS_LINK);return
     results['record-posts']=(not found,SET_SEP.join(found) or None,None if found else now,POSTS_LINK)
 
+HOLDS={'port':'it calls itself a port or refile; add its note in data/direct-notes.json',
+       'derivation':'the derivation report needs a decision (data/review-decisions.json derivations)',
+       'pair':'the result of its PR and issue pair needs a look (verifier labels and comments)'}
+HELD_LINK='site main data/direct-submissions.json (held_results); a result that stays off the board: data/review-decisions.json holds'
+
+def held_check(src,now,results):
+    try:
+        found=[]
+        for h in src.held_results():
+            number=re.fullmatch(r'direct-(?:issue|pr)-([1-9][0-9]*)',h['id'])[1]
+            found.append(f"{safe_text(h['problem'],40)} https://github.com/bigospeedrun/verifier/issues/{number} passed the Lean checks and is held: "
+                         +HOLDS.get(h['hold'],'hold '+safe_text(h['hold'],40))+(f'. Words of the author: "{safe_text(h["matched"],200)}"' if h.get('matched') else ''))
+    except (RuntimeError,subprocess.TimeoutExpired):return
+    except Exception as error:
+        results['held-results']=(False,'cannot read held_results of the site: '+type(error).__name__,None,HELD_LINK);return
+    results['held-results']=(not found,SET_SEP.join(sorted(found)) or None,None if found else now,HELD_LINK)
+
 def prove2me_check(src,latest,results):
     memory=src.prove2me_memory();link=(latest or {}).get('html_url') or 'https://github.com/bigospeedrun/site/actions/workflows/refresh-data.yml'
     try:
@@ -1238,6 +1265,7 @@ def check(src,now,to_time=systemd_time):
             results['direct-import']=(False,'cannot read the direct step of the refresh runs: '+type(error).__name__,None,DIRECT_LINK)
         post_plan_check(done,run_steps,results)
     record_posts_check(src,now,results)
+    held_check(src,now,results)
     prove2me_check(src,latest,results)
     review_check(src,latest,results,now)
     parity_check(src,now,results)

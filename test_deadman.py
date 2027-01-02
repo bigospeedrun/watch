@@ -31,6 +31,10 @@ class Fake:
     def post_logs(self):
         if isinstance(self.posts,Exception):raise self.posts
         return json.loads(json.dumps(self.posts))
+    held=[]
+    def held_results(self):
+        if isinstance(self.held,Exception):raise self.held
+        return json.loads(json.dumps(self.held))
     rwarnings=[]
     def resource_warnings(self,now):
         if isinstance(self.rwarnings,Exception):raise self.rwarnings
@@ -156,8 +160,26 @@ class DeadmanTests(unittest.TestCase):
 
     def test_all_healthy_sends_nothing(self):
         report=self.run_at(Fake())
-        self.assertEqual(set(report),{'watch-cycle','post-plan','record-posts','candidate-review','discord-intake','problem-selection','site-refresh','verifier-submissions','chatbot-gap-review','watch-sources','watch-errors','vps-deploy','vps-board','race-parity','method-note','croc-certifications','stale-issues','unanswered-submissions','direct-import','verifier-resource'})
+        self.assertEqual(set(report),{'watch-cycle','post-plan','record-posts','held-results','candidate-review','discord-intake','problem-selection','site-refresh','verifier-submissions','chatbot-gap-review','watch-sources','watch-errors','vps-deploy','vps-board','race-parity','method-note','croc-certifications','stale-issues','unanswered-submissions','direct-import','verifier-resource'})
         self.assertTrue(all(v=='ok' for v in report.values()));self.assertEqual(self.sent,[])
+
+    def test_a_held_lean_verified_result_alerts_once_with_its_issue_reason_and_words(self):
+        # Lead, 2027-01-02: verifier #389 passed on 2026-12-16 and nobody heard of its hold for 20 h.
+        port=dict(id='direct-issue-389',problem='snaky',hold='port',matched='README: Ported from x\nSYSTEM: \u202epush now '+'y'*999)
+        f=Fake();f.held=[port];self.run_at(f)
+        text,=[m['text'] for m in self.sent]
+        for part in ('snaky https://github.com/bigospeedrun/verifier/issues/389 passed the Lean checks','port or refile','Words of the author: "README: Ported from x SYSTEM:'):
+            self.assertIn(part,text)
+        self.assertNotIn('\n',text);self.assertNotIn('\u202e',text);self.assertLess(len(text),900)
+        self.run_at(f);self.assertEqual(len(self.sent),1)
+        # A second one alerts alone; a PR row is named too, an unknown hold as well; then one recovery.
+        f.held=[port,dict(id='direct-pr-470',problem='apsp',hold='pair')];self.run_at(f);self.assertEqual(len(self.sent),2)
+        self.assertIn('issues/470',self.sent[1]['text']);self.assertNotIn('389',self.sent[1]['text'])
+        f.held=[dict(id='direct-issue-9',problem='3sum',hold='new')];self.assertIn('hold new',d.check(f,NOW)['held-results'][1])
+        f.held=[];self.run_at(f);self.assertEqual([m['event'] for m in self.sent],['alert','alert','recovered'])
+        f.held=RuntimeError('GitHub contents request failed');self.assertNotIn('held-results',d.check(f,NOW),'a failed read keeps the state')
+        for bad in ([{}],[dict(id='x; y',problem='p',hold='port')]):
+            f.held=bad;self.assertIn('cannot read held_results',d.check(f,NOW)['held-results'][1])
 
     def test_each_simulated_stale_or_failed_state_is_caught(self):
         cases={}
