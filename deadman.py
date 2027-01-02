@@ -47,6 +47,10 @@ Items:
                        timer triggered < 75 min ago (systemctl --user show)
   verifier-chain-scan  the same rule for bigospeedrun-chain-scan.timer (minutes 2 and 32), the scan that starts check chains: GitHub
                        fires its own schedule only every few hours; checked once that timer unit is installed (Lead, 2027-01-02)
+  submission-flood       one author has more than FLOOD_LIMIT open submission issues for one problem in the verifier. Nothing closes by
+                         itself: the lead decides (Lead, 2027-01-02; verifier #283 to #310).
+  agent-submission       an open submission issue of the verifier starts with the agent line and has no label test: a maintainer test
+                         without its label gets a Claimed row on the site. Alerts once per issue.
   unanswered-submissions every verifier submission issue and PR (no draft) open 45 min or more has a
                        github-actions reply; alerts once per item (issue #35 had none for 10 h,
                        2026-10-21; a maintainer test issue with the label test needs none). A draft PR gets no
@@ -273,7 +277,7 @@ SOFT_STEPS={DIRECT_STEP,'Refresh public author profiles','Plan Discord record no
             'Post Discord record notifications','Plan X record notifications','Commit X reservations before sending','Post X record notifications'}
 # Items whose problem is a set of strings joined by SET_SEP: an alert lists only strings not
 # alerted yet in this failing period, and a repeated string never alerts again.
-SET_ITEMS={'verifier-trust','post-note','record-posts','watch-errors','unanswered-submissions','comment-reply','verifier-resource','evidence-source','held-results','chat-facts'}
+SET_ITEMS={'submission-flood','agent-submission','verifier-trust','post-note','record-posts','watch-errors','unanswered-submissions','comment-reply','verifier-resource','evidence-source','held-results','chat-facts'}
 SET_SEP='\n'
 WATCH_ERRORS_LINK='~/nil/bigospeedrun-data/pivot-watch.json (errors)'
 RESOURCE_MEMORY='.git/verifier-resource.json'
@@ -299,6 +303,16 @@ ISSUE_LINK='GitHub issues and PRs of bigospeedrun/site, board, verifier and watc
 SUBMISSION_REPO='bigospeedrun/verifier'
 SUBMISSION_TITLE='[Lean submission]'
 REPLY_LIMIT=timedelta(minutes=45)
+FLOOD_LIMIT=3
+FORM_FIELDS=('Problem','Repository URL','Commit SHA','Bound')
+
+def form_problem(body):
+    """The problem of a body with the four headings of the verifier's issue form, else None. Such an issue is a submission under any title."""
+    text=re.sub(r'(?m)^[ \t]+$','',(body or '').replace('\r\n','\n'))
+    if not set(FORM_FIELDS)<=set(re.findall(r'(?m)^### (.*)$',text)):return None
+    found=re.search(r'(?m)^### Problem\n+([a-z0-9-]{1,60})$',text)
+    return found[1] if found else 'unknown'
+FLOOD_LINK='https://github.com/bigospeedrun/verifier/issues'
 REPLY_LINK='https://github.com/bigospeedrun/verifier/issues (open items without a github-actions reply)'
 
 # Lead SRE, 2026-10-24 (VPS hardening B): the boshealth read goes over the tailnet (the VPS node vmi3632214). The host key stays
@@ -607,6 +621,7 @@ class Sources:
         # Pull requests count too: "nothing in bigospeedrun/* stays open indefinitely" (Nil), and
         # verifier PRs from 2026-10-15 stayed open unseen when only issues were read (2026-10-21).
         return [dict(number=i.get('number'),title=i.get('title'),html_url=i.get('html_url'),created_at=i.get('created_at'),
+                     login=(i.get('user') or {}).get('login'),form=form_problem(i.get('body')),agent=(i.get('body') or '').startswith('This is an agent for Nil'),
                      pr='pull_request' in i,draft=i.get('draft') is True,body_sha256=hashlib.sha256((i.get('body') or '').encode('utf-8')).hexdigest(),
                      labels=[l.get('name') for l in i.get('labels') or [] if isinstance(l,dict)]) for i in items]
     def bot_comments(self,repo,number):
@@ -1090,7 +1105,7 @@ def reply_check(src,now,results):
         for issue in src.open_issues(SUBMISSION_REPO):
             opened=parse(issue['created_at'])
             if not opened or now-opened<REPLY_LIMIT:continue
-            if not (issue.get('pr') or str(issue.get('title') or '').startswith(SUBMISSION_TITLE)):continue
+            if not (issue.get('pr') or issue.get('form') or str(issue.get('title') or '').startswith(SUBMISSION_TITLE)):continue
             # A maintainer test issue (label test, Lead 2026-11-06): the silent smokes post nothing by design.
             if 'test' in (issue.get('labels') or []):continue
             # A draft PR gets no reply by design (verifier bf55f7b9). One that is ready late can alert once before the next scan.
@@ -1101,6 +1116,31 @@ def reply_check(src,now,results):
         results['unanswered-submissions']=(not found,SET_SEP.join(sorted(found)) or None,None if found else now,REPLY_LINK)
     except Exception as error:
         results['unanswered-submissions']=(False,'cannot read the verifier issues and replies: '+type(error).__name__,None,REPLY_LINK)
+
+def flood_check(src,now,results):
+    """More than FLOOD_LIMIT open submission issues of one author for one problem. One string per author and problem, with no number in it,
+    so a flood alerts once."""
+    try:
+        count={}
+        for issue in src.open_issues(SUBMISSION_REPO):
+            if issue.get('pr') or not issue.get('form') or 'test' in (issue.get('labels') or []):continue
+            key=(str(issue.get('login')),issue['form']);count[key]=count.get(key,0)+1
+        found=[f'{safe_text(login,40)} has more than {FLOOD_LIMIT} open submissions for {problem} in the verifier; nothing closes by itself: decide which ones run'
+               for (login,problem),n in sorted(count.items()) if n>FLOOD_LIMIT]
+        results['submission-flood']=(not found,SET_SEP.join(found) or None,None if found else now,FLOOD_LINK)
+    except Exception as error:
+        results['submission-flood']=(False,'cannot read the verifier issues: '+type(error).__name__,None,FLOOD_LINK)
+
+def agent_check(src,now,results):
+    """The verifier and the site read a submission with the agent line as a real one (2027-01-02). Only the label test keeps a maintainer
+    test off the board, and the post of a new claim comes a day later, so this alert is in time."""
+    try:
+        found=[f"verifier#{issue['number']} has the agent line and no label test: add the label if it is a maintainer test, its Claimed row then leaves the site"
+               for issue in src.open_issues(SUBMISSION_REPO)
+               if issue.get('agent') and issue.get('form') and not issue.get('pr') and 'test' not in (issue.get('labels') or [])]
+        results['agent-submission']=(not found,SET_SEP.join(found) or None,None if found else now,FLOOD_LINK)
+    except Exception as error:
+        results['agent-submission']=(False,'cannot read the verifier issues: '+type(error).__name__,None,FLOOD_LINK)
 
 def safe_text(value,cap=200):
     # data/prove2me.json reasons quote prove2.me page text: ASCII escapes, one line, capped.
@@ -1407,6 +1447,8 @@ def check(src,now,to_time=systemd_time):
                                 'journalctl --user -u bigospeedrun-race-leader.service; WATCH_RUNBOOK.md (Race leader role)')
     issue_check(src,now,results)
     reply_check(src,now,results)
+    flood_check(src,now,results)
+    agent_check(src,now,results)
     try:
         found=sorted(set(src.resource_warnings(now)))
         results['verifier-resource']=(not found,SET_SEP.join(found) or None,None if found else now,RESOURCE_LINK)

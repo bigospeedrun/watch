@@ -177,7 +177,7 @@ class DeadmanTests(unittest.TestCase):
 
     def test_all_healthy_sends_nothing(self):
         report=self.run_at(Fake())
-        self.assertEqual(set(report),{'watch-cycle','post-plan','record-posts','post-note','held-results','candidate-review','discord-intake','problem-selection','site-refresh','verifier-submissions','chatbot-gap-review','watch-sources','watch-errors','vps-deploy','vps-board','race-parity','method-note','chat-facts','croc-certifications','stale-issues','unanswered-submissions','direct-import','verifier-resource','verifier-trust'})
+        self.assertEqual(set(report),{'submission-flood','agent-submission','watch-cycle','post-plan','record-posts','post-note','held-results','candidate-review','discord-intake','problem-selection','site-refresh','verifier-submissions','chatbot-gap-review','watch-sources','watch-errors','vps-deploy','vps-board','race-parity','method-note','chat-facts','croc-certifications','stale-issues','unanswered-submissions','direct-import','verifier-resource','verifier-trust'})
         self.assertTrue(all(v=='ok' for v in report.values()));self.assertEqual(self.sent,[])
 
     def test_a_held_lean_verified_result_alerts_once_with_its_issue_reason_and_words(self):
@@ -1137,6 +1137,39 @@ class DeadmanTests(unittest.TestCase):
         f.replied|={('bigospeedrun/verifier',35),('bigospeedrun/verifier',37)};self.run_at(f,NOW+timedelta(hours=2))
         events=[p['event'] for p in self.sent if p.get('item')=='unanswered-submissions']
         self.assertEqual(events,['alert','recovered'])
+
+    def test_a_retitled_submission_needs_a_bot_reply_too(self):
+        # verifier#470, 2027-01-01: the submitter replaced the title of the form.
+        f=Fake();f.issues={'bigospeedrun/verifier':[dict(self.issue(470,3,'APSP: a better exponent'),form='apsp'),self.issue(471,3,'A question')]}
+        problem=d.check(f,NOW)['unanswered-submissions'][1]
+        self.assertIn('verifier#470',problem);self.assertNotIn('#471',problem)
+
+    def test_more_than_three_open_submissions_of_one_author_on_one_board_alert_once(self):
+        # Lead, 2027-01-02 (verifier #283 to #310, 2026-12-09).
+        one=lambda n,login='max',form='dft',**more:dict(self.issue(n,1),login=login,form=form,**more)
+        f=Fake();f.issues={'bigospeedrun/verifier':[one(1),one(2),one(3),one(4,'other'),one(5,form='3sum'),one(6,labels=['test']),one(7,pr=True),one(8,form=None)]}
+        self.assertTrue(d.check(f,NOW)['submission-flood'][0])
+        self.run_at(f,NOW)
+        for hour,n in [(1,11),(2,12)]:
+            f.issues['bigospeedrun/verifier'].append(one(n));self.run_at(f,NOW+timedelta(hours=hour))
+        self.assertIn('max has more than 3 open submissions for dft',d.check(f,NOW)['submission-flood'][1])
+        del f.issues['bigospeedrun/verifier'][0:3];self.run_at(f,NOW+timedelta(hours=3))
+        self.assertEqual([p['event'] for p in self.sent if p.get('item')=='submission-flood'],['alert','recovered'])
+
+    def test_an_agent_submission_without_the_label_test_alerts_once(self):
+        # verifier#448: the bound 9/5 of a maintainer test. Without the label the site would list it as the leading 3SUM claim.
+        one=lambda n,**more:dict(self.issue(n,1),**dict(dict(form='3sum',agent=True),**more))
+        f=Fake();f.issues={'bigospeedrun/verifier':[one(1,labels=['test']),one(2,agent=False),one(3,form=None),one(4,pr=True)]}
+        self.assertTrue(d.check(f,NOW)['agent-submission'][0])
+        f.issues['bigospeedrun/verifier'].append(one(5))
+        self.assertIn('verifier#5 has the agent line',d.check(f,NOW)['agent-submission'][1])
+        self.run_at(f,NOW);self.run_at(f,NOW+timedelta(hours=1));f.issues['bigospeedrun/verifier'][-1]['labels']=['test'];self.run_at(f,NOW+timedelta(hours=2))
+        self.assertEqual([p['event'] for p in self.sent if p.get('item')=='agent-submission'],['alert','recovered'])
+
+    def test_the_problem_of_a_submission_form(self):
+        form='### Problem\n\ndft\n\n### Repository URL\n\nx\n\n### Commit SHA\n\ny\n\n### Bound\n\n1/2\n'
+        for body,want in [(form,'dft'),(form.replace('\n\n','\n \n').replace('\n','\r\n'),'dft'),('Hello\n\n'+form,'dft'),(form.replace('dft','<b>x</b>'),'unknown'),(form.replace('### Bound','### X'),None),(None,None)]:
+            with self.subTest(body=body):self.assertEqual(d.form_problem(body),want)
 
     def test_a_maintainer_test_issue_needs_no_bot_reply(self):
         # verifier#172, 2026-11-06: the prime-gaps smoke is silent by design (label test). An unlabeled one still alerts.
