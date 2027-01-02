@@ -55,7 +55,9 @@ BEATS_ACCOUNT = 5  # numbers of one account in the messages of a run
 BEATS_RUN = 40
 BEATS_MESSAGE = 10  # fits in the 3,000 characters of a message with the longest names
 # The repositories of the task that started this watch; their owners need no row on our boards.
-SEEDS = ('yoits9090', 'jv1000', 'a-kapila', 'shea256', 'canghaimeng', 'darkhipo', 'bottlebrushes')
+SEEDS = ('yoits9090', 'jv1000', 'a-kapila', 'shea256', 'canghaimeng', 'darkhipo', 'bottlebrushes',
+         # from the first daily message (2027-01-02): each has a repository on one of our races
+         'clrs17', 'htbest', 'long-mathematics', 'luce442', 'nlebedev', 'yuand17')
 # Our own accounts, organizations with their own watch or with too many pushes, and GitHub paths that are no account.
 SKIP = {'bigospeedrun', 'nmamano', 'crocswap', 'openai', 'anthropics', 'google-deepmind', 'leanprover', 'leanprover-community',
         'user-attachments', 'sponsors', 'orgs', 'apps', 'marketplace', 'settings', 'features', 'topics', 'search', 'login', 'about'}
