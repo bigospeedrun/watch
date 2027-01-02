@@ -38,6 +38,11 @@ Items:
                        more of its memory cap or of the job deadline (verifier receipt field, task c46608b8). Alerts
                        once per new warning, one recovery line when none is left in the window. Reads the receipt
                        artifact of each run of 10 min or more once (.git/verifier-resource.json)
+  verifier-trust       each verifier revision that submissions.yml ran on main in the last 3 days has files that the site trusts
+                       (data/direct-trust.json on site main: controller_blobs or previous_controller_blobs; the rule of
+                       Importer.trusted in the site's data/direct_refresh.py). Without that, the hourly import refuses each receipt of
+                       the revision, with a log line only. Alerts once per revision, 30 min after its first run. A failed GitHub read
+                       keeps the state (task e44482fc: on 2026-11-04 the row of verifier #147 was missing for a day)
   verifier-submissions bigospeedrun-submissions.service last run ok and its
                        timer triggered < 75 min ago (systemctl --user show)
   unanswered-submissions every verifier submission issue and PR (no draft) open 45 min or more has a
@@ -195,6 +200,7 @@ import urllib.error
 import urllib.request
 import zipfile
 import github_read
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -263,7 +269,7 @@ SOFT_STEPS={DIRECT_STEP,'Refresh public author profiles','Plan Discord record no
             'Post Discord record notifications','Plan X record notifications','Commit X reservations before sending','Post X record notifications'}
 # Items whose problem is a set of strings joined by SET_SEP: an alert lists only strings not
 # alerted yet in this failing period, and a repeated string never alerts again.
-SET_ITEMS={'post-note','record-posts','watch-errors','unanswered-submissions','comment-reply','verifier-resource','evidence-source','held-results','chat-facts'}
+SET_ITEMS={'verifier-trust','post-note','record-posts','watch-errors','unanswered-submissions','comment-reply','verifier-resource','evidence-source','held-results','chat-facts'}
 SET_SEP='\n'
 WATCH_ERRORS_LINK='~/nil/bigospeedrun-data/pivot-watch.json (errors)'
 RESOURCE_MEMORY='.git/verifier-resource.json'
@@ -276,6 +282,9 @@ RESOURCE_WORKFLOWS=('submissions.yml','verify.yml')
 RESOURCE_RECEIPT=re.compile(r'verifier-receipt-and-logs-[0-9]+-[0-9]+(-[0-9]+)?(-lean)?')
 RESOURCE_ZIP_MAX=64*1024*1024
 RESOURCE_LINK='https://github.com/bigospeedrun/verifier/actions (the receipt, resource_report; verifier task c46608b8)'
+TRUST_DAYS=3
+TRUST_WAIT=timedelta(minutes=30)  # the trust commit of the site can come a few minutes after the verifier push
+TRUST_LINK='~/nil/bigospeedrun-site/data/trust_entry.py (writes the trust entry of a verifier revision); data/direct-trust.json (site main)'
 # Items whose alert repeats when the problem text changes during one failing period.
 REALERT_ON_CHANGE={'prove2me-import','race-parity','stale-issues','review-wait','method-note'}
 ISSUE_REPOS=('bigospeedrun/site','bigospeedrun/board','bigospeedrun/verifier','bigospeedrun/watch')
@@ -523,6 +532,25 @@ class Sources:
                            capture_output=True,text=True,timeout=60)
         if out.returncode:raise RuntimeError('GitHub contents request failed')
         return json.loads(out.stdout).get('held_results',[])
+    def verifier_revisions(self,now):
+        """{revision: time of its first run} of submissions.yml on main in the last TRUST_DAYS days."""
+        since=(now-timedelta(days=TRUST_DAYS)).strftime('%Y-%m-%dT%H:%M:%SZ');first={};page=1
+        while True:
+            got=github_read.api('repos/bigospeedrun/verifier/actions/workflows/submissions.yml/runs',
+                                {'branch':'main','created':'>='+since,'per_page':100,'page':page})['workflow_runs']
+            for run in got:first[run['head_sha']]=min(parse(run['created_at']),first.get(run['head_sha'],now))
+            if len(got)<100:return first
+            page+=1
+    def verifier_files(self,revision):
+        tree=github_read.api(f'repos/bigospeedrun/verifier/git/trees/{revision}',{'recursive':1})
+        if tree.get('truncated'):raise ValueError('truncated tree')
+        return tree['tree']
+    def trusted_blobs(self):
+        out=subprocess.run(['gh','api','-X','GET','repos/bigospeedrun/site/contents/data/direct-trust.json','-H','Accept: application/vnd.github.raw'],
+                           capture_output=True,text=True,timeout=60)
+        if out.returncode:raise LookupError('direct-trust.json') if 'HTTP 404' in out.stderr else RuntimeError('GitHub contents request failed')
+        trust=json.loads(out.stdout)
+        return [trust['controller_blobs'],*trust.get('previous_controller_blobs',{}).values()]
     def post_logs(self):
         """data/discord-unsent.json, records-posts.json and x-posts.json of site main. A missing file is a LookupError."""
         def raw(name):
@@ -1182,6 +1210,23 @@ def held_check(src,now,results):
         results['held-results']=(False,'cannot read held_results of the site: '+type(error).__name__,None,HELD_LINK);return
     results['held-results']=(not found,SET_SEP.join(sorted(found)) or None,None if found else now,HELD_LINK)
 
+def trust_check(src,now,results):
+    def controller(path):  # untrusted_path of the site's direct_refresh.py: these files have no effect on a check
+        return not path.startswith(('submissions/','auto-research/')) and path!='auto-research.md'
+    try:
+        found=[];trusted=src.trusted_blobs()
+        revisions=[revision for revision,first in src.verifier_revisions(now).items() if now-first>=TRUST_WAIT]
+        with ThreadPoolExecutor(4) as pool:trees=list(pool.map(src.verifier_files,revisions))  # up to 11 trees of 2 s each
+        for revision,tree in zip(revisions,trees):
+            files={e['path']:dict(sha=e['sha'],mode=e['mode']) for e in tree if e['type']!='tree' and controller(e['path'])}
+            if files not in trusted:
+                found.append(f'the verifier runs at https://github.com/bigospeedrun/verifier/commit/{revision} use files that the site does not trust: '
+                             'the import refuses their results, and no row changes, until the trust entry is on site main')
+    except (RuntimeError,subprocess.TimeoutExpired):return
+    except Exception as error:
+        results['verifier-trust']=(False,'cannot compare the verifier revisions with the trust file of the site: '+type(error).__name__,None,TRUST_LINK);return
+    results['verifier-trust']=(not found,SET_SEP.join(sorted(found)) or None,None if found else now,TRUST_LINK)
+
 def post_note_check(src,now,results):
     found=[]
     try:
@@ -1322,6 +1367,7 @@ def check(src,now,to_time=systemd_time):
     record_posts_check(src,now,results)
     held_check(src,now,results)
     post_note_check(src,now,results)
+    trust_check(src,now,results)
     prove2me_check(src,latest,results)
     review_check(src,latest,results,now)
     parity_check(src,now,results)

@@ -39,6 +39,13 @@ class Fake:
     def held_results(self):
         if isinstance(self.held,Exception):raise self.held
         return json.loads(json.dumps(self.held))
+    revisions={'a'*40:NOW-timedelta(hours=5)};files={};trusted=[{'scripts/v.py':dict(sha='1',mode='100644')}]
+    def verifier_revisions(self,now):return dict(self.revisions)
+    def verifier_files(self,revision):
+        tree=self.files.get(revision,[('blob','scripts/v.py','1')])
+        if isinstance(tree,Exception):raise tree
+        return [dict(type=t,path=p,sha=s,mode='100644') for t,p,s in tree]
+    def trusted_blobs(self):return self.trusted
     rwarnings=[]
     def resource_warnings(self,now):
         if isinstance(self.rwarnings,Exception):raise self.rwarnings
@@ -169,7 +176,7 @@ class DeadmanTests(unittest.TestCase):
 
     def test_all_healthy_sends_nothing(self):
         report=self.run_at(Fake())
-        self.assertEqual(set(report),{'watch-cycle','post-plan','record-posts','post-note','held-results','candidate-review','discord-intake','problem-selection','site-refresh','verifier-submissions','chatbot-gap-review','watch-sources','watch-errors','vps-deploy','vps-board','race-parity','method-note','chat-facts','croc-certifications','stale-issues','unanswered-submissions','direct-import','verifier-resource'})
+        self.assertEqual(set(report),{'watch-cycle','post-plan','record-posts','post-note','held-results','candidate-review','discord-intake','problem-selection','site-refresh','verifier-submissions','chatbot-gap-review','watch-sources','watch-errors','vps-deploy','vps-board','race-parity','method-note','chat-facts','croc-certifications','stale-issues','unanswered-submissions','direct-import','verifier-resource','verifier-trust'})
         self.assertTrue(all(v=='ok' for v in report.values()));self.assertEqual(self.sent,[])
 
     def test_a_held_lean_verified_result_alerts_once_with_its_issue_reason_and_words(self):
@@ -208,6 +215,33 @@ class DeadmanTests(unittest.TestCase):
         self.assertEqual(step(None),alert,'a build without the report is a fault')
         for bad in ({},{'cut':[]},{'bytes':None,'cut':[]},{'bytes':1,'cut':None},[1]):
             f.facts_size=bad;self.assertFalse(d.check(f,NOW)['chat-facts'][0],bad)  # and check() does not stop
+
+    def test_a_verifier_revision_that_the_site_does_not_trust_alerts_once(self):
+        # Task e44482fc: verifier #147 passed on 2026-11-04 at a revision without a trust entry, and its row was missing for a day.
+        b,c='b'*40,'c'*40;code=('blob','scripts/v.py','1')
+        f=Fake();f.revisions={'a'*40:NOW-timedelta(hours=9),b:NOW-timedelta(hours=1),c:NOW-timedelta(minutes=29)}
+        f.files={'a'*40:[('tree','scripts','9'),code,('blob','submissions/x/Main.lean','7'),('blob','auto-research.md','7'),('blob','auto-research/a.md','7')],
+                 b:[('blob','scripts/v.py','2')],c:[code,('blob','README.md','3')]}
+        self.run_at(f);self.run_at(f)
+        text,=[m['text'] for m in self.sent]
+        self.assertIn('verifier/commit/'+b,text);self.assertNotIn('a'*40,text);self.assertNotIn(c,text,'a trust entry has 30 min to follow')
+        f.revisions[c]=NOW-timedelta(minutes=30);self.run_at(f);self.assertEqual(len(self.sent),2)
+        self.assertIn(c,self.sent[1]['text'],'a new file counts too');self.assertNotIn(b,self.sent[1]['text'])
+        # The trust entries land (an older revision keeps its own entry): one recovery.
+        f.trusted=f.trusted+[{'scripts/v.py':dict(sha='2',mode='100644')},{'scripts/v.py':dict(sha='1',mode='100644'),'README.md':dict(sha='3',mode='100644')}]
+        self.run_at(f);self.assertEqual([m['event'] for m in self.sent],['alert','alert','recovered'])
+        f.files[b]=RuntimeError('GitHub GET failed');self.assertNotIn('verifier-trust',d.check(f,NOW),'a failed read keeps the state')
+        f.files[b]=ValueError('truncated tree');self.assertIn('cannot compare',d.check(f,NOW)['verifier-trust'][1])
+
+    def test_the_verifier_revisions_are_the_runs_on_main_with_their_first_time(self):
+        runs=[dict(head_sha='a',created_at=iso(h)) for h in range(1,61)]+[dict(head_sha='b',created_at=iso(61))]*41
+        calls=[]
+        def api(path,params):
+            calls.append((path,params));return dict(workflow_runs=runs[100*(params['page']-1):100*params['page']])
+        with patch.object(d.github_read,'api',api):got=d.Sources(Path('/nonexistent')).verifier_revisions(NOW)
+        self.assertEqual(got,{'a':NOW-timedelta(hours=60),'b':NOW-timedelta(hours=61)})
+        self.assertEqual([(c[1]['page'],c[1]['branch']) for c in calls],[(1,'main'),(2,'main')])
+        self.assertTrue(calls[0][1]['created'].startswith('>='))
 
     def test_each_simulated_stale_or_failed_state_is_caught(self):
         cases={}
