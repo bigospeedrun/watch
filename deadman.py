@@ -45,6 +45,8 @@ Items:
                        keeps the state (task e44482fc: on 2026-11-04 the row of verifier #147 was missing for a day)
   verifier-submissions bigospeedrun-submissions.service last run ok and its
                        timer triggered < 75 min ago (systemctl --user show)
+  verifier-chain-scan  the same rule for bigospeedrun-chain-scan.timer (minutes 2 and 32), the scan that starts check chains: GitHub
+                       fires its own schedule only every few hours; checked once that timer unit is installed (Lead, 2027-01-02)
   unanswered-submissions every verifier submission issue and PR (no draft) open 45 min or more has a
                        github-actions reply; alerts once per item (issue #35 had none for 10 h,
                        2026-10-21; a maintainer test issue with the label test needs none). A draft PR gets no
@@ -1039,6 +1041,21 @@ def claimed_only(src,repo,item,now):
     except Exception:
         return False  # An unreadable item stays stale: alert rather than hide it.
 
+def scan_timer_check(src,now,results,to_time,name,unit):
+    """A timer of ours that dispatches a scan of submissions.yml: its last run was ok, and it fired in the last 75 min."""
+    try:
+        service=src.systemd(unit+'.service','Result','ExecMainStatus','ExecMainExitTimestamp')
+        timer=src.systemd(unit+'.timer','LastTriggerUSec','ActiveState')
+        fired=to_time(timer.get('LastTriggerUSec'));ended=to_time(service.get('ExecMainExitTimestamp'))
+        link=f'journalctl --user -u {unit}.service'
+        if timer.get('ActiveState')!='active':results[name]=(False,'timer not active',ended,link)
+        elif service.get('Result')!='success' or service.get('ExecMainStatus')!='0':
+            results[name]=(False,f"last run {service.get('Result')} (exit {service.get('ExecMainStatus')})",None,link)
+        elif not fired or now-fired>=75*timedelta(minutes=1):results[name]=(False,'timer has not fired in 75 min',ended,link)
+        else:results[name]=(True,None,ended,link)
+    except Exception as error:
+        results[name]=(False,'cannot read systemd state: '+type(error).__name__,None,f'systemctl --user status {unit}.timer')
+
 def issue_check(src,now,results):
     memory=src.issue_memory()
     try:
@@ -1395,18 +1412,8 @@ def check(src,now,to_time=systemd_time):
         results['verifier-resource']=(not found,SET_SEP.join(found) or None,None if found else now,RESOURCE_LINK)
     except Exception as error:
         results['verifier-resource']=(False,'cannot read verifier receipts: '+type(error).__name__,None,RESOURCE_LINK)
-    try:
-        service=src.systemd('bigospeedrun-submissions.service','Result','ExecMainStatus','ExecMainExitTimestamp')
-        timer=src.systemd('bigospeedrun-submissions.timer','LastTriggerUSec','ActiveState')
-        fired=to_time(timer.get('LastTriggerUSec'));ended=to_time(service.get('ExecMainExitTimestamp'))
-        link='journalctl --user -u bigospeedrun-submissions.service'
-        if timer.get('ActiveState')!='active':results['verifier-submissions']=(False,'timer not active',ended,link)
-        elif service.get('Result')!='success' or service.get('ExecMainStatus')!='0':
-            results['verifier-submissions']=(False,f"last run {service.get('Result')} (exit {service.get('ExecMainStatus')})",None,link)
-        elif not fired or now-fired>=75*timedelta(minutes=1):results['verifier-submissions']=(False,'timer has not fired in 75 min',ended,link)
-        else:results['verifier-submissions']=(True,None,ended,link)
-    except Exception as error:
-        results['verifier-submissions']=(False,'cannot read systemd state: '+type(error).__name__,None,'systemctl --user status bigospeedrun-submissions.timer')
+    scan_timer_check(src,now,results,to_time,'verifier-submissions','bigospeedrun-submissions')
+    if src.unit_installed('bigospeedrun-chain-scan.timer'):scan_timer_check(src,now,results,to_time,'verifier-chain-scan','bigospeedrun-chain-scan')
     try:
         stalled=src.stalled_sources()
         results['watch-sources']=(not stalled,f"{len(stalled)} watched repo(s) not checked for over 2 cycles: {', '.join(stalled[:5])}" if stalled else None,

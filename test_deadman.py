@@ -1176,6 +1176,14 @@ class DeadmanTests(unittest.TestCase):
         self.assertNotIn('race-channels',self.failing(f))
         f.channels_ok=NOW-timedelta(hours=2.5);self.assertIn('race-channels',self.failing(f))
 
+    def test_chain_scan_timer(self):
+        # GitHub starts the chain schedule only every few hours, so our timer starts the scan; without it a check chain waits with no sign.
+        f=Fake();self.assertNotIn('verifier-chain-scan',d.check(f,NOW))
+        f.installed=True;self.assertIn('verifier-chain-scan',d.check(f,NOW));self.assertNotIn('verifier-chain-scan',self.failing(f))
+        for unit,key,value in [('service','Result','exit-code'),('timer','LastTriggerUSec',systemd(2)),('timer','ActiveState','inactive')]:
+            f=Fake();f.installed=True;getattr(f,unit)[key]=value
+            self.assertIn('verifier-chain-scan',self.failing(f),key)
+
     def test_race_leader_alerts_on_a_problem_and_when_it_stops(self):
         f=Fake();self.assertNotIn('race-leader',d.check(f,NOW))
         f.installed=True;f.digest_ok=NOW;f.leader_state=dict(last_ok=iso(1),problem=None)
