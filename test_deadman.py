@@ -28,6 +28,10 @@ class Fake:
     def pending_candidates(self):return list(self.pending)
     def stalled_sources(self):return list(self.stalled)
     posts=({},[],{})
+    deferred=[]
+    def deferred_posts(self):
+        if isinstance(self.deferred,Exception):raise self.deferred
+        return self.deferred
     def post_logs(self):
         if isinstance(self.posts,Exception):raise self.posts
         return json.loads(json.dumps(self.posts))
@@ -165,7 +169,7 @@ class DeadmanTests(unittest.TestCase):
 
     def test_all_healthy_sends_nothing(self):
         report=self.run_at(Fake())
-        self.assertEqual(set(report),{'watch-cycle','post-plan','record-posts','held-results','candidate-review','discord-intake','problem-selection','site-refresh','verifier-submissions','chatbot-gap-review','watch-sources','watch-errors','vps-deploy','vps-board','race-parity','method-note','chat-facts','croc-certifications','stale-issues','unanswered-submissions','direct-import','verifier-resource'})
+        self.assertEqual(set(report),{'watch-cycle','post-plan','record-posts','post-note','held-results','candidate-review','discord-intake','problem-selection','site-refresh','verifier-submissions','chatbot-gap-review','watch-sources','watch-errors','vps-deploy','vps-board','race-parity','method-note','chat-facts','croc-certifications','stale-issues','unanswered-submissions','direct-import','verifier-resource'})
         self.assertTrue(all(v=='ok' for v in report.values()));self.assertEqual(self.sent,[])
 
     def test_a_held_lean_verified_result_alerts_once_with_its_issue_reason_and_words(self):
@@ -911,6 +915,25 @@ class DeadmanTests(unittest.TestCase):
         logs[0][key('new')]=entry('failed',1,code=400);f.posts=logs;d.run(f,self.send,self.root,now)
         self.assertIn('1 new',texts()[-1]['text']);self.assertIn('row new',texts()[-1]['text'])
         f.posts=({},[],{});d.run(f,self.send,self.root,now);self.assertEqual([m['event'] for m in texts()],['alert','alert','recovered'])
+
+    def test_a_post_that_waits_for_its_note_alerts_ops_after_2_h_and_the_lead_at_the_limit_and_after_24_h_on_x(self):
+        now=datetime(2027,1,6,12,tzinfo=timezone.utc);at=lambda hours:(now-timedelta(hours=hours)).isoformat().replace('+00:00','Z')
+        key=lambda row:json.dumps(['apsp',row,'1/2','attained'],separators=(',',':'))+':lean'
+        wait=lambda row,hours:dict(key=key(row),slug='apsp',authors=['A'],credit=dict(since=at(hours),isNew=True))
+        f=Fake(now);f.posts=({},[],{});lead=[];ops=[];send=d.route(lead.append,ops.append)
+        f.deferred=[wait('young',1.9),dict(key=key('hold'),slug='apsp',authors=['A'],hold=True)];self.assertEqual(d.check(f,now)['post-note'][:2],(True,None))
+        f.deferred=[wait('a',2),wait('b',5)];d.run(f,send,self.root,now);d.run(f,send,self.root,now)
+        self.assertEqual([m['item'] for m in ops],['post-note']);self.assertIn('2 new',ops[0]['text']);self.assertIn('row b',ops[0]['text']);self.assertEqual(lead,[])
+        f.deferred=RuntimeError('down');self.assertNotIn('post-note',d.check(f,now),'a failed read keeps the state')
+        f.deferred=ValueError('bad JSON');self.assertEqual(d.check(f,now)['post-note'][:2],(False,'cannot read the waiting record posts of the site: ValueError'))
+        # At the limit: the lead hears at once, and again after 24 h. A missing X entry alone does not alert before that.
+        post=lambda hours:[dict(key=key('b'),text='t',posted_at=at(hours),unconfirmed=True)]
+        f.deferred=[];f.posts=({},post(0),{});d.run(f,send,self.root,now)
+        self.assertEqual([(m['item'],m['event']) for m in lead],[('record-posts','alert')]);self.assertIn('without a credit note',lead[0]['text']);self.assertEqual(ops[-1]['event'],'recovered')
+        self.assertEqual(len(d.lost_posts({},post(23),{},now)),1);self.assertEqual(len(d.lost_posts({},post(24),{},now)),2)
+        for done in ('posted','skipped'):self.assertEqual(d.lost_posts({},post(30),{key('b'):dict(status=done,at=at(1))},now),[])
+        def broken(payload):raise RuntimeError('down')
+        lead.clear();d.route(lead.append,broken)(dict(item='post-note',text='t'));self.assertIn('For BOS Ops',lead[0]['text'])
 
     def test_a_leader_without_a_note_by_decision_does_not_alert_and_the_next_leader_does(self):
         # Nil, 2026-12-26: 435 and 436 stay without our note. Lead, 2026-12-28: 450 has a credit note only.

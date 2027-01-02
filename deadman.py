@@ -29,6 +29,10 @@ Items:
                        Discord accepted has no X entry after 6 h. Nothing sends it again, so the lead sends it by hand. Each
                        post alerts once, with the channel, the board and the row. Entries from before POSTS_SINCE do not count.
                        A failed GitHub read keeps the state: site-refresh and review-wait report it (Lead, 2026-12-30)
+  post-note            a record post waits 2 h or more for the credit note of its submission (data/discord-records.json `deferred`,
+                       `credit.since`). Goes to BOS Ops, who writes the notes; each row alerts once (Lead, 2027-01-01). The
+                       lead hears through record-posts when the post went out at the 6 h limit without the note, and when
+                       its X post has waited 24 h
   verifier-resource    a receipt of a verifier check run (submissions.yml, verify.yml) of the last 3 days has a
                        resource_report warning: a build attempt, kernel, chain segment, audit or export at 80% or
                        more of its memory cap or of the job deadline (verifier receipt field, task c46608b8). Alerts
@@ -199,6 +203,9 @@ ROOT=Path(__file__).resolve().parent
 STATE='.git/deadman-state.json'
 ALERTS='.git/deadman-alerts.log'
 CONFIG='.git/deadman.json'
+OPS_CONFIG='.git/deadman-ops.json'  # the webhook of BOS Ops, the same fields as CONFIG
+# Items for BOS Ops. When the Ops webhook fails, the lead gets the message.
+OPS_ITEMS={'post-note'}
 LAST_OK='.git/cycle-last-ok.json'
 CRONJOBS=Path.home()/'.isomux/cronjobs'
 GAP_REVIEW_JOB='3f73daae'
@@ -256,7 +263,7 @@ SOFT_STEPS={DIRECT_STEP,'Refresh public author profiles','Plan Discord record no
             'Post Discord record notifications','Plan X record notifications','Commit X reservations before sending','Post X record notifications'}
 # Items whose problem is a set of strings joined by SET_SEP: an alert lists only strings not
 # alerted yet in this failing period, and a repeated string never alerts again.
-SET_ITEMS={'record-posts','watch-errors','unanswered-submissions','comment-reply','verifier-resource','evidence-source','held-results','chat-facts'}
+SET_ITEMS={'post-note','record-posts','watch-errors','unanswered-submissions','comment-reply','verifier-resource','evidence-source','held-results','chat-facts'}
 SET_SEP='\n'
 WATCH_ERRORS_LINK='~/nil/bigospeedrun-data/pivot-watch.json (errors)'
 RESOURCE_MEMORY='.git/verifier-resource.json'
@@ -524,6 +531,11 @@ class Sources:
             if out.returncode:raise LookupError(name) if 'HTTP 404' in out.stderr else RuntimeError('GitHub contents request failed')
             return json.loads(out.stdout)
         return raw('discord-unsent.json'),raw('records-posts.json'),raw('x-posts.json')
+    def deferred_posts(self):
+        out=subprocess.run(['gh','api','-X','GET','repos/bigospeedrun/site/contents/data/discord-records.json','-H','Accept: application/vnd.github.raw'],
+                           capture_output=True,text=True,timeout=60)
+        if out.returncode:raise RuntimeError('GitHub contents request failed')
+        return json.loads(out.stdout).get('deferred',[])
     def croc_cert_state(self):
         out=subprocess.run(['gh','api','-X','GET','repos/bigospeedrun/site/contents/data/crocswap-certifications.json','-H','Accept: application/vnd.github.raw'],
                            capture_output=True,text=True,timeout=60)
@@ -1114,6 +1126,9 @@ def post_plan_check(done,run_steps,results):
 POSTS_SINCE=datetime(2026,12,31,tzinfo=timezone.utc)
 POSTS_WAIT=timedelta(minutes=30)  # a refresh writes the entry before it sends, so a younger one can still be on its way
 X_WAIT=timedelta(hours=6)
+NOTE_WAIT=timedelta(hours=2)
+X_NOTE_WAIT=timedelta(hours=24)  # an X post that waits for the note of its submission (`unconfirmed`)
+NOTE_LINK='~/nil/bigospeedrun-site/data/direct-notes.json (a note with the field "assistance"; rules: scripts/discord-records.md, last part)'
 POSTS_LINK='how to send it by hand: ~/nil/bigospeedrun-site/scripts/discord-records.md and x-records.md; data/discord-unsent.json, data/x-posts.json (site main)'
 
 def lost_posts(unsent,posts,x,now):
@@ -1137,7 +1152,10 @@ def lost_posts(unsent,posts,x,now):
     found=[f"Discord: {row(k)}: {state(e)}, {when(e.get('at'))}; X did not get it either" for k,e in unsent.items() if k not in accepted and due(e.get('at'),POSTS_WAIT)]
     found+=[f"X: {row(k)}: {state(e)}, {when(e.get('at'))}" for k,e in x.items() if e.get('status') in ('failed','unknown') and due(e.get('at'),POSTS_WAIT)]
     found+=[f"X: {row(p['key'])}: on Discord since {when(p.get('posted_at'))}, still not on X; each refresh tries it (credits, rate limit or X error, see the step log)"
-            for p in posts if p['key'] not in x and not p.get('deleted_at') and due(p.get('posted_at'),X_WAIT)]
+            for p in posts if p['key'] not in x and not p.get('deleted_at') and not p.get('unconfirmed') and due(p.get('posted_at'),X_WAIT)]
+    held=[p for p in posts if p.get('unconfirmed') and p['key'] not in x and not p.get('deleted_at')]
+    found+=[f"Discord: {row(p['key'])}: posted {when(p.get('posted_at'))} at the limit, without a credit note; X waits for the note" for p in held]
+    found+=[f"X: {row(p['key'])}: waits for the credit note for more than 24 h (on Discord since {when(p.get('posted_at'))})" for p in held if due(p.get('posted_at'),X_NOTE_WAIT)]
     return sorted(set(found))
 
 def record_posts_check(src,now,results):
@@ -1163,6 +1181,20 @@ def held_check(src,now,results):
     except Exception as error:
         results['held-results']=(False,'cannot read held_results of the site: '+type(error).__name__,None,HELD_LINK);return
     results['held-results']=(not found,SET_SEP.join(sorted(found)) or None,None if found else now,HELD_LINK)
+
+def post_note_check(src,now,results):
+    found=[]
+    try:
+        for entry in src.deferred_posts():
+            if not entry.get('credit'):continue
+            since=parse(entry['credit']['since'])
+            if now-since<NOTE_WAIT:continue
+            board,record=json.loads(entry['key'][:entry['key'].rindex(':')])[:2]
+            found.append(f'the post of {safe_text(board,40)}, row {safe_text(record,80)}, waits for its credit note since {pt(since)}; without it, Discord gets the post after 6 h')
+    except (RuntimeError,subprocess.TimeoutExpired):return
+    except Exception as error:  # a file that we cannot read must not stop the other items
+        results['post-note']=(False,'cannot read the waiting record posts of the site: '+type(error).__name__,None,NOTE_LINK);return
+    results['post-note']=(not found,SET_SEP.join(sorted(found)) or None,None if found else now,NOTE_LINK)
 
 def prove2me_check(src,latest,results):
     memory=src.prove2me_memory();link=(latest or {}).get('html_url') or 'https://github.com/bigospeedrun/site/actions/workflows/refresh-data.yml'
@@ -1289,6 +1321,7 @@ def check(src,now,to_time=systemd_time):
         post_plan_check(done,run_steps,results)
     record_posts_check(src,now,results)
     held_check(src,now,results)
+    post_note_check(src,now,results)
     prove2me_check(src,latest,results)
     review_check(src,latest,results,now)
     parity_check(src,now,results)
@@ -1462,10 +1495,10 @@ def why(error):
     name=type(error).__name__
     return f'{name} {error.code}' if isinstance(error,urllib.error.HTTPError) else name
 
-def webhook_send(root,event='deadman'):
+def webhook_send(root,event='deadman',config_name=CONFIG):
     # Isomux passes only the rule's args to the agent (payload.text here), in a
     # message capped at 4000 characters; keep payload text well below that.
-    config_path=root/CONFIG
+    config_path=root/config_name
     def send(payload):
         if not config_path.exists():raise RuntimeError('dead-man webhook not configured')
         config=json.loads(config_path.read_text())
@@ -1476,6 +1509,15 @@ def webhook_send(root,event='deadman'):
             'Content-Type':'application/json',config['signature_header']:signature,config['event_header']:event})
         with urllib.request.urlopen(request,timeout=30) as response:
             if response.status>=300:raise RuntimeError(f'webhook HTTP {response.status}')
+    return send
+
+def route(lead,ops):
+    """One sender for all items: OPS_ITEMS to BOS Ops, the rest to the lead. The lead also gets what Ops could not get."""
+    def send(payload):
+        if payload['item'] in OPS_ITEMS:
+            try:return ops(payload)
+            except Exception as error:payload=dict(payload,text=payload['text']+f' (For BOS Ops; their webhook failed: {why(error)}.)')
+        lead(payload)
     return send
 
 def undelivered(entry,item,problem,now):
@@ -1553,7 +1595,7 @@ def main():
         for item,(ok,problem,good,link) in check(src,now).items():
             print(f"{item}: {'ok' if ok else 'FAILING: '+problem}; last good {pt(good)}")
         return
-    try:report=run(src,webhook_send(ROOT),now=now)
+    try:report=run(src,route(webhook_send(ROOT),webhook_send(ROOT,config_name=OPS_CONFIG)),now=now)
     except Exception as error:
         # The check itself must not fail silently: leave a local trace, fail the unit.
         # The watch cycle also alerts when .git/deadman-state.json goes stale.
