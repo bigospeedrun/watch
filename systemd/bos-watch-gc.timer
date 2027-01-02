@@ -1,0 +1,12 @@
+[Unit]
+Description=Monthly git gc of the Big O Speedrun watch repository
+
+[Timer]
+# Local time of the box, as bos-watch-cycle.timer (00/3:05): about 90 minutes before the next cycle.
+OnCalendar=*-*-01 13:40:00
+AccuracySec=1min
+Persistent=true
+Unit=bos-watch-gc.service
+
+[Install]
+WantedBy=timers.target

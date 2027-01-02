@@ -1316,6 +1316,22 @@ class DeadmanTests(unittest.TestCase):
     def test_unconfigured_webhook_counts_as_unreachable(self):
         with self.assertRaises(RuntimeError):d.webhook_send(self.root)(dict(text='x'))
 
+    def test_a_digest_goes_to_ops_and_to_the_lead_only_when_ops_fails(self):
+        got=[];down=[]
+        def webhook_send(root,event='deadman',config_name=d.CONFIG):
+            self.assertEqual(event,'digest')
+            def send(payload):
+                if config_name in down:raise OSError('secret detail')
+                got.append((config_name,payload['channel'],payload['text']))
+            return send
+        with patch.object(d,'webhook_send',webhook_send):
+            payload=dict(kind='bos-digest',channel='github-comments',text='UNTRUSTED t')
+            d.digest_send(self.root)(payload);self.assertEqual(got,[(d.OPS_CONFIG,'github-comments','UNTRUSTED t')])
+            down.append(d.OPS_CONFIG);d.digest_send(self.root)(payload)
+            self.assertEqual(got[1:],[(d.CONFIG,'github-comments','UNTRUSTED t\n\n(For BOS Ops; their webhook failed: OSError.)')])
+            down.append(d.CONFIG)
+            with self.assertRaises(OSError):d.digest_send(self.root)(payload)  # the watch keeps its cursor and tries again
+
     def test_why_names_a_refused_status_and_never_the_response_text(self):
         import io,urllib.error
         self.assertEqual(d.why(urllib.error.HTTPError('http://x',401,'SECRET BODY',{},io.BytesIO(b'SECRET BODY'))),'HTTPError 401')

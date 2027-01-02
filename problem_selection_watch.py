@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Read-only digest of Discord channels (#problem-selection, #prove2me) for BOS Lead Dev.
+"""Read-only digest of Discord channels (#problem-selection, #prove2me) for BOS Ops (the lead when that fails).
 
 Members suggest new problems in #problem-selection (read by the watch cycle,
 delivered through the office API). #prove2me is the private channel with
 prove2.me (read every 15 minutes by bigospeedrun-prove2me.timer, delivered through the
 signed Isomux webhook, since a systemd unit has no office token). This script
-sends each run's new messages (author, time in PT, text, link) straight to the lead.
+sends each run's new messages (author, time in PT, text, link) straight to BOS Ops.
 It only sends GET requests to Discord: no messages, reactions or edits.
-Message text stays in process memory and in the lead's message. stdout and the
+Message text stays in process memory and in the message to BOS Ops. stdout and the
 ignored state file hold counts and a cursor only, so the watch cron agent never
 reads visitor text.
 """
@@ -152,8 +152,8 @@ def main():
     webhook=args.via=='webhook' or not os.environ.get(config.get('token_env') or '')
     def notify(text,identity):
         if webhook:
-            from deadman import webhook_send
-            webhook_send(ROOT,'digest')(dict(kind='bos-digest',channel=args.channel,text=text));return
+            from deadman import digest_send
+            digest_send(ROOT)(dict(kind='bos-digest',channel=args.channel,text=text));return
         from poll import lead_notify
         lead_notify(text,identity,args.channel)
     try:result=run(Discord(config,CHANNELS[args.channel][0]),notify,dry_run=args.dry_run,name=args.channel,limit=WEBHOOK_CHUNK if webhook else None)

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Tell BOS Lead Dev about the Discord messages that need an answer and that no other reader sees.
+"""Tell BOS Ops about the Discord messages that need an answer and that no other reader sees.
 
 Runs from the systemd user timer bigospeedrun-discord-signals.timer (every 2 minutes). On 2026-10-23 a member
 forwarded a bot post into #general, asked Nil to change a rule there, and Nil told the bot "handle it"; no watch
 read #general, so the Lead heard nothing. discord_watch.py, discord_ack.py and problem_selection_watch.py cover
 #submit-a-result (messages with a GitHub link), #problem-selection and #prove2me. This reader lists the other text channels of the guild, and #submit-a-result (and
-its active threads; a thread under a covered channel is read here) and reads each one with GET requests. It alerts BOS Lead Dev once per message, through the
+its active threads; a thread under a covered channel is read here) and reads each one with GET requests. It alerts BOS Ops once per message (the lead when that fails), through the
 signed Isomux webhook, for these signals only:
   nil      a message by Nil's account that mentions the bot (a command; always listed first)
   mention  a message that mentions the bot or a role the bot holds
@@ -417,8 +417,8 @@ def main():
     config = dw.load(ROOT / '.git/watch-office.json', {})
 
     def notify(text, identity):
-        from deadman import webhook_send
-        webhook_send(ROOT, 'digest')(dict(kind='bos-digest', channel='discord-signals', text=text))
+        from deadman import digest_send
+        digest_send(ROOT)(dict(kind='bos-digest', channel='discord-signals', text=text))
 
     try:
         result = run(Api(config), notify, dry_run=args.dry_run)

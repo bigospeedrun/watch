@@ -132,12 +132,10 @@ class ProblemSelectionTests(unittest.TestCase):
 
     def test_main_via_webhook_sends_digest_kind(self):
         payloads=[];out=io.StringIO()
-        def webhook_send(root,event):
-            self.assertEqual(event,'digest');return payloads.append
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp)/'.git').mkdir();(Path(tmp)/'.git/watch-office.json').write_text('{}')
             with patch.object(w,'Discord',lambda config,*a:API([msg(1,'hello from prove2.me')])),patch.object(w,'ROOT',Path(tmp)),\
-                 patch('deadman.webhook_send',webhook_send),patch('sys.argv',['x','--channel','prove2me','--via','webhook']),contextlib.redirect_stdout(out):
+                 patch('deadman.digest_send',lambda root:payloads.append),patch('sys.argv',['x','--channel','prove2me','--via','webhook']),contextlib.redirect_stdout(out):
                 w.main()
             self.assertTrue((Path(tmp)/'prove2me.local.json').exists())
         self.assertEqual([(p['kind'],p['channel']) for p in payloads],[('bos-digest','prove2me')])

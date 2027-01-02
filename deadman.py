@@ -1627,6 +1627,15 @@ def webhook_send(root,event='deadman',config_name=CONFIG):
             if response.status>=300:raise RuntimeError(f'webhook HTTP {response.status}')
     return send
 
+def digest_send(root):
+    """The sender of a digest (GitHub comments, Discord signals and intake): to BOS Ops, who passes on to the lead what
+    needs a decision (Lead, 2027-01-02). The lead gets what Ops could not get. Our own alerts do not go this way."""
+    ops=webhook_send(root,'digest',OPS_CONFIG);lead=webhook_send(root,'digest')
+    def send(payload):
+        try:return ops(payload)
+        except Exception as error:lead(dict(payload,text=payload['text']+f'\n\n(For BOS Ops; their webhook failed: {why(error)}.)'))
+    return send
+
 def route(lead,ops):
     """One sender for all items: OPS_ITEMS to BOS Ops, the rest to the lead. The lead also gets what Ops could not get."""
     def send(payload):

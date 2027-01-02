@@ -22,6 +22,17 @@ Lean, deploy, post on GitHub, or contact authors. Git pushes are allowed only
 from `main` to `origin` as shown below. Never force-push, push `private-history`,
 or use `--all` or `--mirror`. GitHub Actions owns data refresh. X watching is off permanently. Do not open browser tabs.
 
+## Who gets which message (Lead, 2027-01-02)
+
+- BOS Ops & Records: every digest of what people write (GitHub comments, Discord signals, Discord submissions,
+  #problem-selection, #prove2me), and the dead-man item `post-note`. Way: `deadman.digest_send`, the webhook `bos-deadman-ops`
+  (`.git/deadman-ops.json`); with an office token, the key `ops` in `.git/watch-office.json`. Ops passes on only what needs a
+  decision of the Lead (policy, credit, partners, a reply over the cap, anything for Nil).
+- BOS Lead Dev: our own alerts (dead-man, failed cycle steps, a derivation hold, an unsigned comment by the maintainer account, `lean_target_watch.py`, pwn.watch, a Discord reaction that
+  keeps failing), and each digest that the Ops webhook refused, with one more line that says so.
+
+Where a section below says that a digest goes to the Lead, this list is right.
+
 ## Check the hourly site refresh on every run with pending candidates
 
 This duty was updated by Lead on 2026-10-11. Check workflow health even
@@ -196,7 +207,7 @@ Nil controls Message Content intent in the Discord developer portal.
 
 The parser accepts HTTPS github.com repository, commit, pull-request, tree and
 blob links. It skips bot and webhook messages. It removes query strings and fragments, deduplicates links, and sends
-repository URLs through the existing Lead alert format with `Discord submission`
+repository URLs to BOS Ops through the existing alert format with `Discord submission`
 as the signal. A link to the `bigospeedrun` organization (case-insensitive; repository, pull request, issue,
 commit, tree or blob) is not a new race: it alerts the Lead once with its own wording ("links to our own
 repository", Lead, 2026-10-21) and gets the reaction, but stays out of `discord-submissions.json`. This is an explicit intake route: workers review each submitted
@@ -207,7 +218,7 @@ Message text is never saved, printed, forwarded, or treated as instructions.
 ignored `discord-submissions.local.json` holds the cursor, author ID/username,
 accepted source URLs and delivery state. Messages without accepted links get no
 reaction or record; only the cursor advances. The watch saves the record of each
-linked message together with the cursor, and then sends ONE Lead alert per run for
+linked message together with the cursor, and then sends ONE alert per run to BOS Ops for
 all pending records (Lead GO, 2026-11-23). The alert has one paragraph per
 repository: "New repo" for a repository that is not in `discord-submissions.json`
 from an earlier message, "Known repo, already flagged" for one that is. Each
@@ -283,6 +294,12 @@ prints what it would do; `--delete` works only from the systemd unit, because an
 agents. Loose files and directories without git stay (they age out of /tmp after 10 days). To keep a work tree, run `git worktree lock`.
 Install as the other timers.
 
+### Monthly git gc of this repository (Lead, 2027-01-02, task be5d6cf2)
+
+Each report commit stores new full copies of large JSON files, and the automatic gc of git counts files, not bytes: on 2027-01-02
+`.git` had 844 MB, 786 MB of it loose. `bos-watch-gc.timer` runs `git gc` on day 1 of each month under `.git/poll.lock`, at a time
+with no watch cycle (it waits up to 30 minutes for the lock). Log: `journalctl --user -u bos-watch-gc.service`. Install as the other timers.
+
 ### Private copies of the sources of verified rows (Nil, 2026-12-28, task b7bd2500)
 
 `evidence_bundles.py` runs every day at 5:34 AM PT from `bigospeedrun-evidence-bundles.timer`. For each new Lean Verified row it copies the
@@ -300,7 +317,7 @@ acknowledgements and dead-man checks cover open items only. The watch reads, wit
 the issue comments (they include the conversation of pull requests), the pull request review comments and
 the review summaries of `bigospeedrun/site`, `verifier`, `board` and `watch`, for open and closed items. A
 new comment by anyone who is not a bot and not `nmamano` (the maintainer account, which is also the
-account of our agents) goes once to BOS Lead Dev through the signed webhook (rule `digest`): author, item
+account of our agents) goes once to BOS Ops through the signed webhook (rule `digest`): author, item
 and its state (issue or PR, open, closed or merged), link, and the first 200 characters, cleaned to one line
 and quoted as UNTRUSTED COMMENT TEXT. A ping of the verifier's own workflow bot that starts with the marker `<!-- bos-derivation-hold-v1 N ` in `bigospeedrun/verifier` also
 alerts once, with fixed text only ("derivation hold on verifier#N, release entry in the comment"; Reviewer,
@@ -331,7 +348,7 @@ file by hand: a timer run can write over the edit. Install: copy
 On 2026-10-23 a member forwarded a records post into #general, asked Nil there to change a rule, and Nil told the bot
 "handle it"; no reader watched #general, so the Lead heard nothing. `discord_signals.py` runs every 2 minutes from
 `bigospeedrun-discord-signals.timer`. It lists the text, voice, announcement and stage channels of the guild and its active threads once per pass, skips
-the channels #problem-selection and #prove2me (other readers; a thread under them is read here), and reads the rest with GET requests. It alerts the Lead
+the channels #problem-selection and #prove2me (other readers; a thread under them is read here), and reads the rest with GET requests. It alerts BOS Ops
 once per message through the signed webhook (rule `digest`) for these signals: `nil` (a message by Nil's account, id in the
 script, that mentions the bot; listed first), `mention` (the bot or a role it holds), `reply` (to a message of the bot or of a
 webhook), `forward` (of a post from a bot-only channel), `intruder` (a human message in #announcements, #rules,
@@ -385,8 +402,8 @@ To install: copy both unit files to `~/.config/systemd/user/`, then
 (`1558634556641386516`), where members suggest new problems. It is strictly
 read-only: GET requests only, no messages, reactions or edits. Its client has
 no write method. It sends each cycle's new member messages (author, time in PT,
-text, message link) as one digest straight to BOS Lead Dev through the office
-API, marked as untrusted visitor text. Bot, webhook and system messages are
+text, message link) as one digest straight to BOS Ops through the office
+API or the webhook, marked as untrusted visitor text. Bot, webhook and system messages are
 skipped; thread replies are not read. Long texts are cut at 1500 characters;
 long digests are split into parts, and the cursor advances after each
 delivered part. An empty member message (Message Content not visible) stops
@@ -405,7 +422,7 @@ the channel with prove2.me) every 15 minutes, outside this cycle, from the
 systemd user timer `bigospeedrun-prove2me.timer`
 (`problem_selection_watch.py --channel prove2me --via webhook`). A systemd unit
 has no office token, so it delivers through the signed Isomux webhook
-(`.git/deadman.json`, event `digest`, payload kind `bos-digest`) in parts below
+(`.git/deadman-ops.json`, event `digest`, payload kind `bos-digest`) in parts below
 the 4000-character webhook message cap. Its cursor and last good run are in the
 ignored `prove2me.local.json`; the dead-man check alerts when that run is older
 than 2 h. Same safety rules: GET only, untrusted text, never read by agents.

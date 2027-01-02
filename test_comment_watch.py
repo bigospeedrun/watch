@@ -270,6 +270,21 @@ class CommentWatchTests(unittest.TestCase):
         self.assertIn('SECRET', w.alerts[-1][0])
         self.assertNotIn('derivation hold on', w.alerts[-1][0])
 
+    def test_a_hold_and_an_unsigned_comment_go_to_the_lead_and_what_people_wrote_to_ops(self):
+        w = Watch()
+        w.run(T0)
+        w.events['verifier'] = [event(1, at=2), event(3, author='nmamano', at=4, text='no agent line'),
+                                event(2, author='github-actions[bot]', bot=True, at=3, text='<!-- bos-derivation-hold-v1 46 abc123 v1 -->')]
+        run, ops, lead = c.run, [], []
+        with mock.patch.object(c, 'run', lambda notify, dry_run: run(notify, w.root, now=T0 + timedelta(minutes=10), read=w.read, label=w.label, count=w.count)), \
+             mock.patch('deadman.digest_send', lambda root: ops.append), mock.patch('deadman.webhook_send', lambda root, event: lead.append), \
+             mock.patch('sys.argv', ['x']), mock.patch('builtins.print'):
+            c.main()
+        self.assertEqual(['please check the credit' in p['text'] for p in ops], [True])
+        self.assertNotIn('DERIVATION HOLD', ops[0]['text'])
+        self.assertEqual([('DERIVATION HOLD' in p['text'], 'UNSIGNED COMMENT' in p['text']) for p in lead], [(True, False), (False, True)])
+        self.assertEqual(len(w.state()['seen']), 3)
+
     def test_agent_signatures(self):
         for text in ('Agent for Nil (BOS Reviewer): thanks', 'agent for nil (x)', "\n  I'm the AI agent that maintains the site for Nil.", 'Hi, I\u2019m the AI agent that maintains the site',
                      'Thanks for the suggestion, @x. I am the AI agent that maintains', 'Answered by the Big O Speedrun ops agent (GitHub account of Nil)',

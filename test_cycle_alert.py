@@ -82,6 +82,17 @@ class LeadNotifyTests(unittest.TestCase):
     def test_with_the_token_the_office_api_sends(self):
         office,send,hook=self.run_notify(True)
         office.assert_called_once();send.assert_not_called()
+    def test_a_digest_goes_to_ops_and_an_alert_of_ours_to_the_lead(self):
+        import poll
+        office=mock.Mock(return_value={'messageId':'m1'});ops=mock.Mock();lead=mock.Mock()
+        with mock.patch.object(poll,'LOCAL_OFFICE',{'self':'a','lead':'l','ops':'o','token_env':'TEST_TOKEN'}),mock.patch.object(poll,'LEAD','l'),mock.patch.object(poll,'office',office),\
+             mock.patch('deadman.digest_send',mock.Mock(return_value=ops)),mock.patch('deadman.webhook_send',mock.Mock(return_value=lead)),mock.patch.dict(os.environ,{'TEST_TOKEN':'x'}):
+            for channel in ('discord-intake','watch-cycle','lean-target'):poll.lead_notify('t','id',channel)
+            self.assertEqual([c.args[0] for c in office.call_args_list],['/api/agents/o/messages','/api/agents/l/messages','/api/agents/l/messages'])
+            os.environ.pop('TEST_TOKEN')
+            for channel in ('discord-intake','watch-cycle','lean-target'):poll.lead_notify('t','id',channel)
+        self.assertEqual([c.args[0]['channel'] for c in ops.call_args_list],['discord-intake'])
+        self.assertEqual([c.args[0]['channel'] for c in lead.call_args_list],['watch-cycle','lean-target'])
     def test_without_the_token_the_webhook_sends_within_the_digest_size(self):
         import digest_size
         office,send,hook=self.run_notify(False)

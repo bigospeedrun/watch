@@ -8,6 +8,7 @@ LOCAL_CONFIG=ROOT/'.git/watch-office.json'
 LOCAL_OFFICE=json.loads(LOCAL_CONFIG.read_text()) if LOCAL_CONFIG.exists() else {}
 SELF=LOCAL_OFFICE.get('self')
 LEAD=LOCAL_OFFICE.get('lead')
+DIGESTS={'discord-intake','problem-selection','prove2me'}  # what people wrote: to BOS Ops (Lead, 2027-01-02); the rest are our own alerts, to the lead
 MARKER='Big O data poll every 3 hours'
 
 def office(route,data=None):
@@ -19,16 +20,17 @@ def office(route,data=None):
 SEP='\n\n'
 
 def lead_notify(text,identity,channel='watch-cycle'):
-    """Send one message to the lead. With the office token in the environment (a cycle started by the
+    """Send one message to the lead, or to BOS Ops for a channel of DIGESTS. With the office token in the environment (a cycle started by the
     agent session) it goes through the office API; without it (the systemd timer bos-watch-cycle.timer,
     which has no token) through the signed Isomux webhook, like the other timers (Lead, 2026-10-24)."""
     if os.environ.get(LOCAL_OFFICE.get('token_env') or ''):
-        result=office(f'/api/agents/{LEAD}/messages',{'text':text,'clientMessageId':identity})
+        to=LOCAL_OFFICE.get('ops') or LEAD if channel in DIGESTS else LEAD
+        result=office(f'/api/agents/{to}/messages',{'text':text,'clientMessageId':identity})
         if not result.get('messageId'):raise RuntimeError('Delivery unconfirmed')
         return
     import digest_size
-    from deadman import webhook_send
-    send=webhook_send(ROOT,'digest')
+    from deadman import digest_send,webhook_send
+    send=digest_send(ROOT) if channel in DIGESTS else webhook_send(ROOT,'digest')
     # A text over the webhook size goes in parts (paragraphs together, an over-long paragraph cut), at most 4.
     parts=[SEP.join(t for _,t in group) for group in digest_size.chunks(list(enumerate(text.split(SEP))),digest_size.LIMIT)]
     if len(parts)>4:parts=parts[:3]+[f'[{len(parts)-3} more parts of this message were not sent]']
