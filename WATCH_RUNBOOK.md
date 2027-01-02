@@ -176,6 +176,16 @@ token in the app's environment). Fix for a 401: the hook's creator rotates the s
 to `secret_file` of `.git/deadman.json`. The Isomux hook limit is 10 dispatches a minute: after a long outage the
 backlog of the timers (pwn-watch up to 10 alerts, comment-watch parts) can need two or three runs to flow. This cycle cross-checks the timer through `.git/deadman-state.json`.
 
+### Test issues and many open submissions (Lead, 2027-01-02)
+
+Create a maintainer test issue in bigospeedrun/verifier with the label `test` in the same command:
+`gh issue create --repo bigospeedrun/verifier --label test ...`. Never add the label later. Without it, the verifier and the site
+read the issue as a real submission, and its bound gets a Claimed row at the next refresh. Two dead-man items alert the Lead:
+
+- `agent-submission`: an open submission issue starts with the agent line and has no label `test`. If it is a test, add the label;
+  the row then leaves the site at the next refresh.
+- `submission-flood`: one author has more than 3 open submission issues for one problem. Nothing closes by itself: the Lead decides.
+
 ## Discord submissions
 
 `discord_watch.py` runs inside the cycle lock before the GitHub watches. It is a
