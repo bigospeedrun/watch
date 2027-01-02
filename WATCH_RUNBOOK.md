@@ -345,6 +345,28 @@ last full pass < 15 min. `python3 discord_signals.py --dry-run` reads only. Inst
 `systemd/bigospeedrun-discord-signals.{service,timer}` to `~/.config/systemd/user/`, then
 `systemctl --user daemon-reload && systemctl --user enable --now bigospeedrun-discord-signals.timer`.
 
+### Race leader role (Nil, 2027-01-02, task 95b40dd2)
+
+`race_leader.py` runs each hour at :55, after the site refresh. It gives the Discord role "Race leader" to the listed players who lead
+a race, and takes it from those who do not. It sends no message. `python3 race_leader.py --dry-run` shows the changes and writes nothing.
+
+The list is `~/nil/bigospeedrun-notes/race-leader-accounts.json`. Keep it out of this public repository. Before you add a player, check
+both sides, and put the link to the check in `proof`:
+
+1. Discord: the person sends us the link from the Discord account that gets the role.
+2. GitHub: the GitHub account of their row names that Discord account, in a comment on their submission or in the README of their
+   repository. Open the link and read the account name. A claim in chat alone is not enough. The Lead can accept other proof
+   for a player (2027-01-02: the first entries, from their own posts about their repositories); then `checked` says what we saw.
+
+`names` holds the name on the site, letter for letter. Never link an account to a name that the person did not make public.
+
+The dead-man item `race-leader` tells the lead when no run passed for 2 h, when a run wants more than 5 changes (it then changes
+nothing), and when a listed name is on no row (a changed name: correct the list). When more than 5 changes are
+correct, check the `--dry-run` output, then run it once by hand with `--max-changes <number>`.
+
+To install: copy both unit files to `~/.config/systemd/user/`, then
+`systemctl --user daemon-reload && systemctl --user enable --now bigospeedrun-race-leader.timer`.
+
 ## Problem selection digest
 
 `problem_selection_watch.py` reads Discord `#problem-selection`

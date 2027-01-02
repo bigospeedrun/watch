@@ -142,6 +142,8 @@ Items:
                        file that differs from the receipt. Each row alerts once
   race-channels        race_channels.py (bigospeedrun-race-channels.timer) last ran ok < 2 h;
                        checked once that timer unit is installed
+  race-leader          race_leader.py (bigospeedrun-race-leader.timer, the Discord role "Race leader") last ran ok < 2 h, and that
+                       run had no problem (too many changes, a changed name); checked once that timer unit is installed
   stale-issues         Nil rule: no GitHub issue stays open in bigospeedrun/site, board,
                        verifier or watch. Alerts on each issue open for 24 h or more (repo,
                        number, title, age, link), and again when that set of issues changes
@@ -639,6 +641,9 @@ class Sources:
     def race_channels_last_ok(self):
         path=self.root/'.git/race-channels.json'
         return parse(json.loads(path.read_text()).get('last_ok')) if path.exists() else None
+    def race_leader_state(self):
+        path=self.root/'.git/race-leader.json'
+        return json.loads(path.read_text()) if path.exists() else {}
     def evidence_problems(self):
         path=self.root/'evidence-bundles.local.json'
         return json.loads(path.read_text()).get('problems',[]) if path.exists() else []
@@ -1378,6 +1383,11 @@ def check(src,now,to_time=systemd_time):
         good=src.race_channels_last_ok();fresh=bool(good and now-good<2*H)
         results['race-channels']=(fresh,None if fresh else 'no passed race channel run in the last 2 h',good,
                                   'journalctl --user -u bigospeedrun-race-channels.service')
+    if src.unit_installed('bigospeedrun-race-leader.timer'):
+        state=src.race_leader_state();good=parse(state.get('last_ok'));problem=state.get('problem')
+        if not good or now-good>=2*H:problem='no passed run of the Discord role Race leader in the last 2 h'
+        results['race-leader']=(problem is None,problem and safe_text(problem,300),good,
+                                'journalctl --user -u bigospeedrun-race-leader.service; WATCH_RUNBOOK.md (Race leader role)')
     issue_check(src,now,results)
     reply_check(src,now,results)
     try:

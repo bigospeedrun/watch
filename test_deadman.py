@@ -132,7 +132,8 @@ class Fake:
     def board_slugs(self):return list(self.boards)
     def discord_channels(self):return [dict(c) for c in self.channels]
     def parity_memory(self):return dict(self.parity_mem)
-    channels_ok=None
+    channels_ok=None;leader_state=dict(last_ok=iso(0.5),problem=None)
+    def race_leader_state(self):return self.leader_state
     def race_channels_last_ok(self):return self.channels_ok
     issues={};issue_error=None;issue_mem={}
     def open_issues(self,repo):
@@ -1174,6 +1175,14 @@ class DeadmanTests(unittest.TestCase):
         f.installed=True;f.digest_ok=NOW;f.channels_ok=NOW-timedelta(hours=1)
         self.assertNotIn('race-channels',self.failing(f))
         f.channels_ok=NOW-timedelta(hours=2.5);self.assertIn('race-channels',self.failing(f))
+
+    def test_race_leader_alerts_on_a_problem_and_when_it_stops(self):
+        f=Fake();self.assertNotIn('race-leader',d.check(f,NOW))
+        f.installed=True;f.digest_ok=NOW;f.leader_state=dict(last_ok=iso(1),problem=None)
+        self.assertNotIn('race-leader',self.failing(f))
+        f.leader_state=dict(last_ok=iso(1),problem='6 role changes in one run');self.assertIn('race-leader',self.failing(f))
+        f.leader_state=dict(last_ok=iso(2.5),problem=None);self.assertIn('race-leader',self.failing(f))
+        f.leader_state={};self.assertIn('race-leader',self.failing(f))
 
     def test_push_marker_counts_as_a_full_cycle(self):
         f=Fake();del f.marks['cycle'];f.marks['push']=iso(1)

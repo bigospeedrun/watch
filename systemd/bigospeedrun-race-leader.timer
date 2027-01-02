@@ -1,0 +1,10 @@
+[Unit]
+Description=Give the Discord role "Race leader" to the leaders on bigospeedrun.com, each hour after the site refresh
+
+[Timer]
+OnCalendar=*-*-* *:55:00
+Persistent=true
+Unit=bigospeedrun-race-leader.service
+
+[Install]
+WantedBy=timers.target
