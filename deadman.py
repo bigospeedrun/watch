@@ -125,6 +125,8 @@ Items:
                        kind of field that goes out, and once when the facts stay over the cap. Recovers only under
                        CHAT_FACTS_CLEAR, so a size near the cap does not alert again and again. A failed read keeps
                        the state: method-note reads the same file and reports it (Lead, 2027-01-01)
+  outside-repos        outside_repos.py (bigospeedrun-outside-repos.timer, every 2 h: new results in the repositories of the authors on
+                       our boards) last passed < 6 h; checked once that timer unit is installed (Lead, 2027-01-02)
   evidence-bundles     daily private copy of the sources of new Lean Verified rows (bigospeedrun-evidence-bundles.timer,
                        evidence_bundles.py) last passed < 50 h; checked once that timer unit is installed
   evidence-source      a Lean Verified row without a copy of its source, and why: the source is gone (404), a limit, or a
@@ -1359,6 +1361,10 @@ def check(src,now,to_time=systemd_time):
         good=src.digest_last_ok('tmp-prune');fresh=bool(good and now-good<50*H)
         results['tmp-prune']=(fresh,None if fresh else 'no successful prune of the BOS trees in /tmp in the last 50 h',good,
                               'journalctl --user -u bigospeedrun-tmp-prune.service')
+    if src.unit_installed('bigospeedrun-outside-repos.timer'):
+        good=src.digest_last_ok('outside-repos');fresh=bool(good and now-good<6*H)
+        results['outside-repos']=(fresh,None if fresh else 'no successful read of the outside proof repositories in the last 6 h',good,
+                                  'journalctl --user -u bigospeedrun-outside-repos.service')
     if src.unit_installed('bigospeedrun-evidence-bundles.timer'):
         good=src.digest_last_ok('evidence-bundles');fresh=bool(good and now-good<50*H);link='journalctl --user -u bigospeedrun-evidence-bundles.service'
         results['evidence-bundles']=(fresh,None if fresh else 'no successful copy run of the sources of verified rows in the last 50 h',good,link)

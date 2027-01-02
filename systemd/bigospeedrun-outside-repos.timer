@@ -1,0 +1,10 @@
+[Unit]
+Description=Read the outside proof repositories every 2 hours
+
+[Timer]
+OnCalendar=*-*-* 00/2:52:00
+Persistent=true
+Unit=bigospeedrun-outside-repos.service
+
+[Install]
+WantedBy=timers.target
