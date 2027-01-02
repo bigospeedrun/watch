@@ -120,6 +120,11 @@ Items:
                        shows `method` on that leader, so the item needs no special case (Lead, 2026-10-23: the chat had no
                        method text; a new leader must not leave the page and the bot without it). A row in
                        METHOD_EXEMPT needs no note, by decision
+  chat-facts           the facts that the site chatbot sends with each message are under their cap of 250 KB, so nothing is left
+                       out (factsSize in the public chat-knowledge.json, written by the site build). Alerts once for each
+                       kind of field that goes out, and once when the facts stay over the cap. Recovers only under
+                       CHAT_FACTS_CLEAR, so a size near the cap does not alert again and again. A failed read keeps
+                       the state: method-note reads the same file and reports it (Lead, 2027-01-01)
   evidence-bundles     daily private copy of the sources of new Lean Verified rows (bigospeedrun-evidence-bundles.timer,
                        evidence_bundles.py) last passed < 50 h; checked once that timer unit is installed
   evidence-source      a Lean Verified row without a copy of its source, and why: the source is gone (404), a limit, or a
@@ -225,6 +230,8 @@ CERT_LIMIT=timedelta(hours=3)
 CERT_LINK='~/nil/bigospeedrun-site/data/crocswap_cert.py; https://github.com/bigospeedrun/site/actions/workflows/refresh-data.yml'
 METHOD_LINK='~/nil/bigospeedrun-site/data/method-notes.json (add the leader by board and row id); bigospeedrun.com/chat-knowledge.json'
 SITE_RACES='https://bigospeedrun.com/chat-knowledge.json'
+CHAT_FACTS_CLEAR=240_000
+CHAT_FACTS_LINK='~/nil/bigospeedrun-site/src/lib/chat-facts.ts (cap and order); bigospeedrun.com/chat-knowledge.json (factsSize)'
 BOARD_LIST=f'https://board.bigospeedrun.com/llms.txt'
 WATCH_OFFICE='.git/watch-office.json'
 # Discord race categories (guild in .git/watch-office.json): problems, then Other bounds rows.
@@ -247,7 +254,7 @@ SOFT_STEPS={DIRECT_STEP,'Refresh public author profiles','Plan Discord record no
             'Post Discord record notifications','Plan X record notifications','Commit X reservations before sending','Post X record notifications'}
 # Items whose problem is a set of strings joined by SET_SEP: an alert lists only strings not
 # alerted yet in this failing period, and a repeated string never alerts again.
-SET_ITEMS={'record-posts','watch-errors','unanswered-submissions','comment-reply','verifier-resource','evidence-source','held-results'}
+SET_ITEMS={'record-posts','watch-errors','unanswered-submissions','comment-reply','verifier-resource','evidence-source','held-results','chat-facts'}
 SET_SEP='\n'
 WATCH_ERRORS_LINK='~/nil/bigospeedrun-data/pivot-watch.json (errors)'
 RESOURCE_MEMORY='.git/verifier-resource.json'
@@ -528,6 +535,9 @@ class Sources:
     def site_leaders(self):
         request=urllib.request.Request(SITE_RACES,headers={'User-Agent':'bos-deadman/1','Accept':'application/json'})
         with urllib.request.urlopen(request,timeout=30) as response:return leaders_from(json.loads(response.read(5*1024*1024)))
+    def chat_facts_size(self):
+        request=urllib.request.Request(SITE_RACES,headers={'User-Agent':'bos-deadman/1','Accept':'application/json'})
+        with urllib.request.urlopen(request,timeout=30) as response:return json.loads(response.read(5*1024*1024)).get('factsSize')
     def board_slugs(self):
         request=urllib.request.Request(BOARD_LIST,headers={'User-Agent':'bos-deadman/1'})
         with urllib.request.urlopen(request,timeout=30) as response:return boards_from(response.read(5*1024*1024).decode())
@@ -886,6 +896,17 @@ def method_check(src,now,results):
     problem=safe_text('; '.join(problems),500) if problems else None
     memory['missing']=missing;memory['last_ok']=not problems;memory['last_problem']=problem;src.remember_method(memory)
     results['method-note']=(not problems,problem,None if problems else now,METHOD_LINK)
+
+def chat_facts_check(src,now,results):
+    try:size=src.chat_facts_size()
+    except Exception:return
+    # A report of another form is a fault of this item only: it must not stop the other checks.
+    if not (isinstance(size,dict) and type(size.get('bytes')) is int and isinstance(size.get('cut'),list)):
+        results['chat-facts']=(False,'the site build reports no size of the chat facts (factsSize)',None,CHAT_FACTS_LINK);return
+    problems=[f'the chatbot no longer gets {safe_text(name)}: its facts reached the cap of 250 KB' for name in size['cut']]
+    if size.get('overCap'):problems.append('the chatbot facts stay over the cap of 250 KB, and no field is left to take out')
+    if problems:results['chat-facts']=(False,SET_SEP.join(problems),None,CHAT_FACTS_LINK)
+    elif size['bytes']<=CHAT_FACTS_CLEAR:results['chat-facts']=(True,None,now,CHAT_FACTS_LINK)
 
 def cert_check(src,now,results):
     # One failed read of the file is a blip (like method_check); two in a row alert.
@@ -1270,6 +1291,7 @@ def check(src,now,to_time=systemd_time):
     review_check(src,latest,results,now)
     parity_check(src,now,results)
     method_check(src,now,results)
+    chat_facts_check(src,now,results)
     cert_check(src,now,results)
     if src.unit_installed('bigospeedrun-race-channels.timer'):
         good=src.race_channels_last_ok();fresh=bool(good and now-good<2*H)

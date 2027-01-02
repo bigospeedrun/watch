@@ -106,6 +106,10 @@ class Fake:
     def site_leaders(self):
         if self.leaders_error:raise self.leaders_error
         return list(self.leaders)
+    facts_size={'bytes':201714,'cut':[],'overCap':False};facts_error=None
+    def chat_facts_size(self):
+        if self.facts_error:raise self.facts_error
+        return self.facts_size
     def method_memory(self):return json.loads(json.dumps(self.method_mem))
     def remember_method(self,memory):self.method_mem=json.loads(json.dumps(memory))
     evidence_installed=False;evidence_ok=None;evidence=[]
@@ -160,7 +164,7 @@ class DeadmanTests(unittest.TestCase):
 
     def test_all_healthy_sends_nothing(self):
         report=self.run_at(Fake())
-        self.assertEqual(set(report),{'watch-cycle','post-plan','record-posts','held-results','candidate-review','discord-intake','problem-selection','site-refresh','verifier-submissions','chatbot-gap-review','watch-sources','watch-errors','vps-deploy','vps-board','race-parity','method-note','croc-certifications','stale-issues','unanswered-submissions','direct-import','verifier-resource'})
+        self.assertEqual(set(report),{'watch-cycle','post-plan','record-posts','held-results','candidate-review','discord-intake','problem-selection','site-refresh','verifier-submissions','chatbot-gap-review','watch-sources','watch-errors','vps-deploy','vps-board','race-parity','method-note','chat-facts','croc-certifications','stale-issues','unanswered-submissions','direct-import','verifier-resource'})
         self.assertTrue(all(v=='ok' for v in report.values()));self.assertEqual(self.sent,[])
 
     def test_a_held_lean_verified_result_alerts_once_with_its_issue_reason_and_words(self):
@@ -180,6 +184,25 @@ class DeadmanTests(unittest.TestCase):
         f.held=RuntimeError('GitHub contents request failed');self.assertNotIn('held-results',d.check(f,NOW),'a failed read keeps the state')
         for bad in ([{}],[dict(id='x; y',problem='p',hold='port')]):
             f.held=bad;self.assertIn('cannot read held_results',d.check(f,NOW)['held-results'][1])
+
+    def test_a_cut_of_the_chat_facts_alerts_once_and_a_size_near_the_cap_does_not_flap(self):
+        f=Fake();notes='comparisonNote and dateMeaning';sources='sources after the first two'
+        def step(size,error=None):
+            f.facts_size=size;f.facts_error=error;before=len(self.sent);self.run_at(f)
+            return [(p['event'],p['item']) for p in self.sent[before:]]
+        cut=lambda *names,over=False:{'bytes':249_000,'cut':list(names),'overCap':over}
+        alert=[('alert','chat-facts')]
+        self.assertEqual(step(cut(notes)),alert);self.assertIn(notes,self.sent[-1]['text'])
+        self.assertEqual(step(cut(notes)),[])
+        self.assertEqual(step({'bytes':249_900,'cut':[],'overCap':False}),[],'just under the cap is no recovery')
+        self.assertEqual(step(None,OSError('down')),[],'a failed read keeps the state')
+        self.assertEqual(step(cut(notes)),[],'the same cut does not alert again')
+        self.assertEqual(step(cut(notes,sources)),alert);self.assertNotIn(notes,self.sent[-1]['text'])
+        self.assertEqual(step(cut(notes,sources,over=True)),alert)
+        self.assertEqual(step({'bytes':230_000,'cut':[],'overCap':False}),[('recovered','chat-facts')])
+        self.assertEqual(step(None),alert,'a build without the report is a fault')
+        for bad in ({},{'cut':[]},{'bytes':None,'cut':[]},{'bytes':1,'cut':None},[1]):
+            f.facts_size=bad;self.assertFalse(d.check(f,NOW)['chat-facts'][0],bad)  # and check() does not stop
 
     def test_each_simulated_stale_or_failed_state_is_caught(self):
         cases={}
